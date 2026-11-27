@@ -23,7 +23,9 @@
     {
       "id": "fema-02",
       "requiredType": "proof_of_ownership",
-      "contradicts": ["proof_of_occupancy"],
+      "contradicts": [
+        "proof_of_occupancy"
+      ],
       "description": {
         "en": "Proof of ownership — mortgage, deed, insurance document, or tax receipt",
         "uk": "Підтвердження права власності — іпотека, акт, страховий документ або квитанція про сплату податку"
@@ -60,12 +62,21 @@
     {
       "id": "fema-06",
       "requiredType": "appeal_support",
-      "maxAgeDays": 60,
       "description": {
         "en": "Appeal support — repair bid, condemnation notice, or other documentation supporting the basis for appeal",
         "uk": "Документи для оскарження — кошторис ремонту, акт про знесення або інша документація, що обґрунтовує підставу для оскарження"
       },
       "sourceUrl": "https://www.fema.gov/fact-sheet/8-tips-appealing-femas-decision"
+    },
+    {
+      "id": "fema-07",
+      "requiredType": "decision_letter",
+      "maxAgeDays": 60,
+      "description": {
+        "en": "FEMA decision letter — the 60-day appeal window runs from the date printed on this letter",
+        "uk": "Лист-рішення FEMA — 60-денний строк оскарження відраховується від дати, зазначеної в цьому листі"
+      },
+      "sourceUrl": "https://www.fema.gov/print/pdf/node/696902"
     }
   ]
 }

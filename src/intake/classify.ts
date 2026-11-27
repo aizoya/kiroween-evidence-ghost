@@ -13,6 +13,7 @@ const KEYWORDS: Record<string, string[]> = {
   insurance_document: ["\\binsurance\\b", "\\bpolicy\\b", "\\bsettlement\\b", "\\bcoverage\\b", "\\binsurer\\b"],
   proof_of_identity: ["\\bpassport\\b", "\\bidentity\\b", "\\bidentification\\b", "national id", "birth certificate"],
   third_party_authorization: ["\\bauthorization\\b", "\\bauthorizes\\b", "power of attorney", "on behalf"],
+  decision_letter: ["decision letter", "determination letter", "\\bdetermination\\b"],
   appeal_support: ["\\bappeal", "repair bid", "\\bcondemnation\\b", "fema decision"],
   ownership_document: ["\\bownership\\b", "title document", "registry entry", "\\binheritance\\b", "sale-purchase", "deed of gift"],
   damage_evidence: ["\\bdamage\\b", "\\bdestruction\\b", "police report", "court decision", "emergency service", "\\bshelling\\b", "\\bexplosion\\b"],

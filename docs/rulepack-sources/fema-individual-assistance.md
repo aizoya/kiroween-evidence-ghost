@@ -24,3 +24,8 @@ Other FEMA pages read: https://www.fema.gov/fact-sheet/how-appeal-femas-decision
 - Occupancy document dated outside the disaster window.
 - Ownership document names a different subject than the applicant.
 - Insurance payout overlaps the claimed item (duplicate of benefits).
+
+## Correction 2026-11-27 (reviewer finding)
+- The 60-day window is anchored on the **decision letter date**, not on the date of supporting documents (source: https://www.fema.gov/print/pdf/node/696902).
+- Pack change: `fema-06` (appeal support) no longer has `maxAgeDays`; new rule `fema-07` (decision letter, `maxAgeDays: 60`) carries the deadline. Supporting documents (receipts, estimates, deeds) do not expire under this source.
+- Wording note: the engine's STALE status on `fema-07` means "the 60-day window from the letter date has passed", derived from the as-of date, never stored.

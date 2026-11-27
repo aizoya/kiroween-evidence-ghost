@@ -15,7 +15,7 @@
     "sourceMap": true,
     "skipLibCheck": true,
     "noEmit": true,
-    "types": ["@testing-library/jest-dom/vitest"]
+    "types": ["@testing-library/jest-dom/vitest", "node"]
   },
   "include": ["src/**/*.ts", "src/**/*.tsx"],
   "exclude": ["node_modules", "dist"]

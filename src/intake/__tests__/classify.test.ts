@@ -45,4 +45,20 @@ describe('classifyText', () => {
     const result2 = classifyText(text, femaPack);
     expect(result1).toEqual(result2);
   });
+
+  it('guidance document that mentions every evidence type → confidence low', () => {
+    // A FEMA fact-sheet or instruction PDF would mention all keyword groups.
+    // The classifier must not return high confidence when the top score ties
+    // with or barely leads the runner-up.
+    const guidanceText = [
+      'utility bill lease driver license primary residence',   // proof_of_occupancy
+      'deed title registry mortgage tax receipt',              // proof_of_ownership
+      'insurance policy settlement coverage insurer',         // insurance_document
+      'passport identity identification national id',         // proof_of_identity
+      'authorization power of attorney on behalf',            // third_party_authorization
+      'appeal repair bid condemnation fema decision',         // appeal_support
+    ].join(' ');
+    const result = classifyText(guidanceText, femaPack);
+    expect(result.confidence).toBe('low');
+  });
 });

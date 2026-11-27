@@ -1,0 +1,28 @@
+export const en = {
+  appTitle: 'Evidence Ghost',
+  langToggleLabel: 'УК',
+  documentsPanel: {
+    heading: 'Documents',
+    dropHint: 'Drop PDF or TXT here',
+    addButton: 'Add',
+    deleteButton: 'Delete',
+    typeLabel: 'Type',
+    dateLabel: 'Date',
+    confirmButton: 'Confirm',
+    cancelButton: 'Cancel',
+    subjectLabel: 'Subject',
+  },
+  ghostView: {
+    heading: 'Claim File View',
+    missingLabel: 'Missing',
+    staleLabel: 'Stale',
+  },
+  readinessPanel: {
+    heading: 'What would make this file ready',
+    readyMessage: 'This file meets all requirements.',
+  },
+  rulePackSelector: {
+    label: 'Rule pack',
+    resetConfirm: 'Switching rule packs will clear the current claim file. Continue?',
+  },
+} as const;

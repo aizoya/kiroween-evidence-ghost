@@ -1,0 +1,28 @@
+export const uk = {
+  appTitle: 'Evidence Ghost',
+  langToggleLabel: 'EN',
+  documentsPanel: {
+    heading: 'Документи',
+    dropHint: 'Перетягніть PDF або TXT сюди',
+    addButton: 'Додати',
+    deleteButton: 'Видалити',
+    typeLabel: 'Тип',
+    dateLabel: 'Дата',
+    confirmButton: 'Підтвердити',
+    cancelButton: 'Скасувати',
+    subjectLabel: 'Тема',
+  },
+  ghostView: {
+    heading: 'Огляд справи',
+    missingLabel: 'Відсутній',
+    staleLabel: 'Застарілий',
+  },
+  readinessPanel: {
+    heading: 'Що зробить цю справу готовою',
+    readyMessage: 'Ця справа відповідає всім вимогам.',
+  },
+  rulePackSelector: {
+    label: 'Набір правил',
+    resetConfirm: 'Зміна набору правил очистить поточну справу. Продовжити?',
+  },
+} as const;

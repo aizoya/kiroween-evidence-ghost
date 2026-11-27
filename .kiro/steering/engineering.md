@@ -5,4 +5,4 @@
 - Property-based tests (fast-check): determinism, order independence, idempotence, adding valid evidence never creates new gaps, removing evidence never removes gaps.
 - Rule packs validated against a schema on save.
 - Accessibility: keyboard use, contrast, reduced motion.
-- Fixtures must be synthetic; block commits containing real-looking names with ID numbers.
+- Fixtures are real public documents with a recorded source URL and licence/public-domain basis; block commits containing private personal data (names with ID numbers, phone numbers, addresses of private individuals).

@@ -33,6 +33,7 @@ export interface RulePackRule {
   maxAgeDays?: number;      // positive integer; absent means no staleness check
   contradicts?: string[];   // evidence types that conflict with requiredType
   description: LocalizedString;
+  sourceUrl?: string;
 }
 
 /**
@@ -43,6 +44,8 @@ export interface RulePack {
   version: string;
   label: LocalizedString;
   rules: RulePackRule[];
+  sourceUrl?: string;
+  disclaimer?: LocalizedString;
 }
 
 /**

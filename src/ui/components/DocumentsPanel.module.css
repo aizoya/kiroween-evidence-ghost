@@ -130,3 +130,13 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+.extractionError {
+  color: #c62828;
+  background: #ffebee;
+  border: 1px solid #ef9a9a;
+  border-radius: 4px;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.85rem;
+  margin-bottom: 0.75rem;
+}

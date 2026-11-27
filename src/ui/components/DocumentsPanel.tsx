@@ -28,19 +28,25 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [pending, setPending] = useState<PendingItem | null>(null);
   const [isDragOver, setIsDragOver] = useState(false);
+  const [extractionError, setExtractionError] = useState<string | null>(null);
 
   const handleFile = useCallback(
     async (file: File) => {
-      const text = await extractText(file);
-      const classification = classifyText(text, rulePack);
-      setPending({
-        file,
-        suggestedType: classification.suggestedType,
-        date: classification.extractedDate ?? '',
-        subject: classification.extractedSubject ?? '',
-      });
+      setExtractionError(null);
+      try {
+        const text = await extractText(file);
+        const classification = classifyText(text, rulePack);
+        setPending({
+          file,
+          suggestedType: classification.suggestedType,
+          date: classification.extractedDate ?? '',
+          subject: classification.extractedSubject ?? '',
+        });
+      } catch {
+        setExtractionError(t.extractionError);
+      }
     },
-    [rulePack],
+    [rulePack, t.extractionError],
   );
 
   const handleDrop = useCallback(
@@ -127,6 +133,12 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
       >
         {t.dropHint}
       </div>
+
+      {extractionError && (
+        <div className={styles.extractionError} role="alert">
+          {extractionError}
+        </div>
+      )}
 
       {pending && (
         <div className={styles.pendingPanel}>

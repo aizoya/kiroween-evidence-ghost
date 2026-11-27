@@ -11,6 +11,7 @@ export const uk = {
     confirmButton: 'Підтвердити',
     cancelButton: 'Скасувати',
     subjectLabel: 'Тема',
+    extractionError: 'Не вдалося прочитати файл. Спробуйте інший PDF або текстовий файл.',
   },
   ghostView: {
     heading: 'Огляд справи',

@@ -1,4 +1,16 @@
 import * as pdfjsLib from 'pdfjs-dist';
+// In a browser/Vite build, import the minified worker as an asset URL and wire
+// it up so pdfjs can spawn its worker thread. This import is a no-op in Node
+// (the ?url suffix is Vite-specific; Vitest/Node never reaches this module
+// because realDocs.test.ts imports pdfjs-dist/legacy directly).
+import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
+
+// Only set workerSrc in a browser environment (window exists).
+// Node tests that import this module bypass this branch and configure their
+// own workerSrc via the legacy build in realDocs.test.ts.
+if (typeof window !== 'undefined') {
+  pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl;
+}
 
 /**
  * Extracts plain text from a File object.

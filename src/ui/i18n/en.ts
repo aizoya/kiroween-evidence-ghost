@@ -11,6 +11,7 @@ export const en = {
     confirmButton: 'Confirm',
     cancelButton: 'Cancel',
     subjectLabel: 'Subject',
+    extractionError: 'Could not read this file. Try a different PDF or a plain text file.',
   },
   ghostView: {
     heading: 'Claim File View',

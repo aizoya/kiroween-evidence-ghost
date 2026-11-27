@@ -1,0 +1,20 @@
+{
+  "verdict": "CHANGES_REQUESTED",
+  "findings": [
+    {
+      "id": "F1",
+      "file": "src/ui/components/GhostView.tsx",
+      "line": 66,
+      "summary": "Hardcoded English string 'Expires: ' not in i18n files",
+      "detail": "GhostView.tsx line 66 renders <div className={styles.expiryDate}>Expires: {expiryDate}</div>. The label 'Expires: ' is a string literal in JSX; it does not appear in en.ts or uk.ts. When lang is 'uk' the label stays in English, violating the requirement that all UI strings be in i18n files, not hardcoded in components. Fix: add an expiryDateLabel key to both en.ts and uk.ts, then replace the literal with i18n[lang].ghostView.expiryDateLabel (or equivalent)."
+    },
+    {
+      "id": "F2",
+      "file": "package.json",
+      "line": null,
+      "summary": "React 19 installed; spec requires React 18",
+      "detail": "package.json declares react@^19.3.1 and react-dom@^19.3.1, resolved to 19.3.1 in package-lock.json. The approved requirement states 'React 18 + Vite + TypeScript SPA'. Fix: downgrade to react@^18 and react-dom@^18 (and @types/react@^18, @types/react-dom@^18)."
+    }
+  ],
+  "reviewDoc": "/Users/franklynrosario/kiroween-evidence-ghost/.agents/tasks/features/review.md"
+}

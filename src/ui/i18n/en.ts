@@ -16,6 +16,7 @@ export const en = {
     heading: 'Claim File View',
     missingLabel: 'Missing',
     staleLabel: 'Stale',
+    expiryDateLabel: 'Expires:',
   },
   readinessPanel: {
     heading: 'What would make this file ready',

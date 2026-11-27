@@ -63,7 +63,7 @@ export function GhostView({ result, rulePack }: Props) {
               {label && <div className={styles.cardLabel}>{label}</div>}
               <div className={styles.cardTitle}>{rule.description[lang]}</div>
               {expiryDate && (
-                <div className={styles.expiryDate}>Expires: {expiryDate}</div>
+                <div className={styles.expiryDate}>{t.expiryDateLabel} {expiryDate}</div>
               )}
             </article>
           );

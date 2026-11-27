@@ -16,6 +16,7 @@ export const uk = {
     heading: 'Огляд справи',
     missingLabel: 'Відсутній',
     staleLabel: 'Застарілий',
+    expiryDateLabel: 'Дійсний до:',
   },
   readinessPanel: {
     heading: 'Що зробить цю справу готовою',

@@ -1,0 +1,20 @@
+# How we used Kiro (Kiroween 2026 write-up)
+
+## Spec-driven build
+- **Specs** (`/.kiro/specs/engine`): requirements, design and a 10-task plan for a pure, deterministic evaluation engine. Kiro's agent implemented TASK-1 to TASK-10 (commit `a470be9`).
+- **Steering** (`/.kiro/steering`): product and engineering rules that Kiro reads every run: real public documents only, every rule cites a source, status derived never stored, no eligibility or legal-advice claims, English/Ukrainian strings separate.
+- **Workflows**: Kiro's `feature-pipeline` workflow (create-workflow, plan, build-loop with code and review loops) built the rule packs, document intake and UI (commit `c052a94`), then its own review loop found two issues (F1, F2) that its code loop fixed (`3ca3fc4`). Review notes: `/.agents/tasks/features/review.md`.
+- **Supervised mode**: every shell command and file edit was approved by a person or by Claude acting for the founder; we declined unreadable one-liners.
+
+## What real documents taught us
+Dropping real FEMA PDFs (not fixtures) exposed bugs tests had missed, and Kiro's agent fixed them from the failing output:
+1. "Release Date" matched the substring "lease" and mis-typed a document (fixed with word-boundary patterns).
+2. Printed dates like "Jul 23, 2024" were not parsed (fixed).
+3. pdf.js had no worker configured in the browser, so PDF upload failed silently although all Node tests passed (fixed; extraction errors are now shown).
+A reviewer then caught a modelling error: FEMA's 60-day appeal window starts on the decision letter date, and supporting documents do not expire. The rule pack was corrected and locked with regression tests.
+
+## Who wrote what (disclosure)
+Kiro's agent wrote the application. When Kiro's free credits ran out, Claude committed the decision-letter rule correction, one keyword line, one regression test and docs (commit `1315d25`, with `Co-Authored-By: Claude` trailers). Planning and review used Claude and other AI assistants before and during the build.
+
+## Not yet done
+Premium visual design pass, deployment to ghost.aizoya.com, demo video.

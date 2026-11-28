@@ -3,7 +3,7 @@ export const uk = {
   langToggleLabel: 'EN',
   documentsPanel: {
     heading: 'Документи',
-    dropHint: 'Перетягніть PDF або TXT сюди',
+    dropHint: 'Перетягніть PDF або TXT сюди або торкніться, щоб вибрати файл',
     addButton: 'Додати',
     deleteButton: 'Видалити',
     typeLabel: 'Тип',

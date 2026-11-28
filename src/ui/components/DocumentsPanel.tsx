@@ -88,7 +88,7 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
       type: pending.suggestedType,
       date: pending.date || new Date().toISOString().slice(0, 10),
       source: pending.file.name,
-      subject: pending.subject,
+      subject: pending.subject || pending.file.name,
     };
     onChange({
       ...claimFile,

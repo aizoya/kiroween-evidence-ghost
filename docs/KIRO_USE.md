@@ -14,7 +14,10 @@ Dropping real FEMA PDFs (not fixtures) exposed bugs tests had missed, and Kiro's
 A reviewer then caught a modelling error: FEMA's 60-day appeal window starts on the decision letter date, and supporting documents do not expire. The rule pack was corrected and locked with regression tests.
 
 ## Who wrote what (disclosure)
-Kiro's agent wrote the application. When Kiro's free credits ran out, Claude committed the decision-letter rule correction, one keyword line, one regression test and docs (commit `1315d25`, with `Co-Authored-By: Claude` trailers). Planning and review used Claude and other AI assistants before and during the build.
+Kiro's agent wrote the application. When Kiro's free credits ran out, Claude committed these changes with `Co-Authored-By: Claude` trailers: the decision-letter rule correction and one keyword line (`1315d25`), a CSS readability and mobile header fix (`b654fb2`), a blank-subject fallback with one UI test and hint text (`8d433cf`), the `package.json` license and description (`001a74e`), one regression test and docs. Planning and review used Claude and other AI assistants before and during the build.
+
+## Kiro features we have not used (yet)
+Agent hooks, MCP servers, custom agents and Kiro powers. We list them here rather than imply otherwise.
 
 ## Not yet done
-Premium visual design pass, deployment to ghost.aizoya.com, demo video.
+Premium visual design pass, demo video.

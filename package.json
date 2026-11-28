@@ -1,7 +1,7 @@
 {
   "name": "kiroween-evidence-ghost",
   "version": "1.0.0",
-  "description": "Local-first evidence readiness checker driven by rule packs. Synthetic data only.",
+  "description": "Local-first evidence readiness checker driven by editable rule packs, tested on real public documents.",
   "main": "index.js",
   "type": "module",
   "scripts": {
@@ -17,7 +17,7 @@
   },
   "keywords": [],
   "author": "",
-  "license": "ISC",
+  "license": "Apache-2.0",
   "bugs": {
     "url": "https://github.com/aizoya/kiroween-evidence-ghost/issues"
   },

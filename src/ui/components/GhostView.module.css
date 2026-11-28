@@ -35,8 +35,10 @@
 
 .card--ghost {
   border-style: dashed;
-  border-color: #aaa;
-  opacity: 0.35;
+  border-color: #8a8fa8;
+  background: #f1f2f8;
+  color: #1a1a2e;
+  opacity: 1;
 }
 
 .card--stale {
@@ -57,7 +59,7 @@
 }
 
 .card--ghost .cardLabel {
-  color: #555;
+  color: #4a4f6a;
 }
 
 .card--stale .cardLabel {
@@ -74,6 +76,6 @@
 
 .expiryDate {
   font-size: 0.8rem;
-  color: #888;
+  color: #555;
   margin-top: 0.25rem;
 }

@@ -224,3 +224,31 @@ export function extractSubject(text: string): string | null {
   }
   return null;
 }
+
+// ---------------------------------------------------------------------------
+// Guidance detection
+// ---------------------------------------------------------------------------
+
+/** Each regex is one signal that a text is public guidance, not a case document. */
+const GUIDANCE_SIGNALS: readonly RegExp[] = [
+  /release date/,
+  /page printed|printed at/,
+  /fema\.gov|disasterassistance\.gov/,
+  /how to appeal/,
+  /fact[ -]sheet/,
+  /fictional characters/,
+  /tips for/,
+];
+
+/**
+ * True when the text shows at least two distinct signals of public guidance
+ * (fact sheet, "release date", fema.gov footer, "how to appeal", ...).
+ */
+export function looksLikeGuidance(text: string): boolean {
+  const lower = text.toLowerCase();
+  let count = 0;
+  for (const re of GUIDANCE_SIGNALS) {
+    if (re.test(lower)) count++;
+  }
+  return count >= 2;
+}

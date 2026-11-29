@@ -38,13 +38,15 @@ const PDF_FILES = [
     name: 'fema_ia_decision_appeal_scenario.pdf',
     path: resolve(SAMPLES_DIR, 'fema_ia_decision_appeal_scenario.pdf'),
     expectedType: null as string | null,
-    expectedDate: null as string | null,
+    expectedDate: undefined as string | null | undefined,
   },
   {
     name: 'fema_8_tips_appealing_decision.pdf',
     path: resolve(SAMPLES_DIR, 'fema_8_tips_appealing_decision.pdf'),
     expectedType: 'appeal_support',
-    expectedDate: '2024-07-23',
+    // "Release Date: Jul 23, 2024" is a publication date and the footer date
+    // follows "Page printed at", so no document date is suggested.
+    expectedDate: null as string | null | undefined,
   },
 ];
 
@@ -126,7 +128,7 @@ describe('Real FEMA document extraction + classification + evaluation', () => {
       if (expectedType !== null) {
         expect(classification.suggestedType).toBe(expectedType);
       }
-      if (expectedDate !== null) {
+      if (expectedDate !== undefined) {
         expect(classification.extractedDate).toBe(expectedDate);
       }
 

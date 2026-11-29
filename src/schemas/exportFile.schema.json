@@ -1,0 +1,130 @@
+{
+  "$id": "exportFile.schema.json",
+  "title": "EvidenceGhostExport",
+  "description": "A claim file exported from Evidence Ghost, or saved on the device (JSON Schema draft-07, the AJV default). The results block is a snapshot for readers; it is never used on import.",
+  "type": "object",
+  "required": ["format", "version", "savedAt", "rulePackId", "rulePackVersion", "evaluatedOn", "claimFile"],
+  "additionalProperties": false,
+  "properties": {
+    "format": { "const": "evidence-ghost-export" },
+    "version": { "type": "integer", "minimum": 1 },
+    "savedAt": { "$ref": "#/$defs/Date" },
+    "rulePackId": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "rulePackVersion": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "evaluatedOn": { "$ref": "#/$defs/Date" },
+    "claimFile": { "$ref": "#/$defs/ClaimFile" },
+    "appeal": { "$ref": "#/$defs/Appeal" },
+    "results": { "$ref": "#/$defs/Results" }
+  },
+  "$defs": {
+    "Date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+    "Short": { "type": "string", "minLength": 1, "maxLength": 500 },
+    "LocalizedString": {
+      "type": "object",
+      "required": ["en", "uk"],
+      "additionalProperties": false,
+      "properties": {
+        "en": { "type": "string", "maxLength": 2000 },
+        "uk": { "type": "string", "maxLength": 2000 }
+      }
+    },
+    "ClaimFile": {
+      "type": "object",
+      "required": ["claimType", "evidence"],
+      "additionalProperties": false,
+      "properties": {
+        "claimType": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "evidence": { "type": "array", "maxItems": 500, "items": { "$ref": "#/$defs/EvidenceItem" } }
+      }
+    },
+    "EvidenceItem": {
+      "type": "object",
+      "required": ["type", "date", "source", "subject"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "date": { "$ref": "#/$defs/Date" },
+        "source": { "$ref": "#/$defs/Short" },
+        "subject": { "$ref": "#/$defs/Short" },
+        "pageCount": { "type": "integer", "minimum": 1, "maximum": 10000 },
+        "pageNames": { "type": "array", "maxItems": 30, "items": { "$ref": "#/$defs/Short" } },
+        "guidance": { "type": "boolean" },
+        "unverified": {
+          "type": "array",
+          "maxItems": 2,
+          "uniqueItems": true,
+          "items": { "enum": ["date", "subject"] }
+        }
+      }
+    },
+    "Appeal": {
+      "type": "object",
+      "required": ["applicationNumber", "disasterNumber", "decisionLetterDate", "pages"],
+      "additionalProperties": false,
+      "properties": {
+        "applicationNumber": { "type": "string", "maxLength": 60 },
+        "disasterNumber": { "type": "string", "maxLength": 60 },
+        "decisionLetterDate": { "type": "string", "pattern": "^(\\d{4}-\\d{2}-\\d{2})?$" },
+        "pages": { "type": ["integer", "null"], "minimum": 1, "maximum": 200 }
+      }
+    },
+    "Results": {
+      "type": "object",
+      "required": ["ready", "gaps", "staleItems", "contradictions", "readinessConditions", "evaluatedAt"],
+      "additionalProperties": false,
+      "properties": {
+        "ready": { "type": "boolean" },
+        "evaluatedAt": { "$ref": "#/$defs/Date" },
+        "gaps": {
+          "type": "array",
+          "maxItems": 500,
+          "items": {
+            "type": "object",
+            "required": ["ruleId", "missingType", "description"],
+            "additionalProperties": false,
+            "properties": {
+              "ruleId": { "type": "string", "maxLength": 200 },
+              "missingType": { "type": "string", "maxLength": 200 },
+              "description": { "$ref": "#/$defs/LocalizedString" }
+            }
+          }
+        },
+        "staleItems": {
+          "type": "array",
+          "maxItems": 500,
+          "items": {
+            "type": "object",
+            "required": ["type", "itemDate", "maxAgeDays", "expiryDate"],
+            "additionalProperties": false,
+            "properties": {
+              "type": { "type": "string", "maxLength": 200 },
+              "itemDate": { "$ref": "#/$defs/Date" },
+              "maxAgeDays": { "type": "integer", "minimum": 1 },
+              "expiryDate": { "$ref": "#/$defs/Date" }
+            }
+          }
+        },
+        "contradictions": {
+          "type": "array",
+          "maxItems": 500,
+          "items": {
+            "type": "object",
+            "required": ["typeA", "typeB", "ruleId", "description"],
+            "additionalProperties": false,
+            "properties": {
+              "typeA": { "type": "string", "maxLength": 200 },
+              "typeB": { "type": "string", "maxLength": 200 },
+              "ruleId": { "type": "string", "maxLength": 200 },
+              "description": { "$ref": "#/$defs/LocalizedString" }
+            }
+          }
+        },
+        "readinessConditions": {
+          "type": "array",
+          "maxItems": 1000,
+          "items": { "$ref": "#/$defs/LocalizedString" }
+        }
+      }
+    }
+  }
+}

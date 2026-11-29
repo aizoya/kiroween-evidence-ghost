@@ -5,6 +5,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { buildReport } from '../buildReport.js';
+import { serializeState, parseImport, EMPTY_APPEAL, MAX_IMPORT_BYTES } from '../transfer.js';
 import { evaluate } from '../../engine/evaluate.js';
 import { validateRulePack, isValidationError } from '../../engine/validate.js';
 import type { EvaluationResult } from '../../engine/types.js';
@@ -57,6 +58,29 @@ describe('report from the two real FEMA PDFs', async () => {
       'https://www.fema.gov/fact-sheet/8-tips-appealing-femas-decision',
       'https://www.fema.gov/print/pdf/node/696902',
     ]);
+  });
+
+  it('exports and imports back to the same claim, with the same status', () => {
+    const state = {
+      rulePackId: fema.id,
+      rulePackVersion: fema.version,
+      claimFile: claim,
+      appeal: { ...EMPTY_APPEAL },
+    };
+    const text = serializeState(state, { savedAt: EVAL_DATE, results: result });
+    const back = parseImport(text, [{ id: fema.id, version: fema.version }]);
+    expect(back.ok).toBe(true);
+    if (back.ok) {
+      expect(back.state.claimFile).toEqual(claim);
+      expect(evaluate(back.state.claimFile, fema, EVAL_DATE)).toEqual(result);
+    }
+    // The page counts and guidance flags read from the real PDFs survive the trip.
+    const file = JSON.parse(text);
+    expect(file.claimFile.evidence.map((e: any) => e.pageCount).sort()).toEqual(
+      documents.map(d => d.pageCount).sort(),
+    );
+    expect(file.claimFile.evidence.every((e: any) => e.guidance === true)).toBe(true);
+    expect(text.length).toBeLessThan(MAX_IMPORT_BYTES);
   });
 
   it('no date is made up: the documents carry the as-of date the app falls back to', () => {

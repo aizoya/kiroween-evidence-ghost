@@ -56,6 +56,10 @@ describe('report from the real FEMA documents', () => {
     expect(text.match(/general guidance, not a case document/g)).toHaveLength(2);
   });
 
+  it('does not present the stand-in date as a fact: neither document has a date, so each says "date not checked"', () => {
+    expect(text.match(/date not checked/g)).toHaveLength(2);
+  });
+
   it('shows one found requirement and six missing, each in words', () => {
     expect(html.match(/>Missing</g)).toHaveLength(6);
     expect(html.match(/>Document found</g)).toHaveLength(1);

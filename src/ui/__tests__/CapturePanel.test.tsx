@@ -401,7 +401,8 @@ describe('reading text from the pages', () => {
       pageNames: ['page-a.jpg', 'page-b.jpg', 'page-c.jpg'],
     });
     expect(item.guidance).toBeUndefined();
-    expect(item.unverified).toBeUndefined();
+    // The scan found no date, so today's date stands in and is recorded as unchecked.
+    expect(item.unverified).toEqual(['date']);
   });
 
   it('records that a low-quality scan has an unchecked date and subject', async () => {

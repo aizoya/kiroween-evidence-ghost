@@ -165,10 +165,18 @@ describe('buildReport', () => {
 describe('makeEvidenceItem', () => {
   const base = { sourceName: 'scan.pdf', type: 'proof_of_identity', today: '2026-11-27' };
 
-  it('uses today and the file name when the date and subject are empty', () => {
+  it('uses today and the file name when the date and subject are empty, and records that the date was not checked', () => {
     expect(makeEvidenceItem({ ...base, date: '', subject: '' })).toEqual({
-      type: 'proof_of_identity', date: '2026-11-27', source: 'scan.pdf', subject: 'scan.pdf',
+      type: 'proof_of_identity', date: '2026-11-27', source: 'scan.pdf', subject: 'scan.pdf', unverified: ['date'],
     });
+  });
+
+  it('does not flag a date that was found or entered', () => {
+    expect(makeEvidenceItem({ ...base, date: '2025-01-02', subject: '' }).unverified).toBeUndefined();
+  });
+
+  it('does not list the date twice when it is both missing and from a low-quality scan', () => {
+    expect(makeEvidenceItem({ ...base, date: '', subject: '', dateUnverified: true, subjectUnverified: true }).unverified).toEqual(['date', 'subject']);
   });
 
   it('adds optional fields only when they are known', () => {

@@ -29,11 +29,14 @@ export function makeEvidenceItem(doc: ConfirmedDocument): EvidenceItem {
     source: doc.sourceName,
     subject: doc.subject || doc.sourceName,
   };
+  // No date was found or entered, so today's date stands in. It is recorded as unchecked, so
+  // the report says "date not checked" instead of presenting a guess as a fact.
+  const dateWasMissing = doc.date === '';
   if (doc.pageCount !== undefined && doc.pageCount >= 1) item.pageCount = Math.floor(doc.pageCount);
   if (doc.pageNames && doc.pageNames.length > 1) item.pageNames = [...doc.pageNames];
   if (doc.guidance) item.guidance = true;
   const unverified: Array<'date' | 'subject'> = [];
-  if (doc.dateUnverified) unverified.push('date');
+  if (doc.dateUnverified || dateWasMissing) unverified.push('date');
   if (doc.subjectUnverified) unverified.push('subject');
   if (unverified.length > 0) item.unverified = unverified;
   return item;

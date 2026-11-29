@@ -88,5 +88,8 @@ describe('report from the two real FEMA PDFs', async () => {
     // user is expected to check it. The classifier found no date to offer.
     expect(documents.every(d => d.classification.extractedDate === null)).toBe(true);
     expect(claim.evidence.every(e => e.date === EVAL_DATE)).toBe(true);
+    // ...and the item says so, so the report can say "date not checked".
+    expect(claim.evidence.every(e => e.unverified?.includes('date'))).toBe(true);
+    expect(report.requirements.find(r => r.ruleId === 'fema-06')!.documents.every(d => d.unverified.includes('date'))).toBe(true);
   });
 });

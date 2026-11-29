@@ -13,7 +13,11 @@
  *   - the layout at 375 px: no sideways scrolling, touch targets of at least 44 px
  *   - the camera, with Chrome's fake camera device, stops its tracks when done
  *   - with no camera, the fallback line appears
- * It does NOT test a real phone camera. See docs/CAPTURE_MANUAL_TEST.md for that.
+ *   - save and restore on this device, export, and "delete everything"
+ *   - the report and the appeal sheet under print rules: only the print area shows, text is
+ *     7:1 or better on white, and Chrome's own PDF output (read back with pdf.js) holds the
+ *     report and the stamps and none of the screen controls
+ * It does NOT test a real phone camera or a real printer. See docs/MANUAL_TEST.md for that.
  */
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:http';
@@ -22,8 +26,28 @@ import { mkdtempSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { resolve, extname, dirname, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+pdfjs.GlobalWorkerOptions.workerSrc = resolve(root, 'node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs');
+
+/** Text and page count of a PDF, read back with pdf.js. */
+async function readPdf(bytes) {
+  const task = pdfjs.getDocument({
+    data: new Uint8Array(bytes),
+    useWorkerFetch: false,
+    useSystemFonts: true,
+    standardFontDataUrl: resolve(root, 'node_modules/pdfjs-dist/standard_fonts') + '/',
+  });
+  const doc = await task.promise;
+  const pages = [];
+  for (let i = 1; i <= doc.numPages; i++) {
+    const content = await (await doc.getPage(i)).getTextContent();
+    pages.push(content.items.map(item => item.str ?? '').join(' ').replace(/\s+/g, ' '));
+  }
+  await task.destroy();
+  return { text: pages.join(' '), pages: doc.numPages };
+}
 const dist = resolve(root, 'dist');
 const CHROME = process.env.CHROME_PATH ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const PNG = resolve(root, 'src/capture/__tests__/fixtures/fema_8_tips_page1.png');
@@ -63,8 +87,9 @@ const origin = `http://127.0.0.1:${server.address().port}`;
 
 // --- Chrome + minimal DevTools client ------------------------------------------------------
 
-const DEBUG_PORT = 9333;
 const results = [];
+/** Every browser this script opened and has not closed yet, so a failed check cannot leave one running. */
+const openPages = new Set();
 const check = (name, ok, detail = '') => {
   results.push({ name, ok });
   console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? `  (${detail})` : ''}`);
@@ -73,6 +98,12 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 async function launch(extraArgs = []) {
   const profile = mkdtempSync(resolve(tmpdir(), 'ghost-chrome-'));
+  // A random port per browser, and a refusal to use one that already answers: otherwise a
+  // browser left over from an earlier run (started without this run's flags) could be
+  // attached to by mistake, and every check after that would test the wrong browser.
+  const DEBUG_PORT = 9300 + Math.floor(Math.random() * 600);
+  const alreadyThere = await fetch(`http://127.0.0.1:${DEBUG_PORT}/json/version`).then(() => true, () => false);
+  if (alreadyThere) throw new Error(`Port ${DEBUG_PORT} is already in use by another browser. Run again.`);
   const chrome = spawn(
     CHROME,
     ['--headless=new', `--remote-debugging-port=${DEBUG_PORT}`, `--user-data-dir=${profile}`,
@@ -132,7 +163,8 @@ async function launch(extraArgs = []) {
         if (await page.evaluate(expression)) return Date.now() - start;
         await sleep(200);
       }
-      throw new Error(`Timed out waiting for ${what}`);
+      const seen = await page.evaluate('document.body.innerText.replace(/\\\\s+/g, " ").slice(0, 1500)').catch(() => '');
+      throw new Error(`Timed out waiting for ${what}. Page errors: ${page.errors.slice(0, 3).join(' | ') || 'none'}. Page text: ${seen}`);
     },
     async goto(url) {
       page.requests.length = 0;
@@ -143,12 +175,14 @@ async function launch(extraArgs = []) {
     },
     async chooseFile(path) {
       const { root: doc } = await send('DOM.getDocument', {});
-      const { nodeId } = await send('DOM.querySelector', { nodeId: doc.nodeId, selector: 'input[type=file]' });
+      // The documents panel's input (it accepts PDFs); the file bar's input only accepts .json.
+      const { nodeId } = await send('DOM.querySelector', { nodeId: doc.nodeId, selector: 'input[type=file][accept*=".pdf"]' });
       await send('DOM.setFileInputFiles', { files: [path], nodeId });
     },
     clickButton: label =>
       page.evaluate(`(() => { const b = [...document.querySelectorAll('button')].find(b => b.textContent.trim() === ${JSON.stringify(label)}); if (!b) return false; b.click(); return true; })()`),
     async close() {
+      openPages.delete(page);
       try { ws.close(); } catch { /* already closed */ }
       chrome.kill('SIGKILL');
       await sleep(300);
@@ -162,6 +196,7 @@ async function launch(extraArgs = []) {
       page.errors.push(msg.params.args.map(a => a.value ?? a.description).join(' '));
     }
   });
+  openPages.add(page);
   await send('Network.enable');
   await send('Page.enable');
   await send('Runtime.enable');
@@ -172,16 +207,23 @@ async function launch(extraArgs = []) {
 
 const external = urls => urls.filter(u => !u.startsWith(origin) && !u.startsWith('data:') && !u.startsWith('blob:') && u !== 'about:blank');
 
+// SMOKE_RUNS=2 node scripts/browser-smoke.mjs runs only that part (1, 2 or 3; default all).
+const RUNS = (process.env.SMOKE_RUNS ?? '1,2,3').split(',').map(s => s.trim());
+
+let page;
 try {
   // === Run 1: no camera device ===========================================================
-  let page = await launch();
+  if (RUNS.includes('1')) {
+  page = await launch();
   await page.goto(origin + '/');
 
   // Layout at 375 px.
   const layout = await page.evaluate(`(() => {
+    // A checkbox is operated through its label, which is the touch target, so the label is measured.
+    const target = e => (e.type === 'checkbox' && e.closest('label') ? e.closest('label') : e);
     const small = [...document.querySelectorAll('button, select, input:not([type=file]), [role=button]')]
       .filter(e => e.offsetParent !== null)
-      .map(e => ({ tag: e.tagName, text: (e.textContent || e.id || '').trim().slice(0, 30), w: Math.round(e.getBoundingClientRect().width), h: Math.round(e.getBoundingClientRect().height) }))
+      .map(e => ({ tag: e.tagName, text: (e.textContent || e.id || '').trim().slice(0, 30), w: Math.round(target(e).getBoundingClientRect().width), h: Math.round(target(e).getBoundingClientRect().height) }))
       .filter(r => r.w < 44 || r.h < 44);
     return { scrollWidth: document.documentElement.scrollWidth, innerWidth: window.innerWidth, small };
   })()`);
@@ -257,11 +299,19 @@ try {
 
   check('no JavaScript errors in the page (run 1)', page.errors.length === 0, page.errors.slice(0, 3).join(' | '));
   await page.close();
+  }
 
   // === Run 2: fake camera device ==========================================================
+  if (RUNS.includes('2')) {
   page = await launch(['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream']);
   await send0(page);
   await page.goto(origin + '/');
+  // Probe the browser itself first, so a browser problem is told apart from an app problem.
+  const probe = await page.evaluate(`navigator.mediaDevices.getUserMedia({ video: true }).then(
+    s => { const n = s.getTracks().length; s.getTracks().forEach(t => t.stop()); return 'ok, ' + n + ' track(s)'; },
+    e => e.name + ': ' + e.message)`);
+  check('the fake camera device works in this browser (before the app asks)', probe.startsWith('ok'), probe);
+  await page.evaluate('window.__gum.tracks.length = 0');
   await page.clickButton('Take photo');
   await page.waitFor('!!document.querySelector("section[aria-label=Camera] video")', 'camera view', 15000);
   await page.waitFor('(() => { const b = [...document.querySelectorAll("button")].find(b => b.textContent.trim() === "Capture page"); return b && !b.disabled; })()', 'capture button', 15000);
@@ -281,7 +331,142 @@ try {
   check('camera tracks are stopped after Done', after.length > 0 && !after.includes('live'), after);
   check('no JavaScript errors in the page (run 2)', page.errors.length === 0, page.errors.slice(0, 3).join(' | '));
   await page.close();
+  }
+
+  // === Run 3: save, report, print, appeal sheet, export, delete ===========================
+  if (RUNS.includes('3')) {
+  page = await launch();
+  // Record every file the page offers for download, so the export can be read back.
+  await page.send('Page.addScriptToEvaluateOnNewDocument', {
+    source: `(() => {
+      window.__exports = [];
+      const real = URL.createObjectURL.bind(URL);
+      URL.createObjectURL = blob => { window.__exports.push(blob); return real(blob); };
+    })();`,
+  });
+  const setValue = (selector, value) =>
+    page.evaluate(`(() => {
+      const el = document.querySelector(${JSON.stringify(selector)});
+      const proto = el.tagName === 'SELECT' ? HTMLSelectElement.prototype : HTMLInputElement.prototype;
+      Object.getOwnPropertyDescriptor(proto, 'value').set.call(el, ${JSON.stringify(value)});
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+    })()`);
+  const STATE_KEY = 'evidence-ghost:v1:state';
+
+  await page.goto(origin + '/');
+  check('first visit writes nothing to the device', (await page.evaluate(`localStorage.getItem('${STATE_KEY}')`)) === null);
+
+  // Add the real FEMA fact sheet (it has a text layer, so no OCR).
+  await page.chooseFile(TEXT_PDF);
+  await page.waitFor('!!document.querySelector("#pending-type")', 'pending item');
+  await page.clickButton('Confirm');
+  await page.waitFor(`!!localStorage.getItem('${STATE_KEY}')`, 'autosave');
+  const saved = await page.evaluate(`localStorage.getItem('${STATE_KEY}')`);
+  const savedFile = JSON.parse(saved);
+  const item = savedFile.claimFile.evidence[0];
+  check('work is saved on the device as text, with the real page count and the guidance flag',
+    item.source === 'fema_8_tips_appealing_decision.pdf' && item.pageCount === 3 && item.guidance === true,
+    JSON.stringify(item));
+  check('the saved copy holds no image data', !/data:|blob:|base64/.test(saved) && saved.length < 5000, `${saved.length} chars`);
+  check('the page says it is saved on this device only', await page.evaluate('document.body.textContent.includes("Saved on this device only")'));
+
+  // Reload: restored.
+  await page.goto(origin + '/');
+  await page.waitFor('document.body.textContent.includes("Your saved work was restored.")', 'restore');
+  check('saved work is restored after a reload', await page.evaluate('document.body.textContent.includes("fema_8_tips_appealing_decision.pdf")'));
+
+  // Report view.
+  await page.clickButton('Report');
+  await page.waitFor('!!document.querySelector("article h2")', 'report');
+  check('focus moves to the report heading', await page.evaluate('document.activeElement && document.activeElement.tagName === "H2" && document.activeElement.textContent === "Evidence readiness report"'));
+  const reportText = await page.evaluate('document.querySelector("article").textContent');
+  check('the report shows the not-official label, the document, its pages and the public sources',
+    ['Example rules, not official.', 'fema_8_tips_appealing_decision.pdf', '3 pages', 'general guidance, not a case document', 'https://www.fema.gov/print/pdf/node/696902'].every(s => reportText.includes(s)));
+
+  // Print rules: only the print area, black on white, 7:1 or better.
+  await page.send('Emulation.clearDeviceMetricsOverride');
+  await page.send('Emulation.setEmulatedMedia', { media: 'print' });
+  const print = await page.evaluate(`(() => {
+    const lum = ([r, g, b]) => { const f = c => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+    const rgb = s => s.match(/[\\d.]+/g).slice(0, 3).map(Number);
+    const area = document.querySelector('[data-print-area]');
+    let min = 21, worst = '';
+    for (const el of area.querySelectorAll('*')) {
+      if (![...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) continue;
+      const cs = getComputedStyle(el);
+      if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+      const ratio = 1.05 / (lum(rgb(cs.color)) + 0.05);
+      if (ratio < min) { min = ratio; worst = el.tagName + ': ' + el.textContent.slice(0, 40); }
+    }
+    return {
+      screenOnlyStillShown: [...document.querySelectorAll('[data-screen-only]')].filter(e => getComputedStyle(e).display !== 'none').length,
+      areaDisplay: getComputedStyle(area).display,
+      areaBackground: getComputedStyle(area).backgroundColor,
+      min, worst,
+    };
+  })()`);
+  check('print: nothing marked screen-only is shown', print.screenOnlyStillShown === 0, `${print.screenOnlyStillShown} shown`);
+  check('print: the report is displayed on a white page', print.areaDisplay !== 'none' && /255, 255, 255/.test(print.areaBackground), `${print.areaDisplay}, ${print.areaBackground}`);
+  check('print: every text colour is at least 7:1 on white', print.min >= 7, `lowest ${print.min.toFixed(2)} at ${print.worst}`);
+
+  const reportPdf = Buffer.from((await page.send('Page.printToPDF', { printBackground: false })).data, 'base64');
+  const reportRead = await readPdf(reportPdf);
+  check('Chrome made a PDF of the report', reportPdf.subarray(0, 5).toString() === '%PDF-' && reportRead.pages >= 1, `${reportPdf.length} bytes, ${reportRead.pages} page(s)`);
+  check('the PDF holds the report text', ['Evidence readiness report', 'Example rules, not official.', 'FEMA Individual Assistance', 'fema_8_tips_appealing_decision.pdf', '3 pages'].every(s => reportRead.text.includes(s)));
+  check('the PDF holds none of the screen controls', ['Export file', 'Delete everything on this device', 'Print / Save as PDF', 'Back to documents', 'Saved on this device only'].every(s => !reportRead.text.includes(s)));
+  await page.send('Emulation.setEmulatedMedia', { media: '' });
+
+  // Appeal helper and its printable sheet.
+  await page.clickButton('Appeal helper');
+  await page.waitFor('!!document.querySelector("#appeal-application")', 'appeal helper');
+  check('focus moves to the appeal helper heading', await page.evaluate('document.activeElement && document.activeElement.tagName === "H2"'));
+  // TEST INPUT, not real numbers.
+  await setValue('#appeal-application', 'TEST-APP-0001');
+  await setValue('#appeal-disaster', 'TEST-DR-0001');
+  await setValue('#appeal-letter-date', '2026-01-01');
+  await setValue('#appeal-pages', '3');
+  await page.waitFor('document.body.textContent.includes("page 3 of 3")', 'stamps');
+  check('the appeal window comes from the rule pack: 60 days from 2026-01-01 is 2026-03-02, with "check your letter"',
+    await page.evaluate('document.body.textContent.includes("The 60-day window in this rule pack ends on 2026-03-02. Check your letter: the date on it controls.")'));
+
+  await page.send('Emulation.setEmulatedMedia', { media: 'print' });
+  const sheetPdf = Buffer.from((await page.send('Page.printToPDF', { printBackground: false })).data, 'base64');
+  const sheetRead = await readPdf(sheetPdf);
+  check('the appeal PDF repeats the numbers on every page, 1 to 3',
+    [1, 2, 3].every(n => sheetRead.text.includes(`Application no. TEST-APP-0001, Disaster no. TEST-DR-0001, page ${n} of 3`)) && !sheetRead.text.includes('page 4 of'),
+    `${sheetRead.pages} page(s)`);
+  check('the appeal PDF says "A helper, not an official form." and shows the window', sheetRead.text.includes('A helper, not an official form.') && sheetRead.text.includes('ends on 2026-03-02'));
+  check('the appeal PDF holds no form fields or buttons', ['Print the sheet', 'Your numbers', 'Export file'].every(s => !sheetRead.text.includes(s)));
+  await page.send('Emulation.setEmulatedMedia', { media: '' });
+
+  // Export.
+  await page.clickButton('Export file');
+  await sleep(300);
+  const exportedText = await page.evaluate('window.__exports.length ? window.__exports[window.__exports.length - 1].text() : ""');
+  let exported = null;
+  try { exported = JSON.parse(exportedText); } catch { /* checked below */ }
+  check('export offers a JSON file with the claim, the appeal fields and a results snapshot',
+    exported && exported.format === 'evidence-ghost-export' && exported.claimFile.evidence.length === 1 &&
+      exported.appeal.applicationNumber === 'TEST-APP-0001' && exported.results && exported.results.ready === false,
+    exported ? `v${exported.version}, ${exportedText.length} chars` : 'no file');
+
+  // Delete everything, with a confirm step.
+  await page.clickButton('Delete everything on this device');
+  await page.waitFor('!!document.querySelector("[role=group]")', 'confirm step');
+  check('delete asks first, and the safe choice has focus', await page.evaluate('document.activeElement && document.activeElement.textContent === "Keep my work"'));
+  await page.clickButton('Yes, delete everything');
+  await page.waitFor('document.body.textContent.includes("Everything was deleted from this device.")', 'deleted');
+  const left = await page.evaluate(`Object.keys(localStorage).filter(k => k.startsWith('evidence-ghost:')).length`);
+  check('delete removes everything the app saved', left === 0, `${left} keys left`);
+  await page.goto(origin + '/');
+  check('after a reload there is nothing to restore', await page.evaluate('!document.body.textContent.includes("Your saved work was restored.") && !document.body.textContent.includes("fema_8_tips_appealing_decision.pdf")'));
+
+  check('no JavaScript errors in the page (run 3)', page.errors.length === 0, page.errors.slice(0, 3).join(' | '));
+  await page.close();
+  }
 } finally {
+  for (const open of [...openPages]) await open.close();
   server.close();
 }
 

@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
-import { addDays, isCalendarDate } from '../dates.js';
+import { addDays, isCalendarDate, localToday } from '../dates.js';
 import { appealWindow, anchorRule } from '../deadline.js';
 import { evaluate } from '../../engine/evaluate.js';
 import { validateRulePack, isValidationError } from '../../engine/validate.js';
@@ -27,6 +27,16 @@ describe('dates', () => {
     expect(isCalendarDate('')).toBe(false);
     expect(isCalendarDate('0050-01-01')).toBe(false); // outside 1900 to 2100
     expect(isCalendarDate('2101-01-01')).toBe(false);
+  });
+
+  it('localToday reads the calendar on this device, not the UTC date', () => {
+    // Dates built from local parts, so these hold in every time zone. A UTC-based "today" would
+    // give the next or previous day for part of each day in zones away from UTC.
+    expect(localToday(new Date(2026, 10, 27, 23, 59, 59))).toBe('2026-11-27');
+    expect(localToday(new Date(2026, 10, 27, 0, 0, 0))).toBe('2026-11-27');
+    expect(localToday(new Date(2026, 0, 1, 0, 30))).toBe('2026-01-01');
+    expect(localToday(new Date(2024, 1, 29, 12))).toBe('2024-02-29');
+    expect(isCalendarDate(localToday())).toBe(true);
   });
 
   it('adds days across month, year and leap-day boundaries', () => {

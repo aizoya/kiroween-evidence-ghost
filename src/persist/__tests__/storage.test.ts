@@ -5,6 +5,7 @@ import {
   saveState,
   loadState,
   clearAll,
+  deleteSavedState,
   loadPrefs,
   savePrefs,
   KEY_PREFIX,
@@ -142,6 +143,25 @@ describe('clearAll', () => {
     s.failRemove = true;
     expect(clearAll(s)).toBe(0);
     expect(s.data.has(STATE_KEY)).toBe(true);
+  });
+});
+
+describe('deleteSavedState', () => {
+  it('removes the saved work and keeps the preferences', () => {
+    const s = new FakeStorage();
+    saveState(s, state, '2026-11-27');
+    savePrefs(s, { save: false });
+    expect(deleteSavedState(s)).toBe(true);
+    expect(s.data.has(STATE_KEY)).toBe(false);
+    expect(loadPrefs(s)).toEqual({ save: false });
+  });
+
+  it('is safe when there is nothing to remove, no storage, or the store refuses', () => {
+    expect(deleteSavedState(new FakeStorage())).toBe(true);
+    expect(deleteSavedState(null)).toBe(false);
+    const refusing = new FakeStorage();
+    refusing.failRemove = true;
+    expect(deleteSavedState(refusing)).toBe(false);
   });
 });
 

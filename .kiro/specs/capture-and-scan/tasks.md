@@ -34,3 +34,15 @@ Each task ends with `npx tsc --noEmit` and `npx vitest run` passing (all 119 exi
 
 ## Final report
 Summarise changes, test counts, bundle size impact, and anything not fixed or not verifiable (real-device camera).
+
+## Status (as built)
+
+All five tasks are done and committed. Differences from the plan:
+
+- **Asset download script.** `scripts/fetch-ocr-assets.sh` was added and reviewed before it ran. It fetches only the three `tessdata_fast` raw files from github.com, checks exact sizes and pinned SHA-256 values, and copies the tesseract.js worker and core from `node_modules`. The language files are shipped gzipped (4.7 MB instead of 10.2 MB).
+- **Lazy page rendering.** `runOcr` accepts a function for each page, so only one rendered page exists at a time.
+- **Real-browser smoke test.** `scripts/browser-smoke.mjs` (`npm run smoke:browser`) drives desktop Chrome at 375 px with every non-local host blocked and Chrome's fake camera. It is not a phone test.
+- **Existing tests.** `DocumentsPanelGuidance.test.tsx` now gives its stub PDF a `%PDF-` header, because intake checks file bytes.
+- **Spanish UI (`es.ts`)** was skipped: a third UI language is not a small change in this i18n structure. Spanish is available as an OCR language.
+- **HEIC** shows the plain message. No conversion library was added.
+- **Not verified here:** a real phone camera, iPhone Safari and Android Chrome. See `docs/CAPTURE_MANUAL_TEST.md`.

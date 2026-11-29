@@ -11,27 +11,15 @@
  * @vitest-environment node
  */
 
-import { readFileSync } from 'fs';
 import { resolve } from 'path';
 import { describe, it, expect } from 'vitest';
 
-// pdfjs-dist legacy build — works in Node; point workerSrc at the bundled worker
-import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
-import { resolve as pathResolve } from 'path';
-
+import { SAMPLES_DIR, extractPdfText } from './helpers/pdfNode.js';
 import { classifyText } from '../classify.js';
 import { evaluate, validateRulePack } from '../../engine/index.js';
 import type { ClaimFile, EvaluationResult, ValidationError } from '../../engine/types.js';
 import rawPack from '../../rulepacks/fema-individual-assistance.json' with { type: 'json' };
 
-// Absolute path to the legacy worker — avoids import.meta.url resolution quirks
-const workerSrc = pathResolve(
-  '/Users/franklynrosario/kiroween-evidence-ghost/node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs'
-);
-(pdfjsLib as any).GlobalWorkerOptions.workerSrc = workerSrc;
-
-const REPO_ROOT = resolve(__dirname, '../../../');
-const SAMPLES_DIR = resolve(REPO_ROOT, 'docs/samples');
 
 const PDF_FILES = [
   {
@@ -50,22 +38,6 @@ const PDF_FILES = [
   },
 ];
 
-async function extractTextFromBuffer(buffer: Buffer): Promise<string> {
-  const uint8 = new Uint8Array(buffer);
-  const loadingTask = pdfjsLib.getDocument({ data: uint8, useWorkerFetch: false, useSystemFonts: true });
-  const pdf = await loadingTask.promise;
-  const pageTexts: string[] = [];
-  for (let i = 1; i <= pdf.numPages; i++) {
-    const page = await pdf.getPage(i);
-    const content = await page.getTextContent();
-    const pageText = content.items
-      .map((item: any) => ('str' in item ? item.str : ''))
-      .join(' ');
-    pageTexts.push(pageText);
-  }
-  return pageTexts.join('\n');
-}
-
 describe('Real FEMA document extraction + classification + evaluation', () => {
   // Validate the rule pack once up front
   const packOrError = validateRulePack(rawPack);
@@ -77,8 +49,7 @@ describe('Real FEMA document extraction + classification + evaluation', () => {
   for (const { name, path, expectedType, expectedDate } of PDF_FILES) {
     it(`${name}`, async () => {
       // --- 1. Extract text ---
-      const buffer = readFileSync(path);
-      const text = await extractTextFromBuffer(buffer);
+      const text = await extractPdfText(path);
 
       console.log(`\n${'='.repeat(60)}`);
       console.log(`FILE: ${name}`);

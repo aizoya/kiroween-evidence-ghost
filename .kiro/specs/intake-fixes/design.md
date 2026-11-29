@@ -84,3 +84,6 @@ New keywords: `appeal_support` gets "how to appeal" and "appeal request form". C
 - The type suggestion for guidance documents is a heading-based guess. The user can always change it.
 - Real decision letters are not publicly available, so labelled-date and labelled-subject paths are covered by unit tests on short strings, not on a real letter.
 - Subject extraction returns a labelled value even for a fictional person in a guidance document ("Malva"). The guidance notice covers that case.
+- Field boundaries are a newline or two or more spaces before the next "Label:". Text where fields are separated by a single space ("Name: A Age: 27") is not split. A value that contains a colon is rejected, so the result is `null` instead of a run of fields.
+- pdf.js drops the "fi" ligature in the scenario PDF ("fctional characters"). The guidance signal accepts both spellings.
+- The Ukrainian keywords, labels and dates are tested on short strings only. No public Ukrainian case document was available to use as a real fixture.

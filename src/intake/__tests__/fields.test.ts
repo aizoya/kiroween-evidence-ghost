@@ -102,6 +102,10 @@ describe('extractSubject', () => {
     expect(extractSubject('Name: Release Date')).toBeNull();
   });
 
+  it('returns null rather than a run of fields when fields are separated by single spaces', () => {
+    expect(extractSubject('Name: Malva Age: 27 Location: Washington')).toBeNull();
+  });
+
   it('does not match a label inside a word', () => {
     expect(extractSubject('We are: Test Person')).toBeNull();
     expect(extractSubject('Rename: Test Person')).toBeNull();

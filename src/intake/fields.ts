@@ -202,6 +202,9 @@ function isAcceptableSubject(value: string): boolean {
   if (!/\p{L}/u.test(value)) return false;
   if (value.split(' ').length > SUBJECT_MAX_WORDS) return false;
   if (STOP_SET.has(value.toLowerCase())) return false;
+  // A colon means several fields ran together, for example when the fields are
+  // separated by a single space. Return nothing rather than a run of fields.
+  if (value.includes(':')) return false;
   return true;
 }
 
@@ -236,7 +239,7 @@ const GUIDANCE_SIGNALS: readonly RegExp[] = [
   /fema\.gov|disasterassistance\.gov/,
   /how to appeal/,
   /fact[ -]sheet/,
-  /fictional characters/,
+  /fi?ctional characters/,
   /tips for/,
 ];
 

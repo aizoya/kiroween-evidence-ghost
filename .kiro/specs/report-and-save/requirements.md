@@ -61,7 +61,7 @@ Baseline before this spec: 244 tests passing, `tsc --noEmit` clean, main bundle 
 
 ### REQ-6 Tests (f)
 1. Real documents: the two FEMA PDFs in `docs/samples/` are read with pdf.js in Node, classified, evaluated and turned into a report, an export and an appeal sheet.
-2. Property tests (fast-check): export then import is the identity; imported results always equal recomputed results; tampered results are ignored; garbage and mutated files are rejected without throwing; the report does not depend on evidence order; the tray-independent page stamps are numbered 1..N exactly.
+2. Property tests (fast-check): export then import is the identity; imported results always equal recomputed results; tampered results are ignored; garbage and mutated files are rejected without throwing; the report does not depend on evidence order; the page stamps are numbered 1..N exactly.
 3. Accessibility pass: heading levels do not skip; every form control has a name; focus moves to the view heading after navigation; Tab order of the toolbar; print colours meet WCAG AAA contrast (7:1) on white; screen colours added by this spec meet AA (4.5:1).
 4. All 244 existing tests still pass. `npx tsc --noEmit` and `npx vitest run` pass before each commit.
 

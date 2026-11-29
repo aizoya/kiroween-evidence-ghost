@@ -14,6 +14,14 @@ export interface EvidenceItem {
   date: string;    // ISO 8601 calendar date, e.g. "2023-05-14"
   source: string;
   subject: string;
+  /** Pages in the document, when known. Used by the report and the appeal page-ID sheet. */
+  pageCount?: number;
+  /** Photo names in tray order, for a document made of several photos. */
+  pageNames?: string[];
+  /** The user added a document the app flagged as general guidance. */
+  guidance?: boolean;
+  /** Which values came from a low-confidence scan or from photo data and were not checked. */
+  unverified?: Array<'date' | 'subject'>;
 }
 
 /**
@@ -34,6 +42,12 @@ export interface RulePackRule {
   contradicts?: string[];   // evidence types that conflict with requiredType
   description: LocalizedString;
   sourceUrl?: string;
+  /**
+   * The date on a document of this type starts a window of `maxAgeDays` days (for example the
+   * FEMA appeal window starts on the decision letter date). The deadline helper reads this
+   * flag and the day count from the pack; nothing is hard-coded in the UI.
+   */
+  anchorsDeadline?: boolean;
 }
 
 /**

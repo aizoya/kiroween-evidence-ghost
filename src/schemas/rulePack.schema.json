@@ -90,6 +90,9 @@
         "sourceUrl": {
           "type": "string",
           "minLength": 1
+        },
+        "anchorsDeadline": {
+          "type": "boolean"
         }
       }
     }

@@ -64,7 +64,7 @@ interface DocumentRef { source; date; subject; pages: string | null; guidance; u
 
 Status precedence matches the ghost view: conflict, then stale, then missing, then present. `pages` is a short text such as `3 pages`, `2 pages: a.jpg, b.jpg` or null. `buildReport` is a pure function of its inputs. It sorts every list, so shuffling the evidence changes nothing.
 
-`ReportView` renders the model. Headings: `h2` report title, `h3` for Requirements, What is missing, What would make this file ready, Other documents, Sources. Each requirement is a `h4`? No: requirements are list items with a bold name (not headings), so heading levels never skip. Status is a word plus a symbol, never colour alone.
+`ReportView` renders the model. Headings: `h2` for the report title, `h3` for Requirements, What is missing, What would make this file ready, Other documents and Sources. Each requirement is a list item with its name in bold, not a heading, so heading levels never skip. Status is a word plus a symbol, never colour alone.
 
 Strings the app writes live in `en.ts` and `uk.ts` under `report`. Nothing in them uses the words eligible, eligibility, qualify, approved, denied, entitled, legal, lawyer or guarantee. A test scans the strings. The pack disclaimer is shown as written.
 

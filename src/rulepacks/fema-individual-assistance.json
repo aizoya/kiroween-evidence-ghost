@@ -72,6 +72,7 @@
       "id": "fema-07",
       "requiredType": "decision_letter",
       "maxAgeDays": 60,
+      "anchorsDeadline": true,
       "description": {
         "en": "FEMA decision letter — the 60-day appeal window runs from the date printed on this letter",
         "uk": "Лист-рішення FEMA — 60-денний строк оскарження відраховується від дати, зазначеної в цьому листі"

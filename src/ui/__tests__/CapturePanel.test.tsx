@@ -21,7 +21,9 @@ import type { OcrResult } from '../../ocr/ocr.js';
 vi.mock('../../intake/extract.js', () => ({ extractText: vi.fn() }));
 vi.mock('../../ocr/ocr.js', () => ({ runOcr: vi.fn() }));
 vi.mock('../../capture/browserRaster.js', () => ({ renderPageToBlob: vi.fn(), rasterizePdfFile: vi.fn() }));
+vi.mock('../../capture/pdfInfo.js', () => ({ countPdfPages: vi.fn() }));
 
+import { countPdfPages } from '../../capture/pdfInfo.js';
 import { extractText } from '../../intake/extract.js';
 import { runOcr } from '../../ocr/ocr.js';
 import { renderPageToBlob, rasterizePdfFile } from '../../capture/browserRaster.js';
@@ -68,6 +70,8 @@ const revoke = vi.fn();
 
 beforeEach(() => {
   vi.mocked(extractText).mockReset();
+  vi.mocked(countPdfPages).mockReset();
+  vi.mocked(countPdfPages).mockResolvedValue(undefined);
   vi.mocked(runOcr).mockReset();
   vi.mocked(renderPageToBlob).mockReset();
   vi.mocked(renderPageToBlob).mockImplementation(async () => new Blob(['page'], { type: 'image/png' }));
@@ -378,6 +382,78 @@ describe('reading text from the pages', () => {
     expect(next.evidence[0]).toMatchObject({ type: 'proof_of_occupancy', source: 'scan-1.jpg' });
     // The pages are cleared once they have become a document.
     expect(screen.queryByRole('heading', { name: /Pages/ })).not.toBeInTheDocument();
+  });
+
+  it('records the page count and photo names on the evidence item, for the report and appeal sheet', async () => {
+    const user = userEvent.setup();
+    vi.mocked(runOcr).mockResolvedValue(ocrResult('utility bill for primary residence', 93));
+    const { input, onChange } = renderPanel();
+    addFiles(input, [jpeg('page-a.jpg'), jpeg('page-b.jpg'), jpeg('page-c.jpg')]);
+    await screen.findByRole('heading', { name: 'Pages (3)' });
+    await user.click(screen.getByRole('button', { name: en.capture.readText }));
+    await user.click(await screen.findByRole('button', { name: en.capture.useText }));
+    await user.click(await screen.findByRole('button', { name: en.documentsPanel.confirmButton }));
+
+    const item = (onChange.mock.calls[0][0] as ClaimFile).evidence[0];
+    expect(item).toMatchObject({
+      source: 'page-a.jpg',
+      pageCount: 3,
+      pageNames: ['page-a.jpg', 'page-b.jpg', 'page-c.jpg'],
+    });
+    expect(item.guidance).toBeUndefined();
+    expect(item.unverified).toBeUndefined();
+  });
+
+  it('records that a low-quality scan has an unchecked date and subject', async () => {
+    const user = userEvent.setup();
+    vi.mocked(runOcr).mockResolvedValue(ocrResult('utility bill for primary residence', 30));
+    const { input, onChange } = renderPanel();
+    addFiles(input, [jpeg('blurry.jpg')]);
+    await screen.findByRole('heading', { name: 'Pages (1)' });
+    await user.click(screen.getByRole('button', { name: en.capture.readText }));
+    await user.click(await screen.findByRole('button', { name: en.capture.useText }));
+    await user.click(await screen.findByRole('button', { name: en.documentsPanel.confirmButton }));
+    const item = (onChange.mock.calls[0][0] as ClaimFile).evidence[0];
+    expect(item.unverified).toEqual(['date', 'subject']);
+    expect(item.pageCount).toBe(1);
+    expect(item.pageNames).toBeUndefined(); // one photo needs no list
+  });
+
+  it('records a photo date the user chose as unchecked', async () => {
+    const user = userEvent.setup();
+    vi.mocked(runOcr).mockResolvedValue(ocrResult('utility bill for primary residence', 90));
+    const { input, onChange } = renderPanel();
+    addFiles(input, [jpeg('IMG.jpg')]);
+    await screen.findByRole('heading', { name: 'Pages (1)' });
+    await user.click(screen.getByRole('button', { name: en.capture.readText }));
+    await user.click(await screen.findByRole('button', { name: en.capture.useText }));
+    await user.click(await screen.findByRole('button', { name: /Use photo date/ }));
+    await user.click(screen.getByRole('button', { name: en.documentsPanel.confirmButton }));
+    const item = (onChange.mock.calls[0][0] as ClaimFile).evidence[0];
+    expect(item).toMatchObject({ date: '2024-09-20', unverified: ['date'] });
+  });
+
+  it('a guidance document is recorded as guidance, with its page count from the PDF', async () => {
+    const user = userEvent.setup();
+    vi.mocked(extractText).mockResolvedValue(
+      '8 Tips for Appealing FEMA’s Decision  Release Date: Jul 23, 2024  You may appeal any decision by FEMA.  Page printed at fema.gov/fact-sheet/8-tips-appealing-femas-decision   11/27/2026',
+    );
+    vi.mocked(countPdfPages).mockResolvedValue(3);
+    const { input, onChange } = renderPanel();
+    addFiles(input, [new File([pdfHeader], 'fema_8_tips_appealing_decision.pdf', { type: 'application/pdf' })]);
+    await user.click(await screen.findByRole('button', { name: en.documentsPanel.confirmButton }));
+    const item = (onChange.mock.calls[0][0] as ClaimFile).evidence[0];
+    expect(item).toMatchObject({ type: 'appeal_support', guidance: true, pageCount: 3, source: 'fema_8_tips_appealing_decision.pdf' });
+  });
+
+  it('a text file has no page count', async () => {
+    const user = userEvent.setup();
+    vi.mocked(extractText).mockResolvedValue('utility bill for primary residence');
+    const { input, onChange } = renderPanel();
+    addFiles(input, [new File(['utility bill for primary residence'], 'note.txt', { type: 'text/plain' })]);
+    await user.click(await screen.findByRole('button', { name: en.documentsPanel.confirmButton }));
+    expect((onChange.mock.calls[0][0] as ClaimFile).evidence[0].pageCount).toBeUndefined();
+    expect(countPdfPages).not.toHaveBeenCalled();
   });
 
   it('discarding the text keeps the pages', async () => {

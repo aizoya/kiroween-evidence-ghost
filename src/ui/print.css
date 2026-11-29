@@ -1,0 +1,41 @@
+/*
+ * Print rules. Printing shows only the element marked data-print-area (the report or the
+ * appeal sheet). Everything marked data-screen-only is hidden. No colour is needed: the
+ * report is black on white and shows status with words, symbols and border styles.
+ */
+@page {
+  margin: 16mm;
+}
+
+@media print {
+  [data-screen-only] {
+    display: none !important;
+  }
+
+  html,
+  body,
+  #root {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  [data-print-area] {
+    display: block !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+
+  a {
+    color: #000000 !important;
+    text-decoration: underline;
+  }
+
+  h2,
+  h3,
+  h4 {
+    break-after: avoid;
+  }
+}

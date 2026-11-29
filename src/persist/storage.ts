@@ -67,6 +67,17 @@ export function loadState(
   return { status: 'ok', state: parsed.state, savedAt: parsed.savedAt, packVersionDiffers: parsed.packVersionDiffers };
 }
 
+/** Remove only the saved work, keeping the preferences. Used when the user turns saving off. */
+export function deleteSavedState(storage: StorageLike | null): boolean {
+  if (!storage) return false;
+  try {
+    storage.removeItem(STATE_KEY);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** Remove every key this app wrote. Returns how many were removed. */
 export function clearAll(storage: StorageLike | null): number {
   if (!storage) return 0;

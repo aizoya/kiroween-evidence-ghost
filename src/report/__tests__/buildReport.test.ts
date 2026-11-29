@@ -118,6 +118,21 @@ describe('buildReport', () => {
     expect(req(r, 'fema-04').documents.map(d => d.source)).toEqual(['z.jpg', 'a.jpg', 'b.jpg']);
   });
 
+  it('documents that differ only in a flag, a page count or photo names sort the same in either order', () => {
+    // Found by the order-independence property: the sort once ignored these fields.
+    const base = { type: 'proof_of_identity', date: '2026-05-01', source: 'a.pdf', subject: 'S' };
+    const variants: EvidenceItem[][] = [
+      [{ ...base, guidance: true }, { ...base }],
+      [{ ...base, unverified: ['date'] }, { ...base }],
+      [{ ...base, pageCount: 2 }, { ...base }],
+      [{ ...base, pageNames: ['a.jpg', 'b.jpg'] }, { ...base, pageNames: ['a.jpg', 'c.jpg'] }],
+      [{ ...base, unverified: ['date'] }, { ...base, unverified: ['subject'] }],
+    ];
+    for (const pair of variants) {
+      expect(report([pair[0], pair[1]])).toEqual(report([pair[1], pair[0]]));
+    }
+  });
+
   it('lists each public source once, with the rules that use it', () => {
     const r = report([]);
     expect(r.sources).toEqual([

@@ -2,7 +2,10 @@ import React, { useEffect, useRef, useState } from 'react';
 import type { ClaimFile, EvidenceItem, RulePack } from '../../engine/types.js';
 import { extractText } from '../../intake/extract.js';
 import { classifyText } from '../../intake/classify.js';
-import { extractWithOcrFallback } from '../../capture/scan.js';
+import { extractWithOcrFallback, isPdfFile } from '../../capture/scan.js';
+import { countPdfPages } from '../../capture/pdfInfo.js';
+import { makeEvidenceItem } from '../../report/evidenceItem.js';
+import { localToday } from '../../report/dates.js';
 import { validateFile, readBytes, isImageKind, type FileError } from '../../capture/files.js';
 import { readExif, stripJpegMetadata, orientationToRotation, type Rotation } from '../../capture/exif.js';
 import {
@@ -75,6 +78,9 @@ interface PendingItem {
   dateFromPhoto: boolean;
   /** The text came from pages in the tray; they are cleared when the item is added. */
   fromPages: boolean;
+  /** Pages in the document and the photo names, for the report and the appeal sheet. */
+  pageCount?: number;
+  pageNames?: string[];
 }
 
 interface Review {
@@ -83,6 +89,13 @@ interface Review {
   sourceName: string;
   exifDate: string | null;
   fromPages: boolean;
+  pageCount?: number;
+  pageNames?: string[];
+}
+
+interface PageInfo {
+  pageCount?: number;
+  pageNames?: string[];
 }
 
 interface ScanState {
@@ -223,6 +236,8 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
         sourceName: snapshot[0].name,
         exifDate: firstExifDate(snapshot),
         fromPages: true,
+        pageCount: snapshot.length,
+        pageNames: snapshot.map(p => p.name),
       });
     } catch (error) {
       addMessage({ key: isAbort(error) ? 'scanCancelled' : 'scanFailed', kind: isAbort(error) ? 'info' : 'error' });
@@ -237,6 +252,7 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
     ocrConfidence: number | null,
     exifDate: string | null,
     fromPages: boolean,
+    pageInfo: PageInfo = {},
   ) => {
     const result = applyOcrQuality(classifyText(text, rulePack), ocrConfidence);
     setPending({
@@ -251,6 +267,8 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
       exifDate,
       dateFromPhoto: false,
       fromPages,
+      pageCount: pageInfo.pageCount,
+      pageNames: pageInfo.pageNames,
     });
   };
 
@@ -269,7 +287,9 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
         },
       });
       if (result.source === 'text-layer') {
-        startPending(file.name, result.text, null, null, false);
+        // A PDF's page count is read for the report; a text file has none.
+        const pageCount = isPdfFile(file) ? await countPdfPages(file) : undefined;
+        startPending(file.name, result.text, null, null, false, { pageCount });
       } else {
         setReview({
           text: result.text,
@@ -277,6 +297,7 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
           sourceName: file.name,
           exifDate: null,
           fromPages: false,
+          pageCount: result.pages > 0 ? result.pages : undefined,
         });
       }
     } catch (error) {
@@ -354,12 +375,18 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
 
   const handleConfirm = () => {
     if (!pending) return;
-    const item: EvidenceItem = {
+    const item: EvidenceItem = makeEvidenceItem({
+      sourceName: pending.sourceName,
       type: pending.suggestedType,
-      date: pending.date || new Date().toISOString().slice(0, 10),
-      source: pending.sourceName,
-      subject: pending.subject || pending.sourceName,
-    };
+      date: pending.date,
+      subject: pending.subject,
+      today: localToday(),
+      pageCount: pending.pageCount,
+      pageNames: pending.pageNames,
+      guidance: pending.isGuidance,
+      dateUnverified: pending.dateUnverified,
+      subjectUnverified: pending.subjectUnverified,
+    });
     onChange({
       ...claimFile,
       evidence: [...claimFile.evidence, item],
@@ -559,7 +586,10 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
           }}
           onChange={text => setReview({ ...review, text })}
           onUse={() => {
-            startPending(review.sourceName, review.text, review.confidence, review.exifDate, review.fromPages);
+            startPending(review.sourceName, review.text, review.confidence, review.exifDate, review.fromPages, {
+              pageCount: review.pageCount,
+              pageNames: review.pageNames,
+            });
             setReview(null);
           }}
           onDiscard={() => setReview(null)}

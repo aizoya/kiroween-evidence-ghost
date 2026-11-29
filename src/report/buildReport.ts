@@ -77,13 +77,20 @@ function documentRef(item: EvidenceItem, result: EvaluationResult): DocumentRef 
   return ref;
 }
 
+/**
+ * A total order over every field of a DocumentRef, so two documents that differ in any way
+ * always sort the same, whatever order they were added in. (windowEnds is derived from
+ * type and date, so it needs no place here.)
+ */
 const byDocument = (a: DocumentRef, b: DocumentRef) =>
   compare(a.date, b.date) ||
   compare(a.source, b.source) ||
   compare(a.subject, b.subject) ||
   compare(a.type, b.type) ||
-  (a.pageCount ?? 0) - (b.pageCount ?? 0) ||
-  compare(a.pageNames.join('\n'), b.pageNames.join('\n'));
+  (a.pageCount ?? -1) - (b.pageCount ?? -1) ||
+  compare(a.pageNames.join('\n'), b.pageNames.join('\n')) ||
+  Number(a.guidance) - Number(b.guidance) ||
+  compare(a.unverified.join(','), b.unverified.join(','));
 
 export function buildReport(claim: ClaimFile, pack: RulePack, result: EvaluationResult): ReportModel {
   const ruleTypes = new Set(pack.rules.map(r => r.requiredType));

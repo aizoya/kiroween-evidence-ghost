@@ -12,6 +12,7 @@ export const uk = {
     cancelButton: 'Скасувати',
     subjectLabel: 'Тема',
     extractionError: 'Не вдалося прочитати файл. Спробуйте інший PDF або текстовий файл.',
+    guidanceNotice: 'Це схоже на загальні роз’яснення, а не на документ із вашої справи.',
   },
   ghostView: {
     heading: 'Огляд справи',

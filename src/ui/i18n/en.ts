@@ -12,6 +12,7 @@ export const en = {
     cancelButton: 'Cancel',
     subjectLabel: 'Subject',
     extractionError: 'Could not read this file. Try a different PDF or a plain text file.',
+    guidanceNotice: 'This looks like general guidance, not a document from your case.',
   },
   ghostView: {
     heading: 'Claim File View',

@@ -14,6 +14,7 @@ interface PendingItem {
   suggestedType: string;
   date: string;
   subject: string;
+  isGuidance: boolean;
 }
 
 interface Props {
@@ -41,6 +42,7 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
           suggestedType: classification.suggestedType,
           date: classification.extractedDate ?? '',
           subject: classification.extractedSubject ?? '',
+          isGuidance: classification.isGuidance,
         });
       } catch {
         setExtractionError(t.extractionError);
@@ -142,6 +144,11 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
 
       {pending && (
         <div className={styles.pendingPanel}>
+          {pending.isGuidance && (
+            <div className={styles.guidanceNotice} role="status">
+              {t.guidanceNotice}
+            </div>
+          )}
           <label htmlFor="pending-type">{t.typeLabel}</label>
           <select
             id="pending-type"

@@ -44,7 +44,8 @@ function renderPanel(onChange = vi.fn()) {
 async function dropFile(container: HTMLElement, name: string, text: string) {
   vi.mocked(extractText).mockResolvedValueOnce(text);
   const input = container.querySelector('input[type="file"]') as HTMLInputElement;
-  const file = new File(['ignored'], name, { type: 'application/pdf' });
+  // extractText is mocked, so only the header matters: intake now checks the file's first bytes.
+  const file = new File(['%PDF-1.7 stub, text comes from the mocked extractText'], name, { type: 'application/pdf' });
   fireEvent.change(input, { target: { files: [file] } });
 }
 

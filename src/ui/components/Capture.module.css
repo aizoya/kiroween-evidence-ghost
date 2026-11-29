@@ -1,0 +1,312 @@
+/* Capture and scan UI. Mobile first: single column by default, 44px touch targets. */
+
+.actions,
+.captureButtons,
+.cameraActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.captureButtons {
+  margin-bottom: 0.75rem;
+}
+
+.button {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.5rem 1rem;
+  border: 1px solid #757575;
+  border-radius: 6px;
+  background: #fff;
+  color: #212121;
+  font-size: 1rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.button:disabled,
+.iconButton:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.primary {
+  background: #1565c0;
+  border-color: #1565c0;
+  color: #fff;
+}
+
+.iconButton {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid #757575;
+  border-radius: 6px;
+  background: #fff;
+  color: #212121;
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.danger {
+  color: #b71c1c;
+  border-color: #b71c1c;
+}
+
+.button:focus-visible,
+.iconButton:focus-visible,
+.langSelect:focus-visible,
+.reviewText:focus-visible,
+.trayHeading:focus-visible {
+  outline: 3px solid #1565c0;
+  outline-offset: 2px;
+}
+
+.privacy,
+.hint {
+  margin: 0 0 0.75rem;
+  font-size: 0.85rem;
+  color: #424242;
+}
+
+.langRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.langRow label,
+.fieldLabel {
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.fieldLabel {
+  display: block;
+  margin-bottom: 0.25rem;
+}
+
+.langSelect {
+  min-height: 44px;
+  padding: 0.25rem 0.5rem;
+  font-size: 1rem;
+  max-width: 100%;
+}
+
+/* Notices */
+
+.notice {
+  margin: 0 0 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 4px;
+  font-size: 0.9rem;
+}
+
+.errorList {
+  list-style: none;
+  margin: 0 0 0.75rem;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.error {
+  color: #b71c1c;
+  background: #ffebee;
+  border: 1px solid #ef9a9a;
+}
+
+.info {
+  color: #263238;
+  background: #eceff1;
+  border: 1px solid #b0bec5;
+}
+
+/* Camera */
+
+.camera {
+  margin-bottom: 0.75rem;
+}
+
+.cameraVideo {
+  display: block;
+  width: 100%;
+  max-height: 60vh;
+  background: #000;
+  border-radius: 6px;
+  object-fit: contain;
+}
+
+.cameraStarting {
+  margin: 0.5rem 0;
+  font-size: 0.9rem;
+}
+
+.cameraActions {
+  margin-top: 0.5rem;
+}
+
+/* Page tray */
+
+.tray,
+.review {
+  margin-bottom: 1rem;
+  padding: 0.75rem;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  background: #fafafa;
+}
+
+.trayHeading {
+  margin: 0 0 0.25rem;
+  font-size: 1rem;
+}
+
+.pageList {
+  list-style: none;
+  margin: 0 0 0.75rem;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.pageCard {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  padding: 0.5rem;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  background: #fff;
+  min-width: 0;
+}
+
+.thumb {
+  flex: 0 0 88px;
+  width: 88px;
+  height: 88px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #eee;
+  border-radius: 4px;
+}
+
+.thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition: transform 0.2s ease;
+}
+
+.pageInfo {
+  flex: 1;
+  min-width: 0;
+}
+
+.pageName {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-size: 0.85rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pageButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+/* Progress */
+
+.progress {
+  margin-bottom: 0.75rem;
+}
+
+.progressTrack {
+  height: 12px;
+  border-radius: 6px;
+  background: #cfd8dc;
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  background: #1565c0;
+  transition: width 0.2s ease;
+}
+
+.progressText {
+  margin: 0.5rem 0;
+  font-size: 0.9rem;
+}
+
+/* OCR review */
+
+.warning {
+  margin: 0 0 0.5rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #4e342e;
+}
+
+.lowNote {
+  margin: 0 0 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 4px;
+  font-size: 0.9rem;
+  color: #4e342e;
+  background: #fff8e1;
+  border: 1px solid #ffe082;
+}
+
+.reviewText {
+  display: block;
+  width: 100%;
+  min-height: 8rem;
+  box-sizing: border-box;
+  margin-bottom: 0.75rem;
+  padding: 0.5rem;
+  font-family: inherit;
+  font-size: 1rem;
+  border: 1px solid #757575;
+  border-radius: 4px;
+  resize: vertical;
+}
+
+/* Tags next to unverified values */
+
+.tag {
+  display: inline-block;
+  margin-left: 0.5rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #4e342e;
+  background: #ffe0b2;
+}
+
+@media (min-width: 480px) {
+  .thumb {
+    flex-basis: 112px;
+    width: 112px;
+    height: 112px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .thumb img,
+  .progressFill {
+    transition: none;
+  }
+}

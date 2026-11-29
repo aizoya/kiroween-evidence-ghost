@@ -1,20 +1,93 @@
-import React, { useRef, useState, useCallback } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import type { ClaimFile, EvidenceItem, RulePack } from '../../engine/types.js';
 import { extractText } from '../../intake/extract.js';
 import { classifyText } from '../../intake/classify.js';
+import { extractWithOcrFallback } from '../../capture/scan.js';
+import { validateFile, readBytes, isImageKind, type FileError } from '../../capture/files.js';
+import { readExif, stripJpegMetadata, orientationToRotation, type Rotation } from '../../capture/exif.js';
+import {
+  addPage,
+  removePage,
+  movePage,
+  rotatePage,
+  firstExifDate,
+  MAX_PAGES,
+  type PageItem,
+} from '../../capture/pageTray.js';
+import { applyOcrQuality, LOW_OCR_CONFIDENCE } from '../../capture/ocrQuality.js';
+import type { CameraFailure } from '../../capture/camera.js';
+// Types only: tesseract.js and the page renderer are loaded on first use (see loadOcr, loadRaster).
+import type { OcrImageSource, OcrLang, OcrProgress, OcrResult } from '../../ocr/ocr.js';
 import { useLang } from '../context/LangContext.js';
+import { useObjectUrls } from '../hooks/useObjectUrls.js';
+import { fill } from '../i18n/fill.js';
 import { en } from '../i18n/en.js';
 import { uk } from '../i18n/uk.js';
+import { CameraCapture } from './CameraCapture.js';
+import { PageTray } from './PageTray.js';
+import { ScanProgress } from './ScanProgress.js';
+import { OcrReview } from './OcrReview.js';
 import styles from './DocumentsPanel.module.css';
+import capture from './Capture.module.css';
 
 const i18n = { en, uk };
 
+const loadOcr = () => import('../../ocr/ocr.js');
+const loadRaster = () => import('../../capture/browserRaster.js');
+
+type MessageKey =
+  | 'extractionError'
+  | 'errTooLarge'
+  | 'errEmpty'
+  | 'errUnsupported'
+  | 'errCorrupt'
+  | 'errHeic'
+  | 'trayFull'
+  | 'scanFailed'
+  | 'scanCancelled';
+
+interface Message {
+  key: MessageKey;
+  name?: string;
+  kind: 'error' | 'info';
+}
+
+const FILE_ERROR_KEY: Record<FileError, MessageKey> = {
+  empty: 'errEmpty',
+  too_large: 'errTooLarge',
+  heic: 'errHeic',
+  unsupported: 'errUnsupported',
+  corrupt: 'errCorrupt',
+};
+
 interface PendingItem {
-  file: File;
+  sourceName: string;
   suggestedType: string;
   date: string;
   subject: string;
   isGuidance: boolean;
+  /** From a scan with low OCR confidence: check the date and subject. */
+  dateUnverified: boolean;
+  subjectUnverified: boolean;
+  ocrLow: boolean;
+  /** Date from photo data (EXIF), offered to the user, never applied on its own. */
+  exifDate: string | null;
+  dateFromPhoto: boolean;
+  /** The text came from pages in the tray; they are cleared when the item is added. */
+  fromPages: boolean;
+}
+
+interface Review {
+  text: string;
+  confidence: number;
+  sourceName: string;
+  exifDate: string | null;
+  fromPages: boolean;
+}
+
+interface ScanState {
+  progress: OcrProgress | null;
+  controller: AbortController;
 }
 
 interface Props {
@@ -23,43 +96,236 @@ interface Props {
   rulePack: RulePack;
 }
 
+const isAbort = (error: unknown) => (error as { name?: string } | null)?.name === 'AbortError';
+
 export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
   const { lang } = useLang();
   const t = i18n[lang].documentsPanel;
+  const c = i18n[lang].capture;
+
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const cameraInputRef = useRef<HTMLInputElement>(null);
+  const trayHeadingRef = useRef<HTMLHeadingElement>(null);
+  const pendingTypeRef = useRef<HTMLSelectElement>(null);
+  const idCounter = useRef(0);
+  const activeScan = useRef<AbortController | null>(null);
+
   const [pending, setPending] = useState<PendingItem | null>(null);
   const [isDragOver, setIsDragOver] = useState(false);
-  const [extractionError, setExtractionError] = useState<string | null>(null);
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [pages, setPages] = useState<PageItem[]>([]);
+  const [cameraOpen, setCameraOpen] = useState(false);
+  const [cameraNote, setCameraNote] = useState<CameraFailure | null>(null);
+  const [langChoice, setLangChoice] = useState<OcrLang | null>(null);
+  const [scan, setScan] = useState<ScanState | null>(null);
+  const [review, setReview] = useState<Review | null>(null);
 
-  const handleFile = useCallback(
-    async (file: File) => {
-      setExtractionError(null);
-      try {
-        const text = await extractText(file);
-        const classification = classifyText(text, rulePack);
-        setPending({
-          file,
-          suggestedType: classification.suggestedType,
-          date: classification.extractedDate ?? '',
-          subject: classification.extractedSubject ?? '',
-          isGuidance: classification.isGuidance,
+  // The ref is the source of truth for the tray: every change goes through updatePages, so
+  // several files added in one batch always see the current count (the 30-page limit).
+  const pagesRef = useRef<PageItem[]>([]);
+  const updatePages = (change: (current: PageItem[]) => PageItem[]) => {
+    const next = change(pagesRef.current);
+    pagesRef.current = next;
+    setPages(next);
+  };
+
+  const urls = useObjectUrls(pages);
+  const ocrLang: OcrLang = langChoice ?? (lang === 'uk' ? 'ukr' : 'eng');
+
+  // Stop any scan that is still running when the panel goes away.
+  useEffect(() => () => activeScan.current?.abort(), []);
+
+  // After a pending item appears, move focus to its first control.
+  const hasPending = pending !== null;
+  useEffect(() => {
+    if (hasPending) pendingTypeRef.current?.focus();
+  }, [hasPending]);
+
+  const addMessage = (message: Message) => setMessages(prev => [...prev, message]);
+  const newId = () => `page-${++idCounter.current}`;
+
+  // --- pages ---------------------------------------------------------------
+
+  const addImageFile = async (file: File, kind: 'jpeg' | 'png' | 'webp') => {
+    if (pagesRef.current.length >= MAX_PAGES) {
+      addMessage({ key: 'trayFull', kind: 'error' });
+      return;
+    }
+    let blob: Blob = file;
+    let rotation: Rotation = 0;
+    let exifDate: string | null = null;
+    if (kind === 'jpeg') {
+      // Read the photo date and orientation, then keep only metadata-free bytes (no GPS).
+      const bytes = await readBytes(file);
+      const info = readExif(bytes);
+      exifDate = info.dateTimeOriginal;
+      rotation = orientationToRotation(info.orientation);
+      blob = new Blob([stripJpegMetadata(bytes) as BlobPart], { type: 'image/jpeg' });
+    }
+    const page: PageItem = { id: newId(), name: file.name, blob, rotation, exifDate };
+    updatePages(current => addPage(current, page));
+  };
+
+  const handleCaptured = (photo: Blob) => {
+    if (pagesRef.current.length >= MAX_PAGES) {
+      addMessage({ key: 'trayFull', kind: 'error' });
+      return;
+    }
+    const id = newId();
+    updatePages(current => addPage(current, { id, name: `${id}.jpg`, blob: photo, rotation: 0, exifDate: null }));
+  };
+
+  const deletePage = (id: string) => {
+    updatePages(current => removePage(current, id));
+    trayHeadingRef.current?.focus();
+  };
+
+  const brokenPage = (id: string) => {
+    const page = pagesRef.current.find(p => p.id === id);
+    updatePages(current => removePage(current, id));
+    addMessage({ key: 'errCorrupt', name: page?.name ?? '', kind: 'error' });
+  };
+
+  // --- scanning ------------------------------------------------------------
+
+  const runScan = async (images: OcrImageSource[], language: OcrLang, controller: AbortController): Promise<OcrResult> => {
+    activeScan.current = controller;
+    setScan({ progress: null, controller });
+    try {
+      const { runOcr } = await loadOcr();
+      return await runOcr(images, {
+        lang: language,
+        signal: controller.signal,
+        onProgress: progress =>
+          setScan(s => (s && s.controller === controller ? { ...s, progress } : s)),
+      });
+    } finally {
+      setScan(s => (s && s.controller === controller ? null : s));
+    }
+  };
+
+  const cancelScan = () => scan?.controller.abort();
+
+  const readPages = async () => {
+    if (pagesRef.current.length === 0 || scan) return;
+    const snapshot = pagesRef.current;
+    setMessages([]);
+    setPending(null);
+    setReview(null);
+    const controller = new AbortController();
+    try {
+      const raster = await loadRaster();
+      const sources = snapshot.map(page => () => raster.renderPageToBlob(page));
+      const result = await runScan(sources, ocrLang, controller);
+      setReview({
+        text: result.text,
+        confidence: result.confidence,
+        sourceName: snapshot[0].name,
+        exifDate: firstExifDate(snapshot),
+        fromPages: true,
+      });
+    } catch (error) {
+      addMessage({ key: isAbort(error) ? 'scanCancelled' : 'scanFailed', kind: isAbort(error) ? 'info' : 'error' });
+    }
+  };
+
+  // --- classification ------------------------------------------------------
+
+  const startPending = (
+    sourceName: string,
+    text: string,
+    ocrConfidence: number | null,
+    exifDate: string | null,
+    fromPages: boolean,
+  ) => {
+    const result = applyOcrQuality(classifyText(text, rulePack), ocrConfidence);
+    setPending({
+      sourceName,
+      suggestedType: result.suggestedType,
+      date: result.extractedDate ?? '',
+      subject: result.extractedSubject ?? '',
+      isGuidance: result.isGuidance,
+      dateUnverified: result.dateUnverified,
+      subjectUnverified: result.subjectUnverified,
+      ocrLow: result.ocrLowConfidence,
+      exifDate,
+      dateFromPhoto: false,
+      fromPages,
+    });
+  };
+
+  const processDocument = async (file: File) => {
+    setPending(null);
+    setReview(null);
+    const controller = new AbortController();
+    let scanned = false;
+    try {
+      const result = await extractWithOcrFallback(file, ocrLang, {
+        extractText,
+        rasterize: async f => (await loadRaster()).rasterizePdfFile(f),
+        ocr: (images, language) => {
+          scanned = true;
+          return runScan(images, language, controller);
+        },
+      });
+      if (result.source === 'text-layer') {
+        startPending(file.name, result.text, null, null, false);
+      } else {
+        setReview({
+          text: result.text,
+          confidence: result.confidence ?? 0,
+          sourceName: file.name,
+          exifDate: null,
+          fromPages: false,
         });
-      } catch {
-        setExtractionError(t.extractionError);
       }
-    },
-    [rulePack, t.extractionError],
-  );
+    } catch (error) {
+      if (isAbort(error)) addMessage({ key: 'scanCancelled', kind: 'info' });
+      else addMessage({ key: scanned ? 'scanFailed' : 'extractionError', kind: 'error' });
+    }
+  };
 
-  const handleDrop = useCallback(
-    (e: React.DragEvent<HTMLDivElement>) => {
-      e.preventDefault();
-      setIsDragOver(false);
-      const file = e.dataTransfer.files[0];
-      if (file) handleFile(file);
-    },
-    [handleFile],
-  );
+  // --- intake: picker, drop, paste, camera fallback ------------------------
+
+  const intake = async (files: File[]) => {
+    setMessages([]);
+    let documentTaken = false;
+    for (const file of files) {
+      const verdict = await validateFile(file);
+      if (!verdict.ok) {
+        addMessage({ key: FILE_ERROR_KEY[verdict.error], name: file.name, kind: 'error' });
+        continue;
+      }
+      if (isImageKind(verdict.kind)) {
+        await addImageFile(file, verdict.kind);
+      } else if (!documentTaken) {
+        // As before, only the first PDF or text file is read.
+        documentTaken = true;
+        await processDocument(file);
+      }
+    }
+  };
+
+  const intakeRef = useRef(intake);
+  intakeRef.current = intake;
+
+  useEffect(() => {
+    const onPaste = (event: ClipboardEvent) => {
+      const images = Array.from(event.clipboardData?.files ?? []).filter(f => f.type.startsWith('image/'));
+      if (images.length === 0) return;
+      event.preventDefault();
+      void intakeRef.current(images);
+    };
+    document.addEventListener('paste', onPaste);
+    return () => document.removeEventListener('paste', onPaste);
+  }, []);
+
+  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    setIsDragOver(false);
+    const files = Array.from(e.dataTransfer.files);
+    if (files.length > 0) void intake(files);
+  };
 
   const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault();
@@ -78,24 +344,27 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
   };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) handleFile(file);
+    const files = Array.from(e.target.files ?? []);
+    if (files.length > 0) void intake(files);
     // Reset so the same file can be re-selected
     e.target.value = '';
   };
+
+  // --- pending item --------------------------------------------------------
 
   const handleConfirm = () => {
     if (!pending) return;
     const item: EvidenceItem = {
       type: pending.suggestedType,
       date: pending.date || new Date().toISOString().slice(0, 10),
-      source: pending.file.name,
-      subject: pending.subject || pending.file.name,
+      source: pending.sourceName,
+      subject: pending.subject || pending.sourceName,
     };
     onChange({
       ...claimFile,
       evidence: [...claimFile.evidence, item],
     });
+    if (pending.fromPages) updatePages(() => []);
     setPending(null);
   };
 
@@ -103,6 +372,17 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
     const updated = claimFile.evidence.filter((_, i) => i !== index);
     onChange({ ...claimFile, evidence: updated });
   };
+
+  const usePhotoDate = () => {
+    if (!pending?.exifDate) return;
+    setPending({ ...pending, date: pending.exifDate, dateFromPhoto: true, dateUnverified: true });
+  };
+
+  const messageText = (m: Message) =>
+    m.key === 'extractionError' ? t.extractionError : fill(c[m.key], { name: m.name ?? '' });
+
+  const cameraNoteText =
+    cameraNote === 'blocked' ? c.cameraBlocked : cameraNote === 'unavailable' ? c.cameraUnavailable : c.cameraFailed;
 
   const dropZoneClass = isDragOver
     ? `${styles.dropZone} ${styles['dropZone--over']}`
@@ -115,7 +395,18 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
       <input
         ref={fileInputRef}
         type="file"
-        accept=".pdf,.txt"
+        accept=".pdf,.txt,.jpg,.jpeg,.png,.webp,application/pdf,text/plain,image/jpeg,image/png,image/webp"
+        multiple
+        style={{ display: 'none' }}
+        onChange={handleInputChange}
+        aria-hidden="true"
+        tabIndex={-1}
+      />
+      <input
+        ref={cameraInputRef}
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        capture="environment"
         style={{ display: 'none' }}
         onChange={handleInputChange}
         aria-hidden="true"
@@ -136,10 +427,143 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
         {t.dropHint}
       </div>
 
-      {extractionError && (
-        <div className={styles.extractionError} role="alert">
-          {extractionError}
+      <div className={capture.captureButtons}>
+        <button
+          type="button"
+          className={`${capture.button} ${capture.primary}`}
+          aria-expanded={cameraOpen}
+          onClick={() => {
+            setCameraNote(null);
+            setCameraOpen(open => !open);
+          }}
+        >
+          {c.takePhoto}
+        </button>
+        <button type="button" className={capture.button} onClick={handleClick}>
+          {c.chooseFile}
+        </button>
+      </div>
+
+      <div className={capture.langRow}>
+        <label htmlFor="scan-lang">{c.scanLanguage}</label>
+        <select
+          id="scan-lang"
+          className={capture.langSelect}
+          value={ocrLang}
+          onChange={e => setLangChoice(e.target.value as OcrLang)}
+        >
+          <option value="eng">{c.langEnglish}</option>
+          <option value="ukr">{c.langUkrainian}</option>
+          <option value="spa">{c.langSpanish}</option>
+        </select>
+      </div>
+      <p className={capture.privacy}>{c.privacyNote}</p>
+
+      {cameraNote && (
+        <div className={`${capture.notice} ${capture.info}`}>
+          <p>{cameraNoteText}</p>
+          <button type="button" className={capture.button} onClick={() => cameraInputRef.current?.click()}>
+            {c.cameraFallbackButton}
+          </button>
         </div>
+      )}
+
+      {cameraOpen && (
+        <CameraCapture
+          labels={{
+            region: c.cameraRegion,
+            video: c.cameraVideo,
+            capture: c.cameraCapture,
+            done: c.cameraDone,
+            starting: c.cameraStarting,
+          }}
+          onCapture={handleCaptured}
+          onDone={() => setCameraOpen(false)}
+          onFailure={reason => {
+            setCameraOpen(false);
+            setCameraNote(reason);
+          }}
+        />
+      )}
+
+      {messages.length > 0 && (
+        <ul className={capture.errorList}>
+          {messages.map((m, i) => (
+            <li
+              key={`${m.key}-${i}`}
+              className={`${capture.notice} ${m.kind === 'error' ? capture.error : capture.info}`}
+              role={m.kind === 'error' ? 'alert' : undefined}
+            >
+              {messageText(m)}
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {pages.length > 0 && (
+        <>
+          <PageTray
+            pages={pages}
+            urls={urls}
+            headingRef={trayHeadingRef}
+            labels={{
+              heading: c.trayHeading,
+              hint: c.trayHint,
+              pageAlt: c.pageAlt,
+              rotateLeft: c.rotateLeft,
+              rotateRight: c.rotateRight,
+              moveEarlier: c.moveEarlier,
+              moveLater: c.moveLater,
+              deletePage: c.deletePage,
+            }}
+            onRotate={(id, dir) => updatePages(current => rotatePage(current, id, dir))}
+            onMove={(id, delta) => updatePages(current => movePage(current, id, delta))}
+            onDelete={deletePage}
+            onBroken={brokenPage}
+          />
+          {!scan && !review && (
+            <div className={capture.captureButtons}>
+              <button type="button" className={`${capture.button} ${capture.primary}`} onClick={readPages}>
+                {c.readText}
+              </button>
+            </div>
+          )}
+        </>
+      )}
+
+      {scan && (
+        <ScanProgress
+          progress={scan.progress}
+          labels={{
+            progressLabel: c.progressLabel,
+            progressLoading: c.progressLoading,
+            progressAria: c.progressAria,
+            cancel: c.cancel,
+          }}
+          onCancel={cancelScan}
+        />
+      )}
+
+      {review && (
+        <OcrReview
+          text={review.text}
+          lowConfidence={review.confidence < LOW_OCR_CONFIDENCE}
+          labels={{
+            heading: c.reviewHeading,
+            warning: c.reviewWarning,
+            label: c.reviewLabel,
+            lowConfidence: c.reviewLowConfidence,
+            empty: c.reviewEmpty,
+            useText: c.useText,
+            discard: c.discardText,
+          }}
+          onChange={text => setReview({ ...review, text })}
+          onUse={() => {
+            startPending(review.sourceName, review.text, review.confidence, review.exifDate, review.fromPages);
+            setReview(null);
+          }}
+          onDiscard={() => setReview(null)}
+        />
       )}
 
       {pending && (
@@ -149,9 +573,15 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
               {t.guidanceNotice}
             </div>
           )}
+          {pending.ocrLow && (
+            <p className={capture.lowNote} role="note">
+              {c.lowScanNote}
+            </p>
+          )}
           <label htmlFor="pending-type">{t.typeLabel}</label>
           <select
             id="pending-type"
+            ref={pendingTypeRef}
             value={pending.suggestedType}
             onChange={e => setPending({ ...pending, suggestedType: e.target.value })}
           >
@@ -167,13 +597,27 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
             id="pending-date"
             type="date"
             value={pending.date}
-            onChange={e => setPending({ ...pending, date: e.target.value })}
+            onChange={e =>
+              setPending({ ...pending, date: e.target.value, dateFromPhoto: false, dateUnverified: false })
+            }
           />
+          {(pending.dateUnverified || pending.dateFromPhoto) && (
+            <div>
+              {pending.dateUnverified && <span className={capture.tag}>{c.unverified}</span>}
+              {pending.dateFromPhoto && <span className={capture.tag}>{c.photoDateTag}</span>}
+            </div>
+          )}
+          {pending.exifDate && pending.date !== pending.exifDate && (
+            <button type="button" className={capture.button} onClick={usePhotoDate}>
+              {fill(c.photoDateOffer, { date: pending.exifDate })}
+            </button>
+          )}
 
           {pending.subject && (
             <div className={styles.pendingSubject}>
               <span>{t.subjectLabel}: </span>
               <span>{pending.subject}</span>
+              {pending.subjectUnverified && <span className={capture.tag}>{c.unverified}</span>}
             </div>
           )}
 

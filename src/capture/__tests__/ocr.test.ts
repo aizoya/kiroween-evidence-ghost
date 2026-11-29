@@ -94,6 +94,31 @@ describe('OCR on the rasterized real FEMA page', () => {
     TIMEOUT,
   );
 
+  it(
+    'makes each page only when it is about to be read, one at a time',
+    async () => {
+      const title = await cropPng(fixture, 150, 120, 1300, 160);
+      const tip1 = await cropPng(fixture, 150, 480, 1300, 220);
+      const log: string[] = [];
+      const make = (name: string, png: Uint8Array) => async () => {
+        log.push(`make ${name}`);
+        return png;
+      };
+      const result = await runOcr([make('title', title), make('tip1', tip1)], {
+        lang: 'eng',
+        paths: OCR_TEST_PATHS,
+        onProgress: p => {
+          if (p.status === 'page done') log.push(`done ${p.page}`);
+        },
+      });
+      expect(result.pages).toHaveLength(2);
+      // Each page is made once, in order, and page 2 is made only after page 1 is done.
+      expect(log).toEqual(['make title', 'done 1', 'make tip1', 'done 2']);
+      expect(result.pages[1].text.toLowerCase()).toContain('deadline');
+    },
+    TIMEOUT,
+  );
+
   it('returns an empty result for no pages without loading anything', async () => {
     expect(await runOcr([], { lang: 'eng' })).toEqual({ text: '', confidence: 0, pages: [] });
   });

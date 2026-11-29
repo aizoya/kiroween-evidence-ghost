@@ -36,6 +36,7 @@
 }
 
 .headerControls select {
+  min-height: 44px;
   padding: 0.3rem 0.5rem;
   border-radius: 4px;
   border: 1px solid #555;
@@ -46,7 +47,15 @@
   min-width: 0;
 }
 
+.langButton:focus-visible,
+.headerControls select:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
 .langButton {
+  min-height: 44px;
+  min-width: 44px;
   padding: 0.3rem 0.7rem;
   border: 1px solid #aaa;
   border-radius: 4px;

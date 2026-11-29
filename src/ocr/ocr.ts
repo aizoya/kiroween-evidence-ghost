@@ -12,6 +12,12 @@ export const OCR_LANGS: readonly OcrLang[] = ['eng', 'ukr', 'spa'];
 /** A page image: a Blob in the browser, bytes in Node. */
 export type OcrImage = Blob | Uint8Array;
 
+/**
+ * A page, or a function that makes it. A function is called right before that page is
+ * read, so only one rendered page exists at a time and memory stays low for long documents.
+ */
+export type OcrImageSource = OcrImage | (() => Promise<OcrImage>);
+
 export interface OcrProgress {
   /** 0..1 across all pages. */
   overall: number;
@@ -82,7 +88,7 @@ function toWorkerInput(image: OcrImage): unknown {
 
 const LSTM_ONLY = 1;
 
-export async function runOcr(images: readonly OcrImage[], options: OcrOptions): Promise<OcrResult> {
+export async function runOcr(images: readonly OcrImageSource[], options: OcrOptions): Promise<OcrResult> {
   const { lang, onProgress, signal } = options;
   const pageCount = images.length;
   if (pageCount === 0) return { text: '', confidence: 0, pages: [] };
@@ -140,8 +146,10 @@ export async function runOcr(images: readonly OcrImage[], options: OcrOptions): 
       pageIndex = i;
       pageProgress = 0;
       report('starting page');
+      const source = images[i];
+      const image = typeof source === 'function' ? await Promise.race([source(), aborted]) : source;
       const result = await Promise.race([
-        worker.recognize(toWorkerInput(images[i]), {}, { text: true }),
+        worker.recognize(toWorkerInput(image), {}, { text: true }),
         aborted,
       ]);
       pages.push({ text: result.data.text.trim(), confidence: result.data.confidence });

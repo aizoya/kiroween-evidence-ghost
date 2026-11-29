@@ -59,10 +59,15 @@ interface ReportModel {
   otherDocuments: DocumentRef[];
   sources: Array<{ url: string; ruleIds: string[] }>;         // unique, sorted
 }
-interface DocumentRef { source; date; subject; pages: string | null; guidance; unverified: string[] }
+interface DocumentRef {
+  source; type; date; subject;
+  pageCount: number | null; pageNames: string[];   // the view turns these into "3 pages" or "2 photos: a.jpg, b.jpg"
+  guidance: boolean; unverified: Array<'date' | 'subject'>;
+  windowEnds?: string;                              // this document is past its window, which ended on this date
+}
 ```
 
-Status precedence matches the ghost view: conflict, then stale, then missing, then present. `pages` is a short text such as `3 pages`, `2 pages: a.jpg, b.jpg` or null. `buildReport` is a pure function of its inputs. It sorts every list, so shuffling the evidence changes nothing.
+Status precedence matches the ghost view: conflict, then stale, then missing, then present. `buildReport` is a pure function of its inputs. It sorts every list of documents by date, source, subject and type with plain string comparison (no locale), so shuffling the evidence changes nothing. Requirements keep the pack's rule order.
 
 `ReportView` renders the model. Headings: `h2` for the report title, `h3` for Requirements, What is missing, What would make this file ready, Other documents and Sources. Each requirement is a list item with its name in bold, not a heading, so heading levels never skip. Status is a word plus a symbol, never colour alone.
 

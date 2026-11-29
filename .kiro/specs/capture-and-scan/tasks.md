@@ -27,7 +27,7 @@ Each task ends with `npx tsc --noEmit` and `npx vitest run` passing (all 119 exi
 - Commit: `feat(ui): photo capture, page tray, OCR review in the documents panel`.
 
 ## TASK-5 Manual test document, build check, report (REQ-11, REQ-12, REQ-13)
-- Add `docs/CAPTURE_MANUAL_TEST.md`.
+- Add `docs/MANUAL_TEST.md` (first written as `CAPTURE_MANUAL_TEST.md`).
 - Run `npm run build`; record bundle sizes and confirm the tesseract.js code is a separate lazy chunk and the first-load JS did not grow by more than the new UI code.
 - Run the whole suite and `tsc --noEmit`.
 - Commit: `docs: capture manual test plan`.
@@ -45,4 +45,4 @@ All five tasks are done and committed. Differences from the plan:
 - **Existing tests.** `DocumentsPanelGuidance.test.tsx` now gives its stub PDF a `%PDF-` header, because intake checks file bytes.
 - **Spanish UI (`es.ts`)** was skipped: a third UI language is not a small change in this i18n structure. Spanish is available as an OCR language.
 - **HEIC** shows the plain message. No conversion library was added.
-- **Not verified here:** a real phone camera, iPhone Safari and Android Chrome. See `docs/CAPTURE_MANUAL_TEST.md`.
+- **Not verified here:** a real phone camera, iPhone Safari and Android Chrome. See `docs/MANUAL_TEST.md`.

@@ -45,3 +45,17 @@ Each task ends with `npx tsc --noEmit` and `npx vitest run` passing (all 244 exi
 
 ## Final report
 Files changed, test counts, what could not be verified, and whether any code came from someone else.
+
+## Status (as built)
+
+All seven tasks are done and committed locally. Nothing was pushed, deployed or downloaded. Differences from the plan:
+
+- **Deadline marker.** `RulePackRule.anchorsDeadline` is a new optional schema field, set on `fema-07`. This is a change to the FEMA rule pack data and to the rule pack schema, which the brief did not forbid but did not mention. Without it the UI would have had to hard-code a document type name.
+- **Schema file.** `exportFile.schema.json` has no `$schema` key. The editor tool refuses to write a JSON file that names a remote schema in supervised mode. AJV 8 uses draft-07 by default, so behaviour is the same.
+- **Stand-in dates.** A document with no date is stored with today's date and `unverified: ['date']`, and the report says "date not checked". This was found while checking the real-browser output: the app had always used today's date silently, and a printed report made that misleading. It was not in the brief.
+- **Local date.** The as-of date now comes from the device's calendar (`localToday`), not the UTC date, so a report printed in the evening in the Americas is not dated tomorrow. This changes the evaluation date for everyone in those time zones.
+- **Sort bug fixed.** The order-independence property test found that `buildReport` did not sort documents that differ only in a flag. Fixed and covered by a deterministic test.
+- **Existing styles.** Two colours in older stylesheets failed WCAG AA (the stale card label and the evidence source line). Both were darkened. A checker that reads every stylesheet now guards this.
+- **Smoke script.** `scripts/browser-smoke.mjs` gained a third run (save, report, print PDF, appeal sheet, export, delete), a random debugging port per browser, and cleanup on failure, after a stale browser from a crashed run caused false camera failures.
+- **Not built:** a Spanish interface, and the opt-in to store photos. Photos are never stored.
+- **Not verified:** real phones, a real printer, the live site. See `docs/MANUAL_TEST.md` and the README.

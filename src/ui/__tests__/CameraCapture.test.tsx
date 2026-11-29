@@ -9,7 +9,7 @@ import femaPackRaw from '../../rulepacks/fema-individual-assistance.json' with {
 import { en } from '../i18n/en.js';
 import type { ClaimFile } from '../../engine/types.js';
 
-// getUserMedia is mocked: a real camera cannot run in unit tests. See docs/CAPTURE_MANUAL_TEST.md.
+// getUserMedia is mocked: a real camera cannot run in unit tests. See docs/MANUAL_TEST.md.
 vi.mock('../../intake/extract.js', () => ({ extractText: vi.fn() }));
 vi.mock('../../capture/frame.js', () => ({ frameToBlob: vi.fn() }));
 vi.mock('../../capture/camera.js', async importOriginal => ({

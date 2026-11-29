@@ -8,9 +8,12 @@ A local-first, deterministic **evidence-readiness checker**. Drop in the documen
 
 ## What it does
 1. Choose a rule pack (FEMA Individual Assistance, or Register of Damage for Ukraine A3.1).
-2. Drop PDF or TXT documents. Text is extracted **in your browser**; nothing is uploaded.
-3. Confirm the suggested evidence type and date for each document.
+2. Add documents: drop or choose a PDF or TXT file, take a photo, choose photos, or paste an image. Several photos become one document. Text is read **in your browser** (PDF text layer, or OCR for photos and scanned PDFs); nothing is uploaded.
+3. Check the scanned text, then confirm the suggested evidence type and date for each document. Dates and subjects from low-quality scans are marked "unverified".
 4. Read the claim view: present, missing, stale, contradictory, plus "what would make this file ready". English and Ukrainian.
+5. Open **Report** for a printable "Evidence readiness report" (print it or save it as a PDF).
+6. Your work is saved **on this device only**, as text. You can export it to a file, import it back, or delete everything on the device.
+7. **Appeal helper**: enter your application and disaster numbers to print a sheet that repeats them on every page, with a cover checklist, and enter your decision letter date to see the appeal window from the rule pack ("check your letter, the date on it controls"). It is a helper, not an official form.
 
 Status is **derived** from the evidence and an as-of date. It is never stored. The tool never states eligibility and does not give legal advice. Rule packs are examples, labelled "not official".
 
@@ -24,20 +27,45 @@ Rules cite public sources, for example the 60-day appeal window that starts on t
 ## Run it
 ```
 npm install
-npm test          # vitest, 65 tests incl. property tests and real-PDF tests
+npm test          # vitest: unit, property-based, real-PDF and UI tests (650 passed when this line was written; run it for the current number)
 npm run build
 npm run dev
+npm run smoke:browser   # after a build: checks the built app in a local desktop Chrome (see below)
 ```
+Manual steps for a real phone and a real printer are in `docs/MANUAL_TEST.md`.
 
 ## How it is built
-- TypeScript, Vite, React; AJV validates rule packs; pdf.js extracts PDF text locally; fast-check property tests.
-- Pure engine (`src/engine`), keyword intake (`src/intake`), rule packs (`src/rulepacks`), UI (`src/ui`).
+- TypeScript, Vite, React; AJV validates rule packs and exported files; pdf.js extracts PDF text locally; tesseract.js does OCR locally from files in `public/` (no CDN); fast-check property tests.
+- Pure engine (`src/engine`), keyword intake (`src/intake`), photo capture and scanning (`src/capture`, `src/ocr`), report, export and appeal helper (`src/report`), save on this device (`src/persist`), rule packs (`src/rulepacks`), UI (`src/ui`).
 - Kiro specs, steering and workflow notes are in `/.kiro` and `/.agents`.
 
 ## Known limits (honest)
 - Intake is keyword-based and can misclassify guidance documents; low-confidence suggestions are flagged and the user confirms.
 - "Subject" extraction is weak.
 - A decision-letter sample is not publicly available, so the deadline check is demonstrated in tests, not on a real letter.
+- The appeal window is only as good as the rule pack and the date you type. It is a reminder to read your letter, not a ruling on any date.
+- The report lists whole documents. It does not find which page holds which detail.
+- A document with no date in it gets today's date as a stand-in, and the report says "date not checked".
+- OCR uses small, fast language models and a non-SIMD core, so it is slower and less accurate than it could be. Ukrainian and Spanish OCR load and run but have not been checked on real Ukrainian or Spanish documents.
+- OCR files (about 6 MB for English) download from the app's own server the first time you read a scan. There is no offline install.
+- Saved work lives in the browser's local storage, which the browser may clear (Safari can, after a period without a visit). Export is the backup. Photos are never stored.
+- HEIC photos are not converted; the app tells you how to share a JPEG.
+- No Spanish interface. Spanish is available as an OCR language only.
+- Rule packs are examples with cited public sources. They may not match the current official rules.
+
+## What is verified, and what is not
+**Verified locally, on one Mac, with the code in this repository:**
+- `npx tsc --noEmit` is clean and `npm test` passes (650 tests in 46 files when this section was written), including property tests and tests that read the two real FEMA PDFs in `docs/samples/`.
+- `npm run build` works.
+- `npm run smoke:browser` passes 47 checks against the built app in headless desktop Chrome 158 at 375 px width, with a fake camera device: OCR runs from the app's own files with every other host blocked, a scanned PDF is read, work is saved and restored, the report and appeal sheet print as black on white with every screen control hidden (Chrome's own PDF of each was read back and checked), export writes a valid file, and "delete everything" leaves no saved key.
+
+**Not verified:**
+- A real phone: the real camera, iPhone Safari, Android Chrome, HEIC, touch use, the phone's print and "Save as PDF" screens. Steps are in `docs/MANUAL_TEST.md`; the results tables are empty.
+- A real printer.
+- **The live site** (https://ghost.aizoya.com). Nothing in this repository has been checked against it, and the recent changes have not been deployed from here.
+- OCR on real Ukrainian or Spanish documents, and on photos taken in poor light.
+- How long a browser keeps saved work on a phone.
+- Whether any rule pack matches the current official rules, and whether any date shown is legally right.
 
 ## Research and prep (done before building)
 Concept selection, global prior-art research, rules review and external reviews happened before any application code; notes are in `/docs`. Planning and review assistance came from Claude and other AI assistants.
@@ -45,4 +73,5 @@ Concept selection, global prior-art research, rules review and external reviews 
 ## Disclosure: who wrote what
 - Application code (engine, rule packs, intake, UI) was generated by Kiro's agent from the specs in `/.kiro`.
 - After Kiro's free credits ran out, **Claude (Anthropic) directly authored** a small set of follow-up changes through git commits (each carries a `Co-Authored-By: Claude` trailer): the FEMA decision-letter rule and rule-pack correction and one classifier keyword line (`1315d25`); a CSS fix making the "missing" cards readable and the header wrap on phones (`b654fb2`); a fallback that uses the file name when no subject can be extracted, with one UI test and the drop-zone hint text (`8d433cf`); the `package.json` license and description (`001a74e`); one regression test (`femaDeadline.test.ts`) and documentation. All other code is Kiro-generated.
+- Later changes after `8408a61` (intake fixes, photo capture and OCR, report and save) were written by an AI coding assistant working from the specs in `/.kiro/specs/intake-fixes`, `capture-and-scan` and `report-and-save`, in a supervised mode where commands and file edits needed a person's approval. The git history is the authoritative record.
 - Not yet used in this project: Kiro agent hooks, MCP servers, custom agents and powers.

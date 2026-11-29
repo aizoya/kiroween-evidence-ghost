@@ -74,7 +74,7 @@ Out of scope: the engine, the rule packs, the classifier keyword tables, and any
 7. `getUserMedia` is mocked in unit tests. A manual phone test is documented.
 
 ### REQ-11 Manual test document (k)
-`docs/CAPTURE_MANUAL_TEST.md` gives steps for camera, photo, HEIC and scanned PDF on iPhone Safari and Android Chrome, with expected results and a table to fill in.
+`docs/MANUAL_TEST.md` (renamed from `CAPTURE_MANUAL_TEST.md` by the report-and-save spec) gives steps for camera, photo, HEIC and scanned PDF on iPhone Safari and Android Chrome, with expected results and a table to fill in.
 
 ### REQ-12 Honesty (l)
 1. No synthetic document poses as a real one.

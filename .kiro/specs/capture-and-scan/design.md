@@ -124,7 +124,7 @@ New `capture` section in `en.ts` and `uk.ts` with identical keys: drop hint, tak
 
 ## Known limits
 
-- Real-device camera behaviour cannot be verified here. `docs/CAPTURE_MANUAL_TEST.md` covers it.
+- Real-device camera behaviour cannot be verified here. `docs/MANUAL_TEST.md` covers it.
 - OCR accuracy depends on the photo. `tessdata_fast` is smaller and less accurate than `tessdata_best`.
 - Non-SIMD core is slower on phones that support SIMD.
 - WebP and PNG carry no EXIF handling. PNG has no GPS in practice; WebP EXIF is not read or stripped, but the app re-encodes nothing and keeps no exported image.

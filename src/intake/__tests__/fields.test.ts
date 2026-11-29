@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { extractDate } from '../fields.js';
+import { extractDate, extractSubject } from '../fields.js';
 
 describe('extractDate', () => {
   it('prefers a labelled decision date over an earlier unlabelled date', () => {
@@ -67,5 +67,58 @@ describe('extractDate', () => {
 
   it('returns null for text with no date', () => {
     expect(extractDate('no dates in here at all')).toBeNull();
+  });
+});
+
+describe('extractSubject', () => {
+  it('takes the labelled Name value and stops at the next field', () => {
+    expect(extractSubject('Name:   Malva  Age:   27  Location:   Washington')).toBe('Malva');
+  });
+
+  it('keeps a multi-word labelled value', () => {
+    expect(extractSubject('Applicant: Test Person One\nRe: roof damage')).toBe('Test Person One');
+  });
+
+  it('accepts Re, Subject, Claimant and Property address labels', () => {
+    expect(extractSubject('Re: Claim for roof repair')).toBe('Claim for roof repair');
+    expect(extractSubject('Subject: Test Person')).toBe('Test Person');
+    expect(extractSubject('Claimant: Test Person')).toBe('Test Person');
+    expect(extractSubject('Property address: 1 Example Street')).toBe('1 Example Street');
+  });
+
+  it('returns null for a heading with no label', () => {
+    expect(extractSubject('8 Tips for Appealing FEMA’s Decision  Release Date: Jul 23, 2024')).toBeNull();
+  });
+
+  it('returns null for unlabelled Title Case text', () => {
+    expect(extractSubject('Test Person went to Example City on Monday')).toBeNull();
+  });
+
+  it('rejects month names and placeholders', () => {
+    expect(extractSubject('Name: January')).toBeNull();
+    expect(extractSubject('Name: Yes')).toBeNull();
+    expect(extractSubject('Name: N/A')).toBeNull();
+    expect(extractSubject('Name: 12345')).toBeNull();
+    expect(extractSubject('Name: Release Date')).toBeNull();
+  });
+
+  it('does not match a label inside a word', () => {
+    expect(extractSubject('We are: Test Person')).toBeNull();
+    expect(extractSubject('Rename: Test Person')).toBeNull();
+  });
+
+  it('accepts Ukrainian labels and values', () => {
+    expect(extractSubject('Заявник: Тестенко Тест Тестович\nДата: 5 травня 2023')).toBe('Тестенко Тест Тестович');
+    expect(extractSubject("Ім'я: Тест")).toBe('Тест');
+  });
+
+  it('ignores labels beyond the first 800 characters', () => {
+    const text = `${'x'.repeat(900)}\nName: Test Person`;
+    expect(extractSubject(text)).toBeNull();
+  });
+
+  it('rejects values longer than 6 words or 60 characters', () => {
+    expect(extractSubject('Name: one two three four five six seven')).toBeNull();
+    expect(extractSubject(`Name: ${'a'.repeat(61)}`)).toBeNull();
   });
 });

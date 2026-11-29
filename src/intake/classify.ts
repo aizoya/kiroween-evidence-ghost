@@ -1,5 +1,5 @@
 import type { RulePack } from '../engine/types.js';
-import { extractDate } from './fields.js';
+import { extractDate, extractSubject } from './fields.js';
 
 export interface ClassificationResult {
   suggestedType: string;
@@ -28,32 +28,6 @@ function kwMatch(text: string, kw: string): boolean {
     return new RegExp(kw).test(text);
   }
   return text.includes(kw);
-}
-
-const MONTH_NAMES = [
-  'January', 'February', 'March', 'April', 'May', 'June',
-  'July', 'August', 'September', 'October', 'November', 'December',
-];
-
-function extractSubject(text: string): string | null {
-  const stopList = new Set(MONTH_NAMES);
-  const lines = text.split('\n');
-  const titleCasePattern = /\b([A-Z][a-z]+(?:\s+[A-Z][a-z]+)+)\b/;
-
-  for (const line of lines) {
-    const match = line.match(titleCasePattern);
-    if (match) {
-      const candidate = match[1].trim();
-      // Check if the match is just a stop-listed month word
-      const words = candidate.split(/\s+/);
-      const allStop = words.every(w => stopList.has(w));
-      if (!allStop) {
-        return candidate;
-      }
-    }
-  }
-
-  return null;
 }
 
 export function classifyText(text: string, rulePack: RulePack): ClassificationResult {

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
-import { extractDate } from '../fields.js';
+import { extractDate, extractSubject, SUBJECT_STOP_LIST } from '../fields.js';
 
 const MONTHS_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const MONTHS_UK = ['січня', 'лютого', 'березня', 'квітня', 'травня', 'червня', 'липня', 'серпня', 'вересня', 'жовтня', 'листопада', 'грудня'];
@@ -79,6 +79,60 @@ describe('extractDate properties', () => {
       fc.property(fc.string(), t => {
         expect(extractDate(t)).toBe(extractDate(t));
       }),
+    );
+  });
+});
+
+describe('extractSubject properties', () => {
+  const stopOrMonth = fc.constantFrom(...SUBJECT_STOP_LIST).chain(w =>
+    fc.constantFrom(w, w.toUpperCase(), w[0].toUpperCase() + w.slice(1)),
+  );
+  const label = fc.constantFrom('Name', 'Applicant', 'Claimant', 'Re', 'Subject', 'Property address', 'Заявник', 'Тема');
+
+  it('never returns a month name or stop-list string for arbitrary text', () => {
+    fc.assert(
+      fc.property(fc.string({ maxLength: 300 }), t => {
+        const s = extractSubject(t);
+        if (s !== null) expect(SUBJECT_STOP_LIST).not.toContain(s.toLowerCase());
+      }),
+      { numRuns: 500 },
+    );
+  });
+
+  it('returns null when the only labelled value is a month name or stop-list string', () => {
+    fc.assert(
+      fc.property(filler, label, stopOrMonth, filler, (before, l, bad, after) => {
+        const text = `${before}\n${l}: ${bad}\n${after}`;
+        expect(extractSubject(text)).toBeNull();
+      }),
+      { numRuns: 500 },
+    );
+  });
+
+  it('never returns a month name when labelled values are mixed with other text', () => {
+    fc.assert(
+      fc.property(fc.array(fc.tuple(label, fc.string({ maxLength: 20 })), { maxLength: 4 }), pairs => {
+        const text = pairs.map(([l, v]) => `${l}: ${v}`).join('\n');
+        const s = extractSubject(text);
+        if (s !== null) {
+          expect(SUBJECT_STOP_LIST).not.toContain(s.toLowerCase());
+          expect(s.length).toBeLessThanOrEqual(60);
+        }
+      }),
+      { numRuns: 500 },
+    );
+  });
+
+  it('returns a clean labelled value unchanged', () => {
+    const word = fc
+      .array(fc.constantFrom(...'abcdefghijklmnopqrstuvwxyz'.split('')), { minLength: 3, maxLength: 12 })
+      .map(a => a.join(''))
+      .filter(w => !SUBJECT_STOP_LIST.includes(w));
+    fc.assert(
+      fc.property(label, word, (l, w) => {
+        expect(extractSubject(`${l}: ${w}\nrest of document`)).toBe(w);
+      }),
+      { numRuns: 300 },
     );
   });
 });

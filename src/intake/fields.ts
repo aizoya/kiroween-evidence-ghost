@@ -162,3 +162,65 @@ export function extractDate(text: string, opts: ExtractDateOptions = {}): string
   }
   return null;
 }
+
+// ---------------------------------------------------------------------------
+// Subject
+// ---------------------------------------------------------------------------
+
+const MONTH_WORDS = [
+  'january', 'february', 'march', 'april', 'may', 'june', 'july', 'august',
+  'september', 'october', 'november', 'december',
+  'jan', 'feb', 'mar', 'apr', 'jun', 'jul', 'aug', 'sep', 'sept', 'oct', 'nov', 'dec',
+  'січень', 'лютий', 'березень', 'квітень', 'травень', 'червень', 'липень',
+  'серпень', 'вересень', 'жовтень', 'листопад', 'грудень',
+  ...Object.keys(UK_MONTH_NUMBER),
+];
+
+/**
+ * Values that are never a subject: month names, placeholders and headings.
+ * All entries are lowercase; comparison is case-insensitive.
+ */
+export const SUBJECT_STOP_LIST: readonly string[] = [
+  ...MONTH_WORDS,
+  'yes', 'no', 'none', 'n/a', 'na', 'unknown', 'not applicable', 'other',
+  'release date', 'page', 'tip', 'decision', 'the scenario', 'the process',
+  'the result', 'age', 'location', 'disaster',
+  'так', 'ні', 'немає', 'невідомо', 'дата публікації',
+];
+
+const STOP_SET = new Set(SUBJECT_STOP_LIST);
+
+const SUBJECT_LABELS =
+  "name|applicant|claimant|re|subject|property address|заявник|ім['’ʼ]я|прізвище|тема|адреса майна";
+
+const SUBJECT_HEAD_CHARS = 800;
+const SUBJECT_MAX_CHARS = 60;
+const SUBJECT_MAX_WORDS = 6;
+
+function isAcceptableSubject(value: string): boolean {
+  if (value.length === 0 || value.length > SUBJECT_MAX_CHARS) return false;
+  if (!/\p{L}/u.test(value)) return false;
+  if (value.split(' ').length > SUBJECT_MAX_WORDS) return false;
+  if (STOP_SET.has(value.toLowerCase())) return false;
+  return true;
+}
+
+/**
+ * Returns the subject from a labelled field in the first 800 characters
+ * (Name, Applicant, Claimant, Re, Subject, Property address, Заявник, ...),
+ * or null. Headings and unlabelled phrases are never returned.
+ */
+export function extractSubject(text: string): string | null {
+  const head = text.slice(0, SUBJECT_HEAD_CHARS);
+  const labelRe = new RegExp(`(?:^|\\n|\\s{2,})(?:${SUBJECT_LABELS})\\s*:[ \\t]*`, 'giu');
+  const nextFieldRe = /\n|\s{2,}[\p{L}'’ʼ]+(?: [\p{L}'’ʼ]+){0,3}:/u;
+
+  for (const m of head.matchAll(labelRe)) {
+    const rest = head.slice(m.index + m[0].length);
+    const end = rest.search(nextFieldRe);
+    const raw = end < 0 ? rest : rest.slice(0, end);
+    const value = raw.replace(/\s+/g, ' ').trim().replace(/[,;.]+$/u, '').trim();
+    if (isAcceptableSubject(value)) return value;
+  }
+  return null;
+}

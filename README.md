@@ -46,6 +46,10 @@ The production build registers a small hand-written service worker (`public/sw.j
 **Not available at all:** the dev server (`npm run dev`) never registers the worker. Some browsers do not support service workers, and private windows may not keep the cache. The page says so instead of claiming it is ready.
 **Proof so far:** the browser smoke test installs the built app in headless desktop Chrome, waits for the ready status, stops the local server, reloads, then makes a report from a text PDF and reads a scanned PDF with OCR. It has not been tried on a real phone, a real "Add to home screen" install, or the live site.
 ## Known limits (honest)
+- Rules are marked required, recommended or conditional. Only required items decide "ready"; the others are listed apart in the report. Those marks are this project's reading of the cited public pages, not an official list. For FEMA, occupancy and ownership are kept required although the fact sheet only gives them as examples.
+- The FEMA pack lists proof of occupancy as conflicting with proof of ownership (rule `fema-02`), so a file with both shows a conflict. That is an old choice in the pack, not something the cited source says, and it has not been fixed yet.
+- Each rule can carry the date its source was last read. Only the Register of Damage (RD4U) pack has one (2026-11-29). The FEMA pages could not be fetched when this was done, so FEMA shows no date. The report also lists what each pack does not check.
+- A date or subject that came from a low-confidence scan or a photo shows "Needs your eye" in the report and on the appeal sheet. It is never shown as confirmed.
 - Intake is keyword-based and can misclassify guidance documents; low-confidence suggestions are flagged and the user confirms.
 - "Subject" extraction is weak.
 - A decision-letter sample is not publicly available, so the deadline check is demonstrated in tests, not on a real letter.
@@ -61,11 +65,14 @@ The production build registers a small hand-written service worker (`public/sw.j
 
 ## What is verified, and what is not
 **Verified locally, on one Mac, with the code in this repository:**
-- `npx tsc --noEmit` is clean and `npm test` passes (764 tests in 53 files when this section was written), including property tests and tests that read the two real FEMA PDFs in `docs/samples/`.
+- `npx tsc --noEmit` is clean and `npm test` passes (837 tests in 58 files when this section was written), including property tests and tests that read the two real FEMA PDFs in `docs/samples/`.
 - `npm run build` works.
-- `npm run smoke:browser` passes 75 checks (five runs, including offline use and a keyboard-only sample story) against the built app in headless desktop Chrome 158 at 375 px width, with a fake camera device: OCR runs from the app's own files with every other host blocked, a scanned PDF is read, work is saved and restored, the report and appeal sheet print as black on white with every screen control hidden (Chrome's own PDF of each was read back and checked), export writes a valid file, and "delete everything" leaves no saved key.
+- `npm run smoke:browser` passes 82 checks (six runs, including offline use, a keyboard-only sample story and the scan validation below) against the built app in headless desktop Chrome 158 at 375 px width, with a fake camera device: OCR runs from the app's own files with every other host blocked, a scanned PDF is read, work is saved and restored, the report and appeal sheet print as black on white with every screen control hidden (Chrome's own PDF of each was read back and checked), export writes a valid file, and "delete everything" leaves no saved key.
+
+- Scan reading was measured on 16 synthetic degraded images of two invented letters (rotation, blur, low contrast, noise, shadow, low resolution). It includes failures: 17 of 42 fields were wrong, and on two shadowed images the app read only part of the page and showed no warning. Read the table in [`docs/VALIDATION.md`](docs/VALIDATION.md) before relying on any scan. These are synthetic images in desktop headless Chrome, not real phones and not real claimant documents.
 
 **Not verified:**
+- Anything on real phones, real claimant documents, native Ukrainian readers or real users. The validation above does not stand in for them.
 - A real phone: the real camera, iPhone Safari, Android Chrome, HEIC, touch use, the phone's print and "Save as PDF" screens. Steps are in `docs/MANUAL_TEST.md`; the results tables are empty.
 - A real printer.
 - **The live site** (https://ghost.aizoya.com). Nothing in this repository has been checked against it, and the recent changes have not been deployed from here.

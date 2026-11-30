@@ -26,8 +26,22 @@ Claude wrote three more task prompts, in `docs/kiro-prompts/`, and the Kiro agen
 - `06-haunted-polish-and-hooks.md`: a midnight theme and ghost motif for the Costume Contest, two Kiro agent hooks, proofreading fixes (the FEMA ownership/occupancy conflict removed, plainer labels, US spellings, page metadata) and README fixes.
 Ukrainian wording changed in these rounds is listed in `docs/UK_REVIEW.md` and has not been read by a native speaker.
 
-## Kiro features we have not used (yet)
-Agent hooks, MCP servers, custom agents and Kiro powers. We list them here rather than imply otherwise.
+## Agent hooks (defined, run by hand, not seen firing on their own)
+Two hook definitions are in `/.kiro/hooks/`. They were created with the agent's `createHook` tool (the file format Kiro writes), not by clicking through the Hooks panel in the IDE. Both use the `PostFileSave` trigger and write their result to `.ocr-cache/hooks/` (git-ignored).
+
+| Hook file | Fires when a saved file matches | Command it runs | Log |
+|---|---|---|---|
+| `rule-pack-validate.json` | `src/rulepacks/*.json` or `src/schemas/*.json` | `vitest run` on `rulepacks.test.ts`, `validate.test.ts`, `necessity.test.ts` and `ReportTrust.test.tsx` (rule-pack schema, validation, necessity values, trust metadata) | `.ocr-cache/hooks/rule-pack-validate.log` |
+| `forbidden-wording.json` | `src/ui/i18n/*.ts` or `src/rulepacks/*.json` | `vitest run` on `strings.test.ts` (the English and Ukrainian forbidden-wording guard) | `.ocr-cache/hooks/forbidden-wording.log` |
+
+What was actually verified, on Nov 30:
+- **The commands were run by hand**, exactly as written in the hook files. `rule-pack-validate`: 4 test files, 30 tests passed, exit 0. `forbidden-wording`: 1 test file, 301 tests passed, exit 0.
+- **The forbidden-wording command catches a hit.** With the word "eligible" temporarily put into an English string, it failed (`offline.notReadyHint matched /eligib/i`, 300 passed, 1 failed, exit 1). The string was restored and `git status` showed `src/ui/i18n/en.ts` clean.
+- **Neither hook was seen firing on its own.** Kiro said the new hooks become active at the next session start. A save of a rule-pack file was made in the same session, and no log appeared in `.ocr-cache/hooks/` until the commands were run by hand. So this write-up does not claim that Kiro runs them on save; that has not been observed. The next session should save a rule-pack file and check whether `.ocr-cache/hooks/rule-pack-validate.log` appears.
+- The forbidden-wording guard scans the interface strings. It does not read the text inside rule-pack JSON, so saving a rule pack runs the guard but the guard does not check the pack's own wording.
+
+## Kiro features we have not used
+MCP servers, custom agents and Kiro powers. We list them here rather than imply otherwise.
 
 ## Not yet done
 Premium visual design pass, demo video.

@@ -4,6 +4,7 @@ import { useLang } from '../context/LangContext.js';
 import { fill } from '../i18n/fill.js';
 import { en } from '../i18n/en.js';
 import { uk } from '../i18n/uk.js';
+import { reportSummarySentence } from '../reportSummary.js';
 import styles from './Report.module.css';
 
 const i18n = { en, uk };
@@ -14,6 +15,8 @@ interface Props {
 }
 
 const SYMBOL: Record<RequirementStatus, string> = { present: '✓', missing: '○', stale: '!', conflict: '✕' };
+/** A found requirement whose values were not checked gets no tick: a tick would read as confirmed. */
+const UNCHECKED_SYMBOL = '?';
 const STATUS_CLASS: Record<RequirementStatus, string> = {
   present: '',
   missing: styles.statusMissing,
@@ -58,6 +61,7 @@ export function ReportView({ model, headingRef }: Props) {
       <li key={key}>
         {fill(t.documentLine, { source: d.source, date: d.date, subject: d.subject })}
         {extra.length > 0 && <span className={styles.tags}> ({extra.join('; ')})</span>}
+        {d.unverified.length > 0 && <strong className={styles.needsEye}> {t.needsEye}</strong>}
       </li>
     );
   };
@@ -86,14 +90,11 @@ export function ReportView({ model, headingRef }: Props) {
       </dl>
 
       <p className={styles.summary}>
-        {fill(t.summary, {
-          present: model.summary.present,
-          total: model.summary.total,
-          missing: model.summary.missing,
-          stale: model.summary.stale,
-          conflict: model.summary.conflict,
-        })}
+        {reportSummarySentence(t, model.summary)}
       </p>
+      {model.needsEyeCount > 0 && (
+        <p className={`${styles.summary} ${styles.needsEye}`}>{fill(t.summaryNeedsEye, { n: model.needsEyeCount })}</p>
+      )}
 
       <h3 className={styles.section}>{t.requirementsHeading}</h3>
       <ol className={styles.requirements}>
@@ -102,8 +103,9 @@ export function ReportView({ model, headingRef }: Props) {
             <div className={styles.requirementHead}>
               <strong>{r.description[lang]}</strong>
               <span className={`${styles.status} ${STATUS_CLASS[r.status]}`}>
-                <span aria-hidden="true">{SYMBOL[r.status]} </span>
+                <span aria-hidden="true">{r.status === 'present' && r.needsEye ? UNCHECKED_SYMBOL : SYMBOL[r.status]} </span>
                 {statusLabel[r.status]}
+                {r.needsEye && <strong className={styles.needsEye}>, {t.needsEye}</strong>}
               </span>
             </div>
             {r.windowEnds && <p className={styles.note}>{fill(t.windowEnded, { date: r.windowEnds })}</p>}
@@ -123,6 +125,7 @@ export function ReportView({ model, headingRef }: Props) {
                 <a href={r.sourceUrl} target="_blank" rel="noopener noreferrer">
                   {r.sourceUrl}
                 </a>
+                {r.lastVerified && <> ({fill(t.lastVerified, { date: r.lastVerified })})</>}
               </p>
             )}
           </li>
@@ -158,6 +161,38 @@ export function ReportView({ model, headingRef }: Props) {
         </>
       )}
 
+      {(['recommended', 'conditional'] as const).map(kind => {
+        const items = model.notRequired.filter(n => n.necessity === kind);
+        if (items.length === 0) return null;
+        return (
+          <React.Fragment key={kind}>
+            <h3 className={styles.section}>{kind === 'recommended' ? t.helpfulHeading : t.conditionalHeading}</h3>
+            <p className={styles.note}>{t.notRequiredIntro}</p>
+            <ul className={styles.list}>
+              {items.map(n => (
+                <li key={n.ruleId}>
+                  <strong>{n.description[lang]}</strong>
+                  {n.appliesWhen && <p className={styles.note}>{fill(t.appliesWhen, { when: n.appliesWhen[lang] })}</p>}
+                  {n.found ? (
+                    <ul className={styles.documents}>{n.documents.map((d, i) => documentItem(d, `${n.ruleId}-${i}`))}</ul>
+                  ) : (
+                    <p className={styles.note}>{t.notAdded}</p>
+                  )}
+                  {n.sourceUrl && (
+                    <p className={styles.source}>
+                      {t.publicSource}:{' '}
+                      <a href={n.sourceUrl} target="_blank" rel="noopener noreferrer">
+                        {n.sourceUrl}
+                      </a>
+                      {n.lastVerified && <> ({fill(t.lastVerified, { date: n.lastVerified })})</>}
+                    </p>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </React.Fragment>
+        );
+      })}
       {model.sources.length > 0 && (
         <>
           <h3 className={styles.section}>{t.sourcesHeading}</h3>
@@ -174,6 +209,17 @@ export function ReportView({ model, headingRef }: Props) {
         </>
       )}
 
+      {model.pack.notChecked && model.pack.notChecked.length > 0 && (
+        <>
+          <h3 className={styles.section}>{t.notCheckedHeading}</h3>
+          <ul className={styles.list}>
+            {model.pack.notChecked.map((n, i) => (
+              <li key={i}>{n[lang]}</li>
+            ))}
+          </ul>
+        </>
+      )}
+      {model.pack.lastVerified && <p className={styles.note}>{fill(t.packLastVerified, { date: model.pack.lastVerified })}</p>}
       <p className={styles.granularity}>{t.granularity}</p>
       <p className={styles.footer}>{fill(t.footer, { date: model.evaluatedOn })}</p>
     </article>

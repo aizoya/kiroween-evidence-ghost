@@ -16,6 +16,7 @@ import { evaluate } from '../../engine/evaluate.js';
 import { validateRulePack, isValidationError } from '../../engine/validate.js';
 import type { ClaimFile, EvaluationResult, EvidenceItem, RulePack } from '../../engine/types.js';
 import femaRaw from '../../rulepacks/fema-individual-assistance.json' with { type: 'json' };
+import { allRequired } from './helpers/allRequired.js';
 import rd4uRaw from '../../rulepacks/rd4u-a3-1.json' with { type: 'json' };
 import { realClaim, EVAL_DATE } from './helpers/realClaim.js';
 
@@ -24,7 +25,7 @@ const asPack = (raw: unknown): RulePack => {
   if (isValidationError(r)) throw new Error(r.message);
   return r;
 };
-const fema = asPack(femaRaw);
+const fema = asPack(allRequired(femaRaw));
 const rd4u = asPack(rd4uRaw);
 
 const item = (type: string, date = '2026-11-01', extra: Partial<EvidenceItem> = {}): EvidenceItem => ({

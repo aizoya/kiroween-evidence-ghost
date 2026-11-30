@@ -16,6 +16,19 @@ Other FEMA pages read: https://www.fema.gov/fact-sheet/how-appeal-femas-decision
 | third_party_authorization | Needed if someone else files the appeal | statement signed by the applicant authorizing that person |
 | appeal_support | Documentation supporting the reason for an appeal | varies; FEMA's other pages mention repair bids, condemnation notices |
 
+## Necessity of each item (Task 05)
+The 8-tips page says to "include documentation to support your reason for appeal" and to provide "any documents FEMA has requested", with examples ("Examples may include"). It does not give one fixed list. The pack therefore separates what the pack treats as required from what is helpful or depends on your situation:
+| Rule | Necessity | Why, from the fact sheet |
+|---|---|---|
+| fema-01 proof of occupancy | required | Tip 3 example; kept required as the pack's conservative reading, to be reviewed by a person |
+| fema-02 proof of ownership | required | Tip 3 example; same note |
+| fema-07 decision letter | required | Tips 1 and 2: the 60-day window runs from the letter date |
+| fema-03 insurance document | conditional | Tip 3: only if an insurer already paid benefits for the same loss |
+| fema-04 proof of identity | recommended | Not named on the 8-tips page (see other FEMA pages) |
+| fema-05 third-party authorisation | conditional | Tip 5: only if someone else sends the appeal |
+| fema-06 appeal support | recommended | Tip 3: "documentation to support your reason", varies by reason |
+Known oddity, not changed in Task 05: `fema-02` lists `proof_of_occupancy` under `contradicts`, so a file with both documents shows a conflict. The source notes below do not describe such a conflict.
+
 ## Time rule
 - Appeal is due within 60 days of the date of the FEMA decision letter (postmark or upload).
 - Every page asks for the FEMA application number and disaster number.

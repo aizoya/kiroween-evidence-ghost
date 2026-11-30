@@ -48,7 +48,19 @@ export interface RulePackRule {
    * flag and the day count from the pack; nothing is hard-coded in the UI.
    */
   anchorsDeadline?: boolean;
+  /**
+   * How much this item matters to readiness. Absent means "required", so older packs behave as
+   * before. A missing "recommended" or "conditional" item never makes a file not ready.
+   */
+  necessity?: RuleNecessity;
+  /** For "conditional" rules: when the item applies, in plain words. */
+  appliesWhen?: LocalizedString;
+  /** The date (YYYY-MM-DD) someone last read this rule's source. Absent when not known. */
+  lastVerified?: string;
 }
+export type RuleNecessity = 'required' | 'recommended' | 'conditional';
+/** The necessity of a rule, with the default applied. */
+export const necessityOf = (rule: Pick<RulePackRule, 'necessity'>): RuleNecessity => rule.necessity ?? 'required';
 
 /**
  * A versioned collection of rules that govern claim evaluation.
@@ -60,6 +72,10 @@ export interface RulePack {
   rules: RulePackRule[];
   sourceUrl?: string;
   disclaimer?: LocalizedString;
+  /** The date (YYYY-MM-DD) someone last read the pack's sources. Absent when not known. */
+  lastVerified?: string;
+  /** What this pack does NOT check, one plain sentence each. Shown in the report. */
+  notChecked?: LocalizedString[];
 }
 
 /**
@@ -71,6 +87,13 @@ export interface Gap {
   description: LocalizedString;
 }
 
+/**
+ * A "recommended" or "conditional" item that is not in the claim file. It never blocks readiness.
+ */
+export interface NotRequiredGap extends Gap {
+  necessity: 'recommended' | 'conditional';
+  appliesWhen?: LocalizedString;
+}
 /**
  * An evidence item that has aged past its allowed maximum.
  */
@@ -96,7 +119,10 @@ export interface Contradiction {
  */
 export interface EvaluationResult {
   ready: boolean;
+  /** Required items that are missing. Only these, with stale items and conflicts, decide `ready`. */
   gaps: Gap[];
+  /** Helpful or conditional items that are missing. Never part of `ready`. */
+  notRequired?: NotRequiredGap[];
   staleItems: StaleItem[];
   contradictions: Contradiction[];
   readinessConditions: LocalizedString[];

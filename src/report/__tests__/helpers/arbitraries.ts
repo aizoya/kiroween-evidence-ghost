@@ -4,9 +4,10 @@ import type { AppState } from '../../transfer.js';
 import type { EvidenceItem, RulePack } from '../../../engine/types.js';
 import { validateRulePack, isValidationError } from '../../../engine/validate.js';
 import femaRaw from '../../../rulepacks/fema-individual-assistance.json' with { type: 'json' };
+import { allRequired } from './allRequired.js';
 
 export const fema: RulePack = (() => {
-  const r = validateRulePack(femaRaw);
+  const r = validateRulePack(allRequired(femaRaw));
   if (isValidationError(r)) throw new Error(r.message);
   return r;
 })();

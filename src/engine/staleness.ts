@@ -1,3 +1,4 @@
+import { necessityOf } from './types.js';
 import type { ClaimFile, RulePack, StaleItem } from './types.js';
 
 /**
@@ -24,6 +25,10 @@ export function detectStaleness(
 
   for (const rule of rulePack.rules) {
     if (rule.maxAgeDays === undefined) {
+      continue;
+    }
+    // Only required items can make a file "not ready" by age.
+    if (necessityOf(rule) !== 'required') {
       continue;
     }
 

@@ -66,6 +66,8 @@ export interface ChecklistLine {
   ruleId: string;
   description: LocalizedString;
   state: 'found' | 'missing';
+  /** Found, but only on a date or subject that was not checked. Not shown as confirmed. */
+  needsEye: boolean;
   /** File names of the documents found for this line, without repeats. */
   documents: string[];
 }
@@ -77,6 +79,11 @@ export interface AppealSheet {
   /** One per page, numbered 1 to totalPages. */
   stamps: Array<{ n: number; total: number }>;
   checklist: ChecklistLine[];
+  /**
+   * Documents the person supplied for recommended or conditional rules. Listed apart from the
+   * checklist, never as missing. A recommended or conditional item that was not supplied is not here.
+   */
+  attached: ChecklistLine[];
   /** The window that starts on the letter date the user entered, or null. */
   window: AppealWindow | null;
 }
@@ -98,8 +105,18 @@ export function buildAppealSheet(
       ruleId: r.ruleId,
       description: r.description,
       state: r.status === 'missing' ? 'missing' : 'found',
+      needsEye: r.needsEye,
       documents: [...new Set(r.documents.map(d => d.source))],
     })),
+    attached: report.notRequired
+      .filter(n => n.found)
+      .map(n => ({
+        ruleId: n.ruleId,
+        description: n.description,
+        state: 'found' as const,
+        needsEye: n.needsEye,
+        documents: [...new Set(n.documents.map(d => d.source))],
+      })),
     window: appealWindow(pack, appeal.decisionLetterDate),
   };
 }

@@ -11,6 +11,7 @@ import type {
   RulePack,
 } from '../engine/types.js';
 import { hasSample } from '../sample/marker.js';
+import { necessityOf } from '../engine/types.js';
 
 export type RequirementStatus = 'present' | 'missing' | 'stale' | 'conflict';
 
@@ -33,10 +34,34 @@ export interface RequirementReport {
   description: LocalizedString;
   sourceUrl?: string;
   status: RequirementStatus;
+  /**
+   * There is a document, and every document that meets this requirement has a date or subject
+   * that was read from a scan or photo and not checked by the person. Found, but NOT confirmed.
+   * This holds whatever the status is (present, stale or conflict); a missing item has no document.
+   */
+  needsEye: boolean;
+  /** When someone last read this rule's source. Absent when not known; never made up. */
+  lastVerified?: string;
   /** Latest end date among this requirement's documents that are past their window. */
   windowEnds?: string;
   /** Other evidence types this requirement conflicts with. */
   conflictsWith: string[];
+  documents: DocumentRef[];
+}
+
+/** An item from a "recommended" or "conditional" rule. It never changes whether the file is ready. */
+export interface NotRequiredReport {
+  ruleId: string;
+  requiredType: string;
+  necessity: 'recommended' | 'conditional';
+  description: LocalizedString;
+  appliesWhen?: LocalizedString;
+  sourceUrl?: string;
+  lastVerified?: string;
+  /** A document of this type was added. */
+  found: boolean;
+  /** Same meaning as on a requirement: there is a document and every one has an unchecked value. */
+  needsEye: boolean;
   documents: DocumentRef[];
 }
 
@@ -47,14 +72,35 @@ export interface ReportModel {
     label: LocalizedString;
     disclaimer?: LocalizedString;
     sourceUrl?: string;
+    /** When the pack's sources were last read. Absent when not known. */
+    lastVerified?: string;
+    /** What this pack does not check. Absent or empty when the pack lists nothing. */
+    notChecked?: LocalizedString[];
   };
   evaluatedOn: string;
   claimType: string;
   /** The file holds the invented sample story. */
   sample: boolean;
   ready: boolean;
-  summary: { total: number; present: number; missing: number; stale: number; conflict: number };
+  /**
+   * present + presentUnchecked + missing + stale + conflict = total.
+   * `present` means found AND every date and subject checked. A requirement that is found but
+   * rests only on unchecked values is `presentUnchecked`, never `present`.
+   */
+  summary: {
+    total: number;
+    present: number;
+    presentUnchecked: number;
+    missing: number;
+    stale: number;
+    conflict: number;
+  };
+  /** How many requirements have a document but rest only on unchecked values. Never shown as confirmed. */
+  needsEyeCount: number;
+  /** Required items only. Their statuses decide `ready` and make up `summary`. */
   requirements: RequirementReport[];
+  /** Helpful or conditional items, listed apart from the requirements. */
+  notRequired: NotRequiredReport[];
   missing: Array<{ ruleId: string; description: LocalizedString }>;
   conditions: LocalizedString[];
   otherDocuments: DocumentRef[];
@@ -98,7 +144,7 @@ const byDocument = (a: DocumentRef, b: DocumentRef) =>
 export function buildReport(claim: ClaimFile, pack: RulePack, result: EvaluationResult): ReportModel {
   const ruleTypes = new Set(pack.rules.map(r => r.requiredType));
 
-  const requirements: RequirementReport[] = pack.rules.map(rule => {
+  const requirements: RequirementReport[] = pack.rules.filter(rule => necessityOf(rule) === 'required').map(rule => {
     const documents = claim.evidence
       .filter(e => e.type === rule.requiredType)
       .map(e => documentRef(e, result))
@@ -124,22 +170,46 @@ export function buildReport(claim: ClaimFile, pack: RulePack, result: Evaluation
       requiredType: rule.requiredType,
       description: rule.description,
       status,
+      needsEye: status !== 'missing' && documents.length > 0 && documents.every(d => d.unverified.length > 0),
       conflictsWith,
       documents,
     };
     const url = rule.sourceUrl ?? pack.sourceUrl;
     if (url) requirement.sourceUrl = url;
+    if (rule.lastVerified) requirement.lastVerified = rule.lastVerified;
     if (staleEnds.length > 0) requirement.windowEnds = staleEnds[staleEnds.length - 1];
     return requirement;
   });
 
+  const notRequired: NotRequiredReport[] = pack.rules
+    .filter(rule => necessityOf(rule) !== 'required')
+    .map(rule => {
+      const documents = claim.evidence
+        .filter(e => e.type === rule.requiredType)
+        .map(e => documentRef(e, result))
+        .sort(byDocument);
+      const item: NotRequiredReport = {
+        ruleId: rule.id,
+        requiredType: rule.requiredType,
+        necessity: necessityOf(rule) as 'recommended' | 'conditional',
+        description: rule.description,
+        found: documents.length > 0,
+        needsEye: documents.length > 0 && documents.every(d => d.unverified.length > 0),
+        documents,
+      };
+      if (rule.appliesWhen) item.appliesWhen = rule.appliesWhen;
+      const url = rule.sourceUrl ?? pack.sourceUrl;
+      if (url) item.sourceUrl = url;
+      if (rule.lastVerified) item.lastVerified = rule.lastVerified;
+      return item;
+    });
   const otherDocuments = claim.evidence
     .filter(e => !ruleTypes.has(e.type))
     .map(e => documentRef(e, result))
     .sort(byDocument);
 
   const sourceMap = new Map<string, string[]>();
-  for (const req of requirements) {
+  for (const req of [...requirements, ...notRequired]) {
     if (req.sourceUrl) sourceMap.set(req.sourceUrl, [...(sourceMap.get(req.sourceUrl) ?? []), req.ruleId]);
   }
   if (pack.sourceUrl && !sourceMap.has(pack.sourceUrl)) sourceMap.set(pack.sourceUrl, []);
@@ -156,6 +226,8 @@ export function buildReport(claim: ClaimFile, pack: RulePack, result: Evaluation
       label: pack.label,
       ...(pack.disclaimer ? { disclaimer: pack.disclaimer } : {}),
       ...(pack.sourceUrl ? { sourceUrl: pack.sourceUrl } : {}),
+      ...(pack.lastVerified ? { lastVerified: pack.lastVerified } : {}),
+      ...(pack.notChecked && pack.notChecked.length > 0 ? { notChecked: pack.notChecked } : {}),
     },
     evaluatedOn: result.evaluatedAt,
     claimType: claim.claimType,
@@ -163,12 +235,15 @@ export function buildReport(claim: ClaimFile, pack: RulePack, result: Evaluation
     ready: result.ready,
     summary: {
       total: requirements.length,
-      present: count('present'),
+      present: requirements.filter(r => r.status === 'present' && !r.needsEye).length,
+      presentUnchecked: requirements.filter(r => r.status === 'present' && r.needsEye).length,
       missing: count('missing'),
       stale: count('stale'),
       conflict: count('conflict'),
     },
+    needsEyeCount: requirements.filter(r => r.needsEye).length,
     requirements,
+    notRequired,
     missing: requirements
       .filter(r => r.status === 'missing')
       .map(r => ({ ruleId: r.ruleId, description: r.description })),

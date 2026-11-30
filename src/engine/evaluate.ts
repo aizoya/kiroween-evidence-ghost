@@ -1,6 +1,6 @@
 import type { ClaimFile, EvaluationResult, RulePack, ValidationError } from './types.js';
 import { validateClaimFile, validateRulePack, isValidationError } from './validate.js';
-import { detectGaps } from './gaps.js';
+import { detectGaps, detectNotRequired } from './gaps.js';
 import { detectStaleness } from './staleness.js';
 import { detectContradictions } from './contradictions.js';
 import { deriveReadinessConditions } from './readiness.js';
@@ -39,6 +39,7 @@ export function evaluate(
 
   // 3–5. Run detectors
   const gaps = detectGaps(claim, pack);
+  const notRequired = detectNotRequired(claim, pack);
   const staleItems = detectStaleness(claim, pack, evaluationDate);
   const contradictions = detectContradictions(claim, pack);
 
@@ -49,6 +50,7 @@ export function evaluate(
   return {
     ready: gaps.length === 0 && staleItems.length === 0 && contradictions.length === 0,
     gaps,
+    notRequired,
     staleItems,
     contradictions,
     readinessConditions,

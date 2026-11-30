@@ -90,6 +90,22 @@
             }
           }
         },
+        "notRequired": {
+          "type": "array",
+          "maxItems": 500,
+          "items": {
+            "type": "object",
+            "required": ["ruleId", "missingType", "description", "necessity"],
+            "additionalProperties": false,
+            "properties": {
+              "ruleId": { "type": "string", "maxLength": 200 },
+              "missingType": { "type": "string", "maxLength": 200 },
+              "description": { "$ref": "#/$defs/LocalizedString" },
+              "necessity": { "enum": ["recommended", "conditional"] },
+              "appliesWhen": { "$ref": "#/$defs/LocalizedString" }
+            }
+          }
+        },
         "staleItems": {
           "type": "array",
           "maxItems": 500,

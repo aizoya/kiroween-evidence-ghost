@@ -9,7 +9,7 @@ const leaves = (tree: Tree, prefix = ''): Array<[string, string]> =>
   );
 
 /** Only the sections this feature adds. The rule pack's own wording is shown as written and is not scanned. */
-const sections = ['nav', 'fileBar', 'report', 'appeal', 'offline', 'story'] as const;
+const sections = ['nav', 'fileBar', 'report', 'appeal', 'offline', 'story', 'ghostView'] as const;
 const written = (t: typeof en | typeof uk) =>
   sections.flatMap(s => leaves(t[s] as unknown as Tree, `${s}.`));
 

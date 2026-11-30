@@ -1,3 +1,5 @@
+import { necessityOf } from './types.js';
+import { requiredTypeSet } from './gaps.js';
 import type { ClaimFile, Contradiction, RulePack } from './types.js';
 
 /**
@@ -13,6 +15,12 @@ export function detectContradictions(
   rulePack: RulePack,
 ): Contradiction[] {
   const presentTypes = new Set(claimFile.evidence.map(e => e.type));
+  // Only conflicts between required types count. A recommended or conditional document can
+  // be added or removed without changing whether the file is ready.
+  const requiredTypes = requiredTypeSet(rulePack);
+  const notRequiredOnlyTypes = new Set(
+    rulePack.rules.map(r => r.requiredType).filter(t => !requiredTypes.has(t)),
+  );
 
   // Key: "typeA|typeB" (sorted); value: Contradiction with the smallest ruleId seen
   const seen = new Map<string, Contradiction>();
@@ -22,6 +30,9 @@ export function detectContradictions(
       continue;
     }
 
+    if (necessityOf(rule) !== 'required') {
+      continue;
+    }
     // The rule's requiredType must be present
     if (!presentTypes.has(rule.requiredType)) {
       continue;
@@ -29,7 +40,7 @@ export function detectContradictions(
 
     // Each type in the contradicts list that is also present creates a conflict
     for (const conflictingType of rule.contradicts) {
-      if (!presentTypes.has(conflictingType)) {
+      if (!presentTypes.has(conflictingType) || notRequiredOnlyTypes.has(conflictingType)) {
         continue;
       }
 

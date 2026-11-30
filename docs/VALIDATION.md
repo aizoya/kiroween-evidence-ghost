@@ -17,33 +17,34 @@ This file reports what happened when the app read **synthetic, degraded images**
 
 ## Results
 
-Measured at commit `9412fdbe3709` ("docs(validation): doc writer shows the low-quality note column and states what it measured"), clean working tree. Google Chrome (headless), as installed on the test Mac.
+Measured at commit `10d85a1de668` ("docs(validation): totals separate 'read as wrong' from 'not read', so table and text agree (Task 06 E6)"), clean working tree. Google Chrome (headless), as installed on the test Mac.
 
 | Image | Degradation | Fields read right | Fields wrong | Flagged "needs your eye" | Low-quality note shown | OCR time |
 |---|---|---|---|---|---|---|
-| en-clean | none (baseline) | type, date, subject | none | none | no | 1421 ms |
-| en-rot3 | rotated 3 degrees | type, date, subject | none | none | no | 1218 ms |
-| en-rot8 | rotated 8 degrees | type, date, subject | none | none | no | 1219 ms |
-| en-blur | blur (box, radius 3, three passes) | date | type: read as "proof_of_occupancy"; subject: not read | date | yes | 1238 ms |
-| en-blur-heavy | heavy blur (radius 6) | none | type: read as "proof_of_occupancy"; date: not read; subject: not read | date | yes | 1619 ms |
-| en-lowcontrast | low contrast (grey ink #b0b0b0 on #e6e6e6) | type, date, subject | none | none | no | 1419 ms |
-| en-noise | noise (grain plus 4% speckle) | type, date | subject: not read | date | yes | 2022 ms |
-| en-shadow | shadow gradient across the page | none | type: read as "proof_of_occupancy"; date: not read; subject: not read | none | no | 812 ms |
-| en-small | low resolution (45% size) | type, date, subject | none | none | no | 811 ms |
-| en-combo | rotated 3 degrees + blur + noise + shadow | none | type: read as "proof_of_occupancy"; date: not read; subject: not read | date | yes | 1821 ms |
-| uk-clean | none (baseline) | date, subject | none | none | no | 1416 ms |
-| uk-rot3 | rotated 3 degrees | date, subject | none | none | no | 1415 ms |
-| uk-blur | blur (box, radius 3, three passes) | none | date: not read; subject: not read | date | yes | 1826 ms |
-| uk-noise | noise (grain plus 4% speckle) | date | subject: not read | date | yes | 2226 ms |
-| uk-lowcontrast | low contrast (grey ink #b0b0b0 on #e6e6e6) | date, subject | none | none | no | 1620 ms |
-| uk-shadow | shadow gradient across the page | none | date: not read; subject: not read | none | no | 812 ms |
+| en-clean | none (baseline) | type, date, subject | none | none | no | 2478 ms |
+| en-rot3 | rotated 3 degrees | type, date, subject | none | none | no | 2306 ms |
+| en-rot8 | rotated 8 degrees | type, date, subject | none | none | no | 2046 ms |
+| en-blur | blur (box, radius 3, three passes) | date | type: read as "proof_of_occupancy"; subject: not read | date | yes | 2252 ms |
+| en-blur-heavy | heavy blur (radius 6) | none | type: read as "proof_of_occupancy"; date: not read; subject: not read | date | yes | 3288 ms |
+| en-lowcontrast | low contrast (grey ink #b0b0b0 on #e6e6e6) | type, date, subject | none | none | no | 2866 ms |
+| en-noise | noise (grain plus 4% speckle) | type, date | subject: not read | date | yes | 4725 ms |
+| en-shadow | shadow gradient across the page | none | type: read as "proof_of_occupancy"; date: not read; subject: not read | none | no | 2850 ms |
+| en-small | low resolution (45% size) | type, date, subject | none | none | no | 2126 ms |
+| en-combo | rotated 3 degrees + blur + noise + shadow | none | type: read as "proof_of_occupancy"; date: not read; subject: not read | date | yes | 4156 ms |
+| uk-clean | none (baseline) | date, subject | none | none | no | 4266 ms |
+| uk-rot3 | rotated 3 degrees | date, subject | none | none | no | 3745 ms |
+| uk-blur | blur (box, radius 3, three passes) | none | date: not read; subject: not read | date | yes | 4885 ms |
+| uk-noise | noise (grain plus 4% speckle) | date | subject: not read | date | yes | 6005 ms |
+| uk-lowcontrast | low contrast (grey ink #b0b0b0 on #e6e6e6) | date, subject | none | none | no | 3896 ms |
+| uk-shadow | shadow gradient across the page | none | date: not read; subject: not read | none | no | 3191 ms |
 
 ## Totals
 
 - 16 images, 42 fields checked: **25 right**, **17 wrong** (13 not read, 4 read as something else).
 - 8 of 16 images had at least one wrong field.
-- Of the 17 wrong fields, **3 were flagged** "needs your eye" and **14 were not flagged**. Of the 4 fields read as a wrong value, 4 were not flagged.
-- 8 image(s) had a wrong field with no flag: `en-blur`, `en-blur-heavy`, `en-noise`, `en-shadow`, `en-combo`, `uk-blur`, `uk-noise`, `uk-shadow`.
+- **Fields read as a wrong value (4):** 0 carried the "needs your eye" flag, 4 did not. (The type is never flagged, so a wrong type is always in the second count.)
+- **Fields not read (13):** a field with nothing in it has nothing to mark, so the flag cannot apply to it. On 9 of them the page showed the "Low scan quality: check the date and subject." note; on 4 it showed no warning of any kind.
+- **Images with a wrong field and no warning at all** (no flag on a wrong value and no low-quality note): `en-shadow`, `uk-shadow`.
 - 3 field(s) were read right and flagged anyway (the flag is cautious, not exact).
 
 ## What the failures show

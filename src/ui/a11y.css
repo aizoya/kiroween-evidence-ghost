@@ -24,3 +24,12 @@
     scroll-behavior: auto !important;
   }
 }
+
+/*
+ * The app has one light colour scheme. There is no dark theme yet. Saying so lets the browser keep
+ * form controls light too, instead of drawing dark controls on a light page when the device is in
+ * dark mode. A dark theme needs the contrast tests to read colour variables first.
+ */
+:root {
+  color-scheme: light;
+}

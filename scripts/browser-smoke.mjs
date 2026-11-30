@@ -219,7 +219,7 @@ async function launch(extraArgs = [], { serviceWorker = false } = {}) {
 const external = urls => urls.filter(u => !u.startsWith(origin) && !u.startsWith('data:') && !u.startsWith('blob:') && u !== 'about:blank');
 
 // SMOKE_RUNS=2 node scripts/browser-smoke.mjs runs only that part (1, 2 or 3; default all).
-const RUNS = (process.env.SMOKE_RUNS ?? '1,2,3,4').split(',').map(s => s.trim());
+const RUNS = (process.env.SMOKE_RUNS ?? '1,2,3,4,5').split(',').map(s => s.trim());
 
 let page;
 try {
@@ -533,6 +533,98 @@ try {
     own.server.closeAllConnections?.();
     own.server.close();
   }
+  }
+
+  // === Run 5: the sample story, and keyboard-only use =====================================
+  if (RUNS.includes('5')) {
+  page = await launch();
+  await page.send('Page.addScriptToEvaluateOnNewDocument', {
+    source: `(() => {
+      window.__exports = [];
+      const real = URL.createObjectURL.bind(URL);
+      URL.createObjectURL = blob => { window.__exports.push(blob); return real(blob); };
+    })();`,
+  });
+  // Real key presses through the DevTools protocol: no mouse and no element.click().
+  const press = async (key, code = key, vk = 0) => {
+    const text = key === 'Enter' ? '\r' : key === ' ' ? ' ' : undefined;
+    await page.send('Input.dispatchKeyEvent', { type: 'keyDown', key, code, windowsVirtualKeyCode: vk, text });
+    await page.send('Input.dispatchKeyEvent', { type: 'keyUp', key, code, windowsVirtualKeyCode: vk });
+  };
+  const tab = () => press('Tab', 'Tab', 9);
+  const enter = () => press('Enter', 'Enter', 13);
+  const focusedName = () => page.evaluate(`(() => { const e = document.activeElement; return e ? (e.getAttribute('aria-label') || (e.labels && e.labels[0] && e.labels[0].textContent.trim()) || e.textContent.trim()) : ''; })()`);
+  const tabTo = async name => {
+    for (let i = 0; i < 60; i++) {
+      await tab();
+      if ((await focusedName()) === name) return true;
+    }
+    return false;
+  };
+  const STATE_KEY = 'evidence-ghost:v1:state';
+
+  await page.goto(origin + '/');
+  await page.evaluate('document.body.focus()');
+  check('keyboard: Tab reaches "Try the sample story"', await tabTo('Try the sample story'));
+  const t0 = Date.now();
+  await enter();
+  await page.waitFor('document.body.textContent.includes("Sample story: the case is invented.")', 'sample loaded', 60000);
+  check('keyboard: Enter loads the sample (the real public PDF is read in the browser)', true, `${Date.now() - t0} ms`);
+  const listText = await page.evaluate('document.body.textContent');
+  check('the sample is labelled and lists the invented documents and the real public PDF',
+    ['SAMPLE - decision-letter.txt', 'SAMPLE - utility-bill.txt', 'SAMPLE - insurance-letter.txt', 'SAMPLE - fema_8_tips_appealing_decision.pdf', 'Sample story: nothing from it is saved on this device'].every(s => listText.includes(s)));
+  check('the sample is never written to the device', (await page.evaluate(`localStorage.getItem('${STATE_KEY}')`)) === null);
+
+  check('keyboard: Tab reaches "See the check"', await tabTo('See the check'));
+  await enter();
+  check('keyboard: the check view has focus', await page.evaluate('document.activeElement && document.activeElement.tagName === "MAIN"'));
+
+  check('keyboard: Tab reaches "Open the report"', await tabTo('Open the report'));
+  await enter();
+  await page.waitFor('!!document.querySelector("article h2")', 'report');
+  check('keyboard: the report opens and its heading has focus', await page.evaluate('document.activeElement && document.activeElement.textContent === "Evidence readiness report"'));
+  check('the report says it is a sample', await page.evaluate('document.querySelector("article").textContent.includes("Sample story: invented example, not a real case.")'));
+  await page.waitFor('(document.querySelector("[data-testid=announcer]")?.textContent ?? "") !== ""', 'announcement', 5000).catch(() => {});
+  const liveText = await page.evaluate('document.querySelector("[aria-live=polite][data-testid=announcer]")?.textContent ?? ""');
+  check('the report summary is announced in a polite live region', /^Out of \d+ requirements:/.test(liveText), liveText);
+
+  // The printed report carries the sample label.
+  await page.send('Emulation.clearDeviceMetricsOverride');
+  await page.send('Emulation.setEmulatedMedia', { media: 'print' });
+  const sampleReportPdf = await readPdf(Buffer.from((await page.send('Page.printToPDF', { printBackground: false })).data, 'base64'));
+  check('the printed report says it is a sample', sampleReportPdf.text.includes('Sample story: invented example, not a real case.'));
+  await page.send('Emulation.setEmulatedMedia', { media: '' });
+
+  check('keyboard: Tab reaches "Open the appeal sheet"', await tabTo('Open the appeal sheet'));
+  await enter();
+  await page.waitFor('!!document.querySelector("#appeal-application")', 'appeal helper');
+  check('the appeal sheet is filled with invented numbers', await page.evaluate('document.querySelector("#appeal-application").value === "SAMPLE-0001" && document.querySelector("#appeal-disaster").value === "SAMPLE-DR-0001"'));
+  await page.send('Emulation.setEmulatedMedia', { media: 'print' });
+  const sampleSheet = await readPdf(Buffer.from((await page.send('Page.printToPDF', { printBackground: false })).data, 'base64'));
+  check('the printed appeal sheet carries the sample label and the stamps on every page',
+    sampleSheet.text.includes('Sample story: invented example, not a real case.') && sampleSheet.text.includes('Application no. SAMPLE-0001, Disaster no. SAMPLE-DR-0001, page 1 of'), `${sampleSheet.pages} page(s)`);
+  await page.send('Emulation.setEmulatedMedia', { media: '' });
+
+  check('keyboard: Tab reaches "Export the sample file"', await tabTo('Export the sample file'));
+  await enter();
+  await sleep(300);
+  const sampleExport = JSON.parse(await page.evaluate('window.__exports.length ? window.__exports[window.__exports.length - 1].text() : "{}"'));
+  check('the exported file says it is a sample and holds the four sample documents',
+    sampleExport.sample === true && sampleExport.claimFile.evidence.length === 4 && sampleExport.claimFile.evidence.every(e => e.source.startsWith('SAMPLE - ')) && sampleExport.appeal.applicationNumber === 'SAMPLE-0001',
+    `${sampleExport.claimFile?.evidence?.length} documents`);
+
+  check('keyboard: Tab reaches "Save my work on this device" and Space turns it off', await (async () => {
+    // Start again from the top of the page: the checkbox comes before the sample steps.
+    await page.evaluate('document.activeElement.blur(); document.body.focus()');
+    await page.send('Page.reload');
+    await page.waitFor('document.readyState === "complete" && !!document.querySelector("h2")', 'reload');
+    if (!(await tabTo('Save my work on this device'))) return false;
+    await press(' ', 'Space', 32);
+    return page.evaluate('document.body.textContent.includes("Not saved.")');
+  })());
+
+  check('no JavaScript errors in the page (run 5)', page.errors.length === 0, page.errors.slice(0, 3).join(' | '));
+  await page.close();
   }
 } finally {
   for (const open of [...openPages]) await open.close();

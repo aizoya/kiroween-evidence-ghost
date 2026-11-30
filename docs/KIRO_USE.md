@@ -3,7 +3,7 @@
 ## Spec-driven build
 - **Specs** (`/.kiro/specs/engine`): requirements, design and a 10-task plan for a pure, deterministic evaluation engine. Kiro's agent implemented TASK-1 to TASK-10 (commit `a470be9`).
 - **Steering** (`/.kiro/steering`): product and engineering rules that Kiro reads every run: real public documents only, every rule cites a source, status derived never stored, no eligibility or legal-advice claims, English/Ukrainian strings separate.
-- **Workflows**: Kiro's `feature-pipeline` workflow (create-workflow, plan, build-loop with code and review loops) built the rule packs, document intake and UI (commit `c052a94`), then its own review loop found two issues (F1, F2) that its code loop fixed (`3ca3fc4`). Review notes: `/.agents/tasks/features/review.md`.
+- **Workflows**: Kiro's `feature-pipeline` workflow (create-workflow, plan, build-loop with code and review loops) built the rule packs, document intake and UI (commit `c052a94`), then its own review loop found two issues (F1, F2) that its code loop fixed (`3ca3fc4`). The files that back this claim are in the repository: the plan `/.agents/tasks/features/plan.md`, the review `/.agents/tasks/features/review.md` and its verdict `/.agents/tasks/features/review.json`. The commit history shows the same steps (`c052a94`, then `3ca3fc4`).
 - **Supervised mode**: every shell command and file edit was approved by a person or by Claude acting for the founder; we declined unreadable one-liners.
 
 ## What real documents taught us
@@ -18,6 +18,13 @@ Kiro's agent wrote the application. When Kiro's free credits ran out, Claude com
 
 ## Later build rounds (Nov 29)
 Claude wrote the task prompts (`docs/kiro-prompts/02` to `04`) and reviewed the results; Kiro's agent wrote the code under supervised approval. Added this round: offline install (service worker, build-time precache list, manifest, icons), keyboard and screen-reader work (Escape handling, focus return, polite report announcer, reduced motion, focus-ring and contrast guards), and a guided sample story with invented documents plus the real public FEMA PDF, labelled everywhere and never saved. A real-Chrome smoke script (`scripts/browser-smoke.mjs`) checks offline use and the sample story with real key presses. One failing check (a timing wait on the announcer) was fixed by waiting, not by loosening the check.
+
+## Review rounds and Task 05, 05b, 06 (Nov 29)
+Claude wrote three more task prompts, in `docs/kiro-prompts/`, and the Kiro agent carried them out under supervised approval:
+- `05-review-fixes.md`: five outside reviewers agreed on gaps. Rules gained required, recommended and conditional necessity; rule packs gained source dates and a "what this pack does not check" list; a date or subject read from a scan and not checked shows "Needs your eye"; a validation harness measured scan reading on 16 synthetic degraded images and `docs/VALIDATION.md` keeps the failures in.
+- `05b-codex-findings.md`: two findings from an automated review on the pull request. A requirement that is found but not checked is no longer counted as "found with no problem", and the appeal checklist lists optional documents the person supplied.
+- `06-haunted-polish-and-hooks.md`: a midnight theme and ghost motif for the Costume Contest, two Kiro agent hooks, proofreading fixes (the FEMA ownership/occupancy conflict removed, plainer labels, US spellings, page metadata) and README fixes.
+Ukrainian wording changed in these rounds is listed in `docs/UK_REVIEW.md` and has not been read by a native speaker.
 
 ## Kiro features we have not used (yet)
 Agent hooks, MCP servers, custom agents and Kiro powers. We list them here rather than imply otherwise.

@@ -59,10 +59,10 @@ lines.push('## Results');
 lines.push('');
 lines.push(`Measured at commit \`${sha.slice(0, 12)}\` ("${subject}")${dirty.length ? `, with ${dirty.length} uncommitted file(s) in the working tree` : ', clean working tree'}. ${chrome}.`);
 lines.push('');
-lines.push('| Image | Degradation | Fields read right | Fields wrong | Flagged "needs your eye" | OCR time |');
-lines.push('|---|---|---|---|---|---|');
+lines.push('| Image | Degradation | Fields read right | Fields wrong | Flagged "needs your eye" | Low-quality note shown | OCR time |');
+lines.push('|---|---|---|---|---|---|---|');
 for (const r of rows) {
-  lines.push(`| ${cell(r.id)} | ${cell(r.degradation)} | ${cell(list(r.right))} | ${cell(wrongText(r))} | ${cell(list(r.flagged))} | ${r.ms ?? '-'} ms |`);
+  lines.push(`| ${cell(r.id)} | ${cell(r.degradation)} | ${cell(list(r.right))} | ${cell(wrongText(r))} | ${cell(list(r.flagged))} | ${r.lowNote ? 'yes' : 'no'} | ${r.ms ?? '-'} ms |`);
 }
 lines.push('');
 lines.push('## Totals');
@@ -75,9 +75,10 @@ lines.push(`- ${rightFlagged} field(s) were read right and flagged anyway (the f
 lines.push('');
 lines.push('## What the failures show');
 lines.push('');
-const shadows = rows.filter(r => /shadow|combo/.test(r.id));
+const shadows = rows.filter(r => /shadow$/.test(r.id));
 lines.push('- **A shadow makes the scan lose whole lines, and the app does not say so.** In the shadow image(s) the OCR returned only the lines in the lit part of the page, with high confidence, so nothing was flagged and the date and subject came back empty. An empty field is easy to see, but nothing tells the person that text is missing from the scan. ' + (shadows.length ? `Rows: ${shadows.map(r => `\`${r.id}\``).join(', ')}.` : ''));
-lines.push('- **Blur and noise garble the text, and then the flag works.** The low-confidence note and the "unverified" mark appeared on those images. A date can still be read right on a blurred page, and it was flagged.');
+const lowNoted = rows.filter(r => r.lowNote);
+lines.push(`- **Blur and noise garble the text, and then the low-quality warning appears.** The note "Low scan quality: check the date and subject." was shown on ${lowNoted.length} of ${rows.length} images (${lowNoted.map(r => `\`${r.id}\``).join(', ')}), and any date that was read carried the "unverified" mark. A field that was **not read** has nothing to mark, so only the note warns about it. The note was not shown on any image where every field came out right.`);
 lines.push('- **When the type is wrong, nothing flags it.** On badly read English letters the app proposed `proof_of_occupancy` instead of `decision_letter`. The type is a dropdown the person confirms; it has no "unverified" mark.');
 lines.push('- **Mild rotation, low contrast and low resolution were read right** on this font and size. That is a statement about these images only.');
 lines.push('');

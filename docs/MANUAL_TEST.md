@@ -181,7 +181,7 @@ Use public documents only, as above. After each step, note what you see.
 - Real accuracy on your own documents. OCR quality depends on light, focus and print. The bundled models are the small, fast ones.
 - Offline on a real phone and "Add to Home Screen". The automated test proves it in desktop Chrome only. Tests N1 to N5 above are the phone check, and the results tables are empty.
 - Real screen readers. Automated tests check names, focus order and live regions, not what VoiceOver or TalkBack say.
-- Dark mode. The app has no dark colour scheme (see README).
+- Colour schemes. The app has one scheme, the dark midnight theme, and no light variant; the report and appeal sheet are light paper on screen. Check it by eye in bright sunlight on a phone (test V1 below).
 - Whether a deadline is legally right. The window comes from the rule pack and the date you enter. It is a reminder to read your letter, not a ruling on any date.
 - Whether a rule pack matches the current official rules. The packs are examples with cited public sources; check the sources.
 - How long a browser keeps saved work. Export is the backup.

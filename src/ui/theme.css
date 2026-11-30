@@ -1,0 +1,19 @@
+/*
+ * Midnight theme: the page behind everything. Deep navy ink, soft off-white text.
+ * Component stylesheets set their own panel colours from the same small palette:
+ *   page #0d1226   panel #151c38   raised #1c2547   border #5a6aa0
+ *   text #eceef8   muted #b9c0dc   lantern #ffd479  focus ring #4a7bff
+ * The report and the appeal sheet stay light, like paper, and print.css keeps everything
+ * on white when printing. Contrast of every pair here is checked by hauntedTheme.test.ts and
+ * contrast.test.ts.
+ */
+html,
+body {
+  margin: 0;
+  background: #0d1226;
+  color: #eceef8;
+}
+#root {
+  background: #0d1226;
+  color: #eceef8;
+}

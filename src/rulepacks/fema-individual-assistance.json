@@ -33,7 +33,7 @@
       "id": "fema-01",
       "requiredType": "proof_of_occupancy",
       "description": {
-        "en": "Proof of occupancy — utility bill, lease, or driver's licence showing primary residence",
+        "en": "Proof of occupancy — utility bill, lease, or driver's license showing primary residence",
         "uk": "Підтвердження проживання — рахунок за комунальні послуги, договір оренди або водійське посвідчення"
       },
       "sourceUrl": "https://www.fema.gov/fact-sheet/8-tips-appealing-femas-decision"
@@ -41,9 +41,6 @@
     {
       "id": "fema-02",
       "requiredType": "proof_of_ownership",
-      "contradicts": [
-        "proof_of_occupancy"
-      ],
       "description": {
         "en": "Proof of ownership — mortgage, deed, insurance document, or tax receipt",
         "uk": "Підтвердження права власності — іпотека, акт, страховий документ або квитанція про сплату податку"
@@ -83,7 +80,7 @@
         "uk": "Оскарження за вас надсилає інша особа (порада 5 у пам’ятці)."
       },
       "description": {
-        "en": "Third-party authorisation — signed statement authorising the representative to act on the applicant's behalf",
+        "en": "Third-party authorization — signed statement authorizing the representative to act on the applicant's behalf",
         "uk": "Уповноваження третьої особи — підписана заява, що уповноважує представника діяти від імені заявника"
       },
       "sourceUrl": "https://www.fema.gov/fact-sheet/8-tips-appealing-femas-decision"

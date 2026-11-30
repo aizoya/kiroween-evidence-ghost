@@ -1,6 +1,6 @@
 # Sample documents
 
-Everything here is a real public document or a clearly labelled copy of one. Nothing is invented.
+Everything here is real public material (a public document, a public-domain photograph) or a clearly labelled copy of one. The invented sample story and the invented validation letters live in the code (`src/sample/`, `scripts/validation-letters.mjs`), not in this folder.
 
 ## Real public documents
 

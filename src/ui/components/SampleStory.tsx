@@ -57,6 +57,7 @@ export function SampleStory(props: Props) {
       {!active ? (
         <>
           <h2 id="story-heading" className={styles.storyHeading}>{t.heading}</h2>
+          <p className={styles.storyHaunt}>{t.hauntedLine}</p>
           <p className={styles.note}>{t.intro}</p>
           <button ref={startRef} type="button" className={`${styles.button} ${styles.primary}`} onClick={start} disabled={busy}>
             {busy ? t.loading : t.start}
@@ -65,6 +66,7 @@ export function SampleStory(props: Props) {
       ) : (
         <>
           <h2 id="story-heading" className={styles.storyHeading}>{t.stepsHeading}</h2>
+          <p className={styles.storyHaunt}>{t.hauntedLine}</p>
           <p className={styles.storyBanner}>{t.banner}</p>
           <ol className={styles.storySteps} aria-label={t.stepsLabel}>
             <li>{fill(t.stepUpload, { n: sampleCount })}</li>

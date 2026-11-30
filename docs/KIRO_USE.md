@@ -3,7 +3,7 @@
 ## Spec-driven build
 - **Specs** (`/.kiro/specs/engine`): requirements, design and a 10-task plan for a pure, deterministic evaluation engine. Kiro's agent implemented TASK-1 to TASK-10 (commit `a470be9`).
 - **Steering** (`/.kiro/steering`): product and engineering rules that Kiro reads every run: real public documents only, every rule cites a source, status derived never stored, no eligibility or legal-advice claims, English/Ukrainian strings separate.
-- **Workflows**: Kiro's `feature-pipeline` workflow (create-workflow, plan, build-loop with code and review loops) built the rule packs, document intake and UI (commit `c052a94`), then its own review loop found two issues (F1, F2) that its code loop fixed (`3ca3fc4`). Review notes: `/.agents/tasks/features/review.md`.
+- **Workflows**: Kiro's `feature-pipeline` workflow (create-workflow, plan, build-loop with code and review loops) built the rule packs, document intake and UI (commit `c052a94`), then its own review loop found two issues (F1, F2) that its code loop fixed (`3ca3fc4`). The files that back this claim are in the repository: the plan `/.agents/tasks/features/plan.md`, the review `/.agents/tasks/features/review.md` and its verdict `/.agents/tasks/features/review.json`. The commit history shows the same steps (`c052a94`, then `3ca3fc4`).
 - **Supervised mode**: every shell command and file edit was approved by a person or by Claude acting for the founder; we declined unreadable one-liners.
 
 ## What real documents taught us
@@ -19,8 +19,29 @@ Kiro's agent wrote the application. When Kiro's free credits ran out, Claude com
 ## Later build rounds (Nov 29)
 Claude wrote the task prompts (`docs/kiro-prompts/02` to `04`) and reviewed the results; Kiro's agent wrote the code under supervised approval. Added this round: offline install (service worker, build-time precache list, manifest, icons), keyboard and screen-reader work (Escape handling, focus return, polite report announcer, reduced motion, focus-ring and contrast guards), and a guided sample story with invented documents plus the real public FEMA PDF, labelled everywhere and never saved. A real-Chrome smoke script (`scripts/browser-smoke.mjs`) checks offline use and the sample story with real key presses. One failing check (a timing wait on the announcer) was fixed by waiting, not by loosening the check.
 
-## Kiro features we have not used (yet)
-Agent hooks, MCP servers, custom agents and Kiro powers. We list them here rather than imply otherwise.
+## Review rounds and Task 05, 05b, 06 (Nov 29)
+Claude wrote three more task prompts, in `docs/kiro-prompts/`, and the Kiro agent carried them out under supervised approval:
+- `05-review-fixes.md`: five outside reviewers agreed on gaps. Rules gained required, recommended and conditional necessity; rule packs gained source dates and a "what this pack does not check" list; a date or subject read from a scan and not checked shows "Needs your eye"; a validation harness measured scan reading on 16 synthetic degraded images and `docs/VALIDATION.md` keeps the failures in.
+- `05b-codex-findings.md`: two findings from an automated review on the pull request. A requirement that is found but not checked is no longer counted as "found with no problem", and the appeal checklist lists optional documents the person supplied.
+- `06-haunted-polish-and-hooks.md`: a midnight theme and ghost motif for the Costume Contest, two Kiro agent hooks, proofreading fixes (the FEMA ownership/occupancy conflict removed, plainer labels, US spellings, page metadata) and README fixes.
+Ukrainian wording changed in these rounds is listed in `docs/UK_REVIEW.md` and has not been read by a native speaker.
+
+## Agent hooks (defined, run by hand, not seen firing on their own)
+Two hook definitions are in `/.kiro/hooks/`. They were created with the agent's `createHook` tool (the file format Kiro writes), not by clicking through the Hooks panel in the IDE. Both use the `PostFileSave` trigger and write their result to `.ocr-cache/hooks/` (git-ignored).
+
+| Hook file | Fires when a saved file matches | Command it runs | Log |
+|---|---|---|---|
+| `rule-pack-validate.json` | `src/rulepacks/*.json` or `src/schemas/*.json` | `vitest run` on `rulepacks.test.ts`, `validate.test.ts`, `necessity.test.ts` and `ReportTrust.test.tsx` (rule-pack schema, validation, necessity values, trust metadata) | `.ocr-cache/hooks/rule-pack-validate.log` |
+| `forbidden-wording.json` | `src/ui/i18n/*.ts` or `src/rulepacks/*.json` | `vitest run` on `strings.test.ts` (the English and Ukrainian forbidden-wording guard) | `.ocr-cache/hooks/forbidden-wording.log` |
+
+What was actually verified, on Nov 30:
+- **The commands were run by hand**, exactly as written in the hook files. `rule-pack-validate`: 4 test files, 30 tests passed, exit 0. `forbidden-wording`: 1 test file, 301 tests passed, exit 0.
+- **The forbidden-wording command catches a hit.** With the word "eligible" temporarily put into an English string, it failed (`offline.notReadyHint matched /eligib/i`, 300 passed, 1 failed, exit 1). The string was restored and `git status` showed `src/ui/i18n/en.ts` clean.
+- **Neither hook was seen firing on its own.** Kiro said the new hooks become active at the next session start. A save of a rule-pack file was made in the same session, and no log appeared in `.ocr-cache/hooks/` until the commands were run by hand. So this write-up does not claim that Kiro runs them on save; that has not been observed. The next session should save a rule-pack file and check whether `.ocr-cache/hooks/rule-pack-validate.log` appears.
+- The forbidden-wording guard scans the interface strings. It does not read the text inside rule-pack JSON, so saving a rule pack runs the guard but the guard does not check the pack's own wording.
+
+## Kiro features we have not used
+MCP servers, custom agents and Kiro powers. We list them here rather than imply otherwise.
 
 ## Not yet done
 Premium visual design pass, demo video.

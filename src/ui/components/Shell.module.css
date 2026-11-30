@@ -1,65 +1,64 @@
 /* Navigation, file bar and toolbars. Screen only (print.css hides what is marked data-screen-only). */
-
 .nav {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
   padding: 0.5rem 1rem;
-  background: #ffffff;
-  border-bottom: 1px solid #757575;
+  background: #151c38;
+  border-bottom: 1px solid #5a6aa0;
 }
-
 .navButton,
 .button {
   min-height: 44px;
   min-width: 44px;
   padding: 0.5rem 1rem;
-  border: 1px solid #424242;
+  border: 1px solid #8a93bd;
   border-radius: 6px;
-  background: #ffffff;
-  color: #212121;
+  background: #1c2547;
+  color: #eceef8;
   font-size: 1rem;
   font-weight: 500;
   cursor: pointer;
 }
-
 .navButton[aria-current='page'] {
-  background: #0d47a1;
-  border-color: #0d47a1;
-  color: #ffffff;
+  background: #7f9bff;
+  border-color: #7f9bff;
+  color: #0d1226;
 }
-
 .primary {
-  background: #0d47a1;
-  border-color: #0d47a1;
-  color: #ffffff;
+  background: #7f9bff;
+  border-color: #7f9bff;
+  color: #0d1226;
 }
-
 .danger {
-  border-color: #7f0000;
-  color: #7f0000;
+  border-color: #ff8a8a;
+  background: #2a1420;
+  color: #ffb3b3;
 }
-
 .navButton:focus-visible,
 .button:focus-visible,
 .checkbox input:focus-visible,
 .fileBar a:focus-visible {
-  outline: 3px solid #0d47a1;
+  outline: 3px solid #4a7bff;
   outline-offset: 2px;
 }
-
 .fileBar {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
   padding: 0.75rem 1rem;
-  background: #f5f5f5;
-  border-bottom: 1px solid #757575;
-  color: #212121;
+  background: #151c38;
+  border-bottom: 1px solid #5a6aa0;
+  color: #eceef8;
 }
-
+.fileBar a {
+  color: #9fb4ff;
+  background: #151c38;
+}
 .offline {
   padding: 0 1rem;
+  background: #0d1226;
+  color: #eceef8;
 }
 .offlineLine {
   margin: 0.25rem 0;
@@ -71,19 +70,16 @@
   font-size: 0.95rem;
   font-weight: 600;
 }
-
 .note {
   margin: 0;
   font-size: 0.9rem;
 }
-
 .fileActions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
 }
-
 .checkbox {
   display: inline-flex;
   align-items: center;
@@ -91,30 +87,25 @@
   min-height: 44px;
   font-size: 0.95rem;
 }
-
 .checkbox input {
   width: 24px;
   height: 24px;
 }
-
 .confirm {
   padding: 0.75rem;
-  border: 2px solid #212121;
+  border: 2px solid #eceef8;
   border-radius: 6px;
-  background: #ffffff;
-  color: #212121;
+  background: #1c2547;
+  color: #eceef8;
 }
-
 .confirm p {
   margin: 0 0 0.5rem;
 }
-
 .confirmActions {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
 }
-
 .story {
   display: flex;
   flex-direction: column;
@@ -122,14 +113,20 @@
   gap: 0.5rem;
   margin: 0.5rem 1rem;
   padding: 0.75rem 1rem;
-  background: #fff8e1;
-  border: 2px dashed #5d4037;
+  background: #1c2547;
+  border: 2px dashed #ffd479;
   border-radius: 6px;
-  color: #212121;
+  color: #eceef8;
 }
 .storyHeading {
   margin: 0;
   font-size: 1.1rem;
+}
+.storyHaunt {
+  margin: 0;
+  font-style: italic;
+  color: #c9d3ff;
+  background: #1c2547;
 }
 .storyBanner {
   margin: 0;
@@ -148,28 +145,23 @@
   border-radius: 4px;
   font-size: 0.9rem;
 }
-
 .messageOk {
-  background: #e8f5e9;
-  color: #1b5e20;
-  border: 1px solid #1b5e20;
+  background: #12301f;
+  color: #a8e6c1;
+  border: 1px solid #5fbf8a;
 }
-
 .messageError {
-  background: #ffebee;
-  color: #7f0000;
-  border: 1px solid #7f0000;
+  background: #3a1620;
+  color: #ffb3b3;
+  border: 1px solid #ff8a8a;
 }
-
 .view {
   display: block;
   padding: 0.5rem 0 2rem;
 }
-
 .view:focus {
   outline: none;
 }
-
 .toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -179,9 +171,9 @@
   margin: 0 auto;
   padding: 0.75rem 1rem 0;
 }
-
 .hint {
   margin: 0;
   font-size: 0.9rem;
-  color: #424242;
+  color: #b9c0dc;
+  background: #0d1226;
 }

@@ -1,31 +1,30 @@
 .panel {
   padding: 1rem;
+  background: #0d1226;
+  color: #eceef8;
 }
-
 .heading {
   font-size: 1.1rem;
   font-weight: 600;
   margin-bottom: 0.75rem;
 }
-
 .readyMessage {
-  color: #2d6a4f;
+  color: #a8e6c1;
+  background: #0d1226;
   font-weight: 500;
 }
-
 .conditionsList {
   list-style: disc;
   padding-left: 1.25rem;
   margin: 0;
 }
-
 .conditionsList li {
   margin-bottom: 0.5rem;
 }
-
 .disclaimer {
   margin-top: 1rem;
   font-size: 0.85rem;
-  color: #666;
+  color: #b9c0dc;
+  background: #0d1226;
   font-style: italic;
 }

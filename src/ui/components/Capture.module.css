@@ -1,5 +1,4 @@
-/* Capture and scan UI. Mobile first: single column by default, 44px touch targets. */
-
+/* Capture and scan UI. Mobile first: single column by default, 44px touch targets. Midnight palette. */
 .actions,
 .captureButtons,
 .cameraActions {
@@ -7,70 +6,63 @@
   flex-wrap: wrap;
   gap: 0.5rem;
 }
-
 .captureButtons {
   margin-bottom: 0.75rem;
 }
-
 .button {
   min-height: 44px;
   min-width: 44px;
   padding: 0.5rem 1rem;
-  border: 1px solid #757575;
+  border: 1px solid #8a93bd;
   border-radius: 6px;
-  background: #fff;
-  color: #212121;
+  background: #1c2547;
+  color: #eceef8;
   font-size: 1rem;
   font-weight: 500;
   cursor: pointer;
 }
-
 .button:disabled,
 .iconButton:disabled {
   opacity: 0.45;
   cursor: not-allowed;
 }
-
 .primary {
-  background: #1565c0;
-  border-color: #1565c0;
-  color: #fff;
+  background: #7f9bff;
+  border-color: #7f9bff;
+  color: #0d1226;
 }
-
 .iconButton {
   min-width: 44px;
   min-height: 44px;
   padding: 0;
-  border: 1px solid #757575;
+  border: 1px solid #8a93bd;
   border-radius: 6px;
-  background: #fff;
-  color: #212121;
+  background: #1c2547;
+  color: #eceef8;
   font-size: 1.25rem;
   line-height: 1;
   cursor: pointer;
 }
-
 .danger {
-  color: #b71c1c;
-  border-color: #b71c1c;
+  color: #ffb3b3;
+  background: #2a1420;
+  border-color: #ff8a8a;
 }
-
 .button:focus-visible,
 .iconButton:focus-visible,
 .langSelect:focus-visible,
 .reviewText:focus-visible,
 .trayHeading:focus-visible {
-  outline: 3px solid #1565c0;
+  outline: 3px solid #4a7bff;
   outline-offset: 2px;
 }
-
 .privacy,
 .hint {
   margin: 0 0 0.75rem;
   font-size: 0.85rem;
-  color: #424242;
+  color: #b9c0dc;
+  background: #0d1226;
 }
-
 .langRow {
   display: flex;
   flex-wrap: wrap;
@@ -78,34 +70,32 @@
   gap: 0.5rem;
   margin-bottom: 0.75rem;
 }
-
 .langRow label,
 .fieldLabel {
   font-size: 0.9rem;
   font-weight: 500;
 }
-
 .fieldLabel {
   display: block;
   margin-bottom: 0.25rem;
 }
-
 .langSelect {
   min-height: 44px;
   padding: 0.25rem 0.5rem;
   font-size: 1rem;
   max-width: 100%;
+  background: #0d1226;
+  color: #eceef8;
+  border: 1px solid #8a93bd;
+  border-radius: 4px;
 }
-
 /* Notices */
-
 .notice {
   margin: 0 0 0.75rem;
   padding: 0.5rem 0.75rem;
   border-radius: 4px;
   font-size: 0.9rem;
 }
-
 .errorList {
   list-style: none;
   margin: 0 0 0.75rem;
@@ -114,25 +104,20 @@
   flex-direction: column;
   gap: 0.5rem;
 }
-
 .error {
-  color: #b71c1c;
-  background: #ffebee;
-  border: 1px solid #ef9a9a;
+  color: #ffb3b3;
+  background: #3a1620;
+  border: 1px solid #ff8a8a;
 }
-
 .info {
-  color: #263238;
-  background: #eceff1;
-  border: 1px solid #b0bec5;
+  color: #eceef8;
+  background: #1c2547;
+  border: 1px solid #8a93bd;
 }
-
 /* Camera */
-
 .camera {
   margin-bottom: 0.75rem;
 }
-
 .cameraVideo {
   display: block;
   width: 100%;
@@ -141,32 +126,27 @@
   border-radius: 6px;
   object-fit: contain;
 }
-
 .cameraStarting {
   margin: 0.5rem 0;
   font-size: 0.9rem;
 }
-
 .cameraActions {
   margin-top: 0.5rem;
 }
-
 /* Page tray */
-
 .tray,
 .review {
   margin-bottom: 1rem;
   padding: 0.75rem;
-  border: 1px solid #ddd;
+  border: 1px solid #5a6aa0;
   border-radius: 6px;
-  background: #fafafa;
+  background: #1c2547;
+  color: #eceef8;
 }
-
 .trayHeading {
   margin: 0 0 0.25rem;
   font-size: 1rem;
 }
-
 .pageList {
   list-style: none;
   margin: 0 0 0.75rem;
@@ -175,18 +155,17 @@
   flex-direction: column;
   gap: 0.5rem;
 }
-
 .pageCard {
   display: flex;
   gap: 0.75rem;
   align-items: flex-start;
   padding: 0.5rem;
-  border: 1px solid #ddd;
+  border: 1px solid #5a6aa0;
   border-radius: 6px;
-  background: #fff;
+  background: #151c38;
+  color: #eceef8;
   min-width: 0;
 }
-
 .thumb {
   flex: 0 0 88px;
   width: 88px;
@@ -195,22 +174,19 @@
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  background: #eee;
+  background: #0d1226;
   border-radius: 4px;
 }
-
 .thumb img {
   width: 100%;
   height: 100%;
   object-fit: contain;
   transition: transform 0.2s ease;
 }
-
 .pageInfo {
   flex: 1;
   min-width: 0;
 }
-
 .pageName {
   display: block;
   margin-bottom: 0.25rem;
@@ -219,56 +195,47 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-
 .pageButtons {
   display: flex;
   flex-wrap: wrap;
   gap: 0.25rem;
 }
-
 /* Progress */
-
 .progress {
   margin-bottom: 0.75rem;
 }
-
 .progressTrack {
   height: 12px;
   border-radius: 6px;
-  background: #cfd8dc;
+  background: #3a4570;
   overflow: hidden;
 }
-
 .progressFill {
   height: 100%;
-  background: #1565c0;
+  background: #7f9bff;
   transition: width 0.2s ease;
 }
-
 .progressText {
   margin: 0.5rem 0;
   font-size: 0.9rem;
 }
-
 /* OCR review */
-
 .warning {
   margin: 0 0 0.5rem;
   font-size: 0.95rem;
   font-weight: 600;
-  color: #4e342e;
+  color: #ffe9b3;
+  background: #1c2547;
 }
-
 .lowNote {
   margin: 0 0 0.5rem;
   padding: 0.5rem 0.75rem;
   border-radius: 4px;
   font-size: 0.9rem;
-  color: #4e342e;
-  background: #fff8e1;
-  border: 1px solid #ffe082;
+  color: #ffe9b3;
+  background: #2b2410;
+  border: 1px solid #ffd479;
 }
-
 .reviewText {
   display: block;
   width: 100%;
@@ -278,13 +245,13 @@
   padding: 0.5rem;
   font-family: inherit;
   font-size: 1rem;
-  border: 1px solid #757575;
+  background: #0d1226;
+  color: #eceef8;
+  border: 1px solid #8a93bd;
   border-radius: 4px;
   resize: vertical;
 }
-
 /* Tags next to unverified values */
-
 .tag {
   display: inline-block;
   margin-left: 0.5rem;
@@ -292,10 +259,9 @@
   border-radius: 999px;
   font-size: 0.75rem;
   font-weight: 600;
-  color: #4e342e;
-  background: #ffe0b2;
+  color: #2b2410;
+  background: #ffd479;
 }
-
 @media (min-width: 480px) {
   .thumb {
     flex-basis: 112px;
@@ -303,7 +269,6 @@
     height: 112px;
   }
 }
-
 @media (prefers-reduced-motion: reduce) {
   .thumb img,
   .progressFill {

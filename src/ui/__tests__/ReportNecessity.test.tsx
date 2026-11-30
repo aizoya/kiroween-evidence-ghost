@@ -76,7 +76,7 @@ describe('the report keeps required items apart from helpful and conditional one
     const article = screen.getByRole('article');
     const missingList = within(article).getByRole('heading', { name: en.report.missingHeading }).nextElementSibling as HTMLElement;
     expect(missingList.querySelectorAll('li').length).toBe(3);
-    expect(missingList.textContent).not.toMatch(/Proof of identity|Third-party authorisation|Appeal support|Insurance document —/);
+    expect(missingList.textContent).not.toMatch(/Proof of identity|Third-party authorization|Appeal support|Insurance document —/);
   });
 
   it('a missing helpful item does not turn the ready summary into a missing one', () => {

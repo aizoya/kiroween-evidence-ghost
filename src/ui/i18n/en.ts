@@ -68,13 +68,14 @@ export const en = {
     heading: 'Claim File View',
     missingLabel: 'Missing',
     staleLabel: 'Stale',
-    expiryDateLabel: 'Expires:',
+    expiryDateLabel: 'Window ends:',
     helpfulLabel: 'Helpful, not required',
     conditionalLabel: 'Check whether this applies to you',
+    needsEyeLabel: 'Needs your eye',
   },
   readinessPanel: {
     heading: 'What would make this file ready',
-    readyMessage: 'This file meets all requirements.',
+    readyMessage: 'All required items in this rule pack are present. This is not a decision.',
   },
   rulePackSelector: {
     label: 'Rule pack',
@@ -88,6 +89,7 @@ export const en = {
   },
   story: {
     heading: 'Try the sample story',
+    hauntedLine: 'A made-up case to practise on. The ghost outlines show what the file is still missing.',
     intro: 'See how the app works with an invented example. The person and the papers are made up. One document is a real public fact sheet. Nothing from the sample is saved on this device.',
     start: 'Try the sample story',
     loading: 'Loading the sample…',
@@ -96,7 +98,7 @@ export const en = {
     banner: 'Sample story: the case is invented. One document is a real public FEMA fact sheet. Nothing here is saved on this device.',
     stepsHeading: 'Follow the story',
     stepsLabel: 'Steps of the sample story',
-    stepUpload: 'Upload: {n} sample documents were added.',
+    stepUpload: 'Add: {n} sample documents were added.',
     stepCheck: 'Check: see what the sample file has and what is missing.',
     stepCheckButton: 'See the check',
     stepReport: 'Report: read the report made from the sample.',

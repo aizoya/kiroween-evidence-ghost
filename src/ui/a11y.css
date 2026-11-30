@@ -26,10 +26,10 @@
 }
 
 /*
- * The app has one light colour scheme. There is no dark theme yet. Saying so lets the browser keep
- * form controls light too, instead of drawing dark controls on a light page when the device is in
- * dark mode. A dark theme needs the contrast tests to read colour variables first.
+ * The app has one colour scheme: the midnight theme (see theme.css). Saying "dark" lets the browser
+ * draw its own parts (scrollbars, checkboxes, date pickers) dark to match. The report and the
+ * appeal sheet are light paper on screen and print on white. There is no light variant of the app.
  */
 :root {
-  color-scheme: light;
+  color-scheme: dark;
 }

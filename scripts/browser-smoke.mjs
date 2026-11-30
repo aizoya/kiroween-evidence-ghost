@@ -50,7 +50,8 @@ async function readPdf(bytes) {
   await task.destroy();
   return { text: pages.join(' '), pages: doc.numPages };
 }
-const dist = resolve(root, 'dist');
+// DIST_DIR points the server at another build, for the before/after screenshots (run 7 only).
+const dist = process.env.DIST_DIR ? resolve(process.env.DIST_DIR) : resolve(root, 'dist');
 const CHROME = process.env.CHROME_PATH ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const PNG = resolve(root, 'src/capture/__tests__/fixtures/fema_8_tips_page1.png');
 const SCANNED_PDF = resolve(root, 'src/capture/__tests__/fixtures/fema_8_tips_page1_scanned.pdf');
@@ -240,6 +241,31 @@ try {
       .filter(r => r.w < 44 || r.h < 44);
     return { scrollWidth: document.documentElement.scrollWidth, innerWidth: window.innerWidth, small };
   })()`);
+  // Midnight theme and ghost motif, read from the real page.
+  const theme = await page.evaluate(`(() => {
+    const body = getComputedStyle(document.body);
+    const ghosts = [...document.querySelectorAll('[data-ghost="true"]')];
+    const first = ghosts[0];
+    const cs = first && getComputedStyle(first);
+    return {
+      bodyBg: body.backgroundColor, bodyColor: body.color, scheme: getComputedStyle(document.documentElement).colorScheme,
+      ghosts: ghosts.length,
+      dashed: ghosts.every(g => getComputedStyle(g).borderTopStyle === 'dashed'),
+      glyphsHidden: ghosts.every(g => { const s = g.querySelector('svg'); return s && s.getAttribute('aria-hidden') === 'true'; }),
+      labelled: ghosts.every(g => /Missing|Stale|Conflict/i.test(g.textContent)),
+      transition: cs ? cs.transitionDuration : '',
+    };
+  })()`);
+  check('theme: the page is midnight navy with off-white text, and the browser is told it is dark',
+    theme.bodyBg === 'rgb(13, 18, 38)' && theme.bodyColor === 'rgb(236, 238, 248)' && theme.scheme === 'dark', `${theme.bodyBg} on ${theme.bodyColor}, ${theme.scheme}`);
+  check('theme: missing items are dashed ghost outlines with a hidden glyph and a text label',
+    theme.ghosts > 0 && theme.dashed && theme.glyphsHidden && theme.labelled, `${theme.ghosts} ghost cards`);
+  check('theme: the fade is 0.3 s or less', parseFloat(theme.transition) <= 0.3, theme.transition);
+  await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+  const reduced = await page.evaluate(`(() => { const g = document.querySelector('[data-ghost="true"]'); return getComputedStyle(g).transitionDuration; })()`);
+  check('theme: with reduced motion asked for, the fade is switched off', parseFloat(reduced) < 0.01, reduced);
+  await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] });
+
   check('375 px: no horizontal scrolling', layout.scrollWidth <= layout.innerWidth, `scrollWidth ${layout.scrollWidth}, width ${layout.innerWidth}`);
   check('375 px: every visible control is at least 44 x 44', layout.small.length === 0, JSON.stringify(layout.small));
 
@@ -703,6 +729,38 @@ try {
   check('no JavaScript errors while reading the images', rows.every(r => r.jsErrors === 0), rows.filter(r => r.jsErrors).map(r => r.id).join(', '));
   const base = rows.filter(r => /-clean$/.test(r.id));
   check('the clean baselines are read correctly (so the harness itself works)', base.length === 2 && base.every(r => r.wrong.length === 0), base.map(r => `${r.id}: wrong ${JSON.stringify(r.wrong)}`).join(' | '));
+  }
+
+  // === Run 7 (not in the default list): screenshots of the sample story, synthetic data only ====
+  //   DIST_DIR=<build> SCREENS_PREFIX=before SMOKE_RUNS=7 node scripts/browser-smoke.mjs
+  if (RUNS.includes('7')) {
+  const prefix = process.env.SCREENS_PREFIX ?? 'after';
+  const outDir = resolve(root, 'docs/screens');
+  const { mkdirSync, writeFileSync: writePng } = await import('node:fs');
+  mkdirSync(outDir, { recursive: true });
+  page = await launch();
+  const shot = async name => {
+    const { data } = await page.send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
+    writePng(resolve(outDir, `${prefix}-${name}.png`), Buffer.from(data, 'base64'));
+    console.log(`     wrote docs/screens/${prefix}-${name}.png`);
+  };
+  await page.send('Emulation.setDeviceMetricsOverride', { width: 1100, height: 900, deviceScaleFactor: 1, mobile: false });
+  await page.goto(origin + '/');
+  await shot('empty');
+  await page.clickButton('Try the sample story');
+  await page.waitFor('document.body.textContent.includes("Sample story: the case is invented.")', 'sample loaded', 60000);
+  await sleep(600);
+  await shot('sample-work');
+  await page.clickButton('Open the report');
+  await page.waitFor('!!document.querySelector("article h2")', 'report');
+  await sleep(300);
+  await shot('sample-report');
+  await page.send('Emulation.setDeviceMetricsOverride', { width: 375, height: 812, deviceScaleFactor: 2, mobile: true });
+  await page.clickButton('Documents');
+  await sleep(400);
+  await shot('phone-work');
+  check('screenshots written for the sample story (synthetic data only)', true, `docs/screens/${prefix}-*.png`);
+  await page.close();
   }
 } finally {
   for (const open of [...openPages]) await open.close();

@@ -27,7 +27,7 @@ Rules cite public sources, for example the 60-day appeal window that starts on t
 ## Run it
 ```
 npm install
-npm test          # vitest: unit, property-based, real-PDF and UI tests (764 passed at time of writing; run it for the current number)
+npm test          # vitest: unit, property-based, real-PDF and UI tests (864 passed in 60 files when this line was written; run it for the current number)
 npm run build
 npm run dev
 npm run smoke:browser   # after a build: checks the built app in a local desktop Chrome (see below)
@@ -66,7 +66,7 @@ The production build registers a small hand-written service worker (`public/sw.j
 
 ## What is verified, and what is not
 **Verified locally, on one Mac, with the code in this repository:**
-- `npx tsc --noEmit` is clean and `npm test` passes (859 tests in 60 files when this section was written), including property tests and tests that read the two real FEMA PDFs in `docs/samples/`.
+- `npx tsc --noEmit` is clean and `npm test` passes (864 tests in 60 files when this section was written), including property tests and tests that read the two real FEMA PDFs in `docs/samples/`.
 - `npm run build` works.
 - `npm run smoke:browser` passes 83 checks (six runs, including offline use, a keyboard-only sample story and the scan validation below) against the built app in headless desktop Chrome 158 at 375 px width, with a fake camera device: OCR runs from the app's own files with every other host blocked, a scanned PDF is read, work is saved and restored, the report and appeal sheet print as black on white with every screen control hidden (Chrome's own PDF of each was read back and checked), export writes a valid file, and "delete everything" leaves no saved key.
 

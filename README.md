@@ -49,7 +49,9 @@ The production build registers a small hand-written service worker (`public/sw.j
 - Rules are marked required, recommended or conditional. Only required items decide "ready"; the others are listed apart in the report. Those marks are this project's reading of the cited public pages, not an official list. For FEMA, occupancy and ownership are kept required although the fact sheet only gives them as examples.
 - The FEMA pack lists proof of occupancy as conflicting with proof of ownership (rule `fema-02`), so a file with both shows a conflict. That is an old choice in the pack, not something the cited source says, and it has not been fixed yet.
 - Each rule can carry the date its source was last read. Only the Register of Damage (RD4U) pack has one (2026-11-29). The FEMA pages could not be fetched when this was done, so FEMA shows no date. The report also lists what each pack does not check.
-- A date or subject that came from a low-confidence scan or a photo shows "Needs your eye" in the report and on the appeal sheet. It is never shown as confirmed.
+- A date or subject that came from a low-confidence scan or a photo shows "Needs your eye" in the report and on the appeal sheet. It is never shown as confirmed: the summary counts such a requirement as "found but not checked", apart from "found with no problem", and it gets a "?" instead of a tick.
+- The appeal cover checklist lists required items, then any recommended or conditional documents you supplied under "Also attached (not required by this pack)". Optional documents you did not supply are not listed.
+- The Ukrainian text added in Task 05 and 05b (necessity headings, "not checked" lists, "Needs your eye", the attached group) has not been reviewed by a native speaker.
 - Intake is keyword-based and can misclassify guidance documents; low-confidence suggestions are flagged and the user confirms.
 - "Subject" extraction is weak.
 - A decision-letter sample is not publicly available, so the deadline check is demonstrated in tests, not on a real letter.
@@ -65,9 +67,9 @@ The production build registers a small hand-written service worker (`public/sw.j
 
 ## What is verified, and what is not
 **Verified locally, on one Mac, with the code in this repository:**
-- `npx tsc --noEmit` is clean and `npm test` passes (837 tests in 58 files when this section was written), including property tests and tests that read the two real FEMA PDFs in `docs/samples/`.
+- `npx tsc --noEmit` is clean and `npm test` passes (859 tests in 60 files when this section was written), including property tests and tests that read the two real FEMA PDFs in `docs/samples/`.
 - `npm run build` works.
-- `npm run smoke:browser` passes 82 checks (six runs, including offline use, a keyboard-only sample story and the scan validation below) against the built app in headless desktop Chrome 158 at 375 px width, with a fake camera device: OCR runs from the app's own files with every other host blocked, a scanned PDF is read, work is saved and restored, the report and appeal sheet print as black on white with every screen control hidden (Chrome's own PDF of each was read back and checked), export writes a valid file, and "delete everything" leaves no saved key.
+- `npm run smoke:browser` passes 83 checks (six runs, including offline use, a keyboard-only sample story and the scan validation below) against the built app in headless desktop Chrome 158 at 375 px width, with a fake camera device: OCR runs from the app's own files with every other host blocked, a scanned PDF is read, work is saved and restored, the report and appeal sheet print as black on white with every screen control hidden (Chrome's own PDF of each was read back and checked), export writes a valid file, and "delete everything" leaves no saved key.
 
 - Scan reading was measured on 16 synthetic degraded images of two invented letters (rotation, blur, low contrast, noise, shadow, low resolution). It includes failures: 17 of 42 fields were wrong, and on two shadowed images the app read only part of the page and showed no warning. Read the table in [`docs/VALIDATION.md`](docs/VALIDATION.md) before relying on any scan. These are synthetic images in desktop headless Chrome, not real phones and not real claimant documents.
 

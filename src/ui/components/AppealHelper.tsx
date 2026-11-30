@@ -189,6 +189,26 @@ export function AppealHelper({ claim, pack, result, appeal, onAppealChange, toda
           ))}
         </ul>
 
+        {sheet.attached.length > 0 && (
+          <>
+            <h4>{t.attachedHeading}</h4>
+            <ul className={styles.checklist}>
+              {sheet.attached.map(line => (
+                <li key={line.ruleId}>
+                  <span className={styles.box} aria-hidden="true">
+                    {line.needsEye ? '☐' : '☑'}
+                  </span>
+                  <span>
+                    <strong>{t.attached}:</strong> {line.description[lang]}
+                    {line.documents.length > 0 && <> ({line.documents.join(', ')})</>}
+                    {line.needsEye && <strong className={styles.needsEye}> {t.needsEye}</strong>}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+
         <div className={styles.pageBreak}>
           <h3 className={styles.section}>{t.stampsHeading}</h3>
           <p>{t.stampsHint}</p>

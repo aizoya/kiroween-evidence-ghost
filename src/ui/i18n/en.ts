@@ -225,6 +225,8 @@ export const en = {
     found: 'Found',
     notFound: 'Not found',
     needsEye: 'Needs your eye',
+    attachedHeading: 'Also attached (not required by this pack)',
+    attached: 'Attached',
     stampsHeading: 'Page stamps',
     stampsHint: 'Cut these apart, or copy each line by hand onto the matching page. Page 1 is the first page you send.',
     stamp: 'Application no. {application}, Disaster no. {disaster}, page {n} of {total}',

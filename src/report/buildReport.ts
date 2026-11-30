@@ -60,6 +60,8 @@ export interface NotRequiredReport {
   lastVerified?: string;
   /** A document of this type was added. */
   found: boolean;
+  /** Same meaning as on a requirement: there is a document and every one has an unchecked value. */
+  needsEye: boolean;
   documents: DocumentRef[];
 }
 
@@ -192,6 +194,7 @@ export function buildReport(claim: ClaimFile, pack: RulePack, result: Evaluation
         necessity: necessityOf(rule) as 'recommended' | 'conditional',
         description: rule.description,
         found: documents.length > 0,
+        needsEye: documents.length > 0 && documents.every(d => d.unverified.length > 0),
         documents,
       };
       if (rule.appliesWhen) item.appliesWhen = rule.appliesWhen;

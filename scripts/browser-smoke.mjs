@@ -458,6 +458,9 @@ try {
     [1, 2, 3].every(n => sheetRead.text.includes(`Application no. TEST-APP-0001, Disaster no. TEST-DR-0001, page ${n} of 3`)) && !sheetRead.text.includes('page 4 of'),
     `${sheetRead.pages} page(s)`);
   check('the appeal PDF says "A helper, not an official form." and shows the window', sheetRead.text.includes('A helper, not an official form.') && sheetRead.text.includes('ends on 2026-03-02'));
+  // The real fact sheet is typed "appeal support", a recommended item in the real pack, with a date that was not found.
+  check('the appeal PDF lists the supplied optional document in its own group, with "Needs your eye"',
+    sheetRead.text.includes('Also attached (not required by this pack)') && sheetRead.text.includes('fema_8_tips_appealing_decision.pdf') && sheetRead.text.includes('Needs your eye'));
   check('the appeal PDF holds no form fields or buttons', ['Print the sheet', 'Your numbers', 'Export file'].every(s => !sheetRead.text.includes(s)));
   await page.send('Emulation.setEmulatedMedia', { media: '' });
 

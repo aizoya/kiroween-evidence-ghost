@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { evaluate, validateRulePack, isValidationError } from '../engine/index.js';
-import type { ClaimFile, RulePack } from '../engine/types.js';
+import type { ClaimFile, EvidenceItem, RulePack } from '../engine/types.js';
 import { LangProvider, useLang } from './context/LangContext.js';
 import { en } from './i18n/en.js';
 import { uk } from './i18n/uk.js';
@@ -12,6 +12,8 @@ import { FileBar } from './components/FileBar.js';
 import { OfflineStatus } from './components/OfflineStatus.js';
 import { ReportView } from './components/ReportView.js';
 import { Announcer } from './components/Announcer.js';
+import { SampleStory } from './components/SampleStory.js';
+import { hasSample } from '../sample/marker.js';
 import { fill } from './i18n/fill.js';
 import { AppealHelper } from './components/AppealHelper.js';
 import { buildReport } from '../report/buildReport.js';
@@ -110,7 +112,8 @@ function AppInner() {
       lastSaved.current.selectedPackId !== selectedPackId;
     lastSaved.current = { claimFile, appeal, selectedPackId };
     if (changed) setRestored(false);
-    if (!saveOn) return;
+    // The invented sample story is never written to the device, so it cannot replace real saved work.
+    if (!saveOn || hasSample(claimFile)) return;
     // Do not write an empty file on a first visit; write it once there has been something.
     const blank = claimFile.evidence.length === 0 && isEmptyAppeal(appeal) && selectedPackId === femaPack.id;
     if (blank && !wroteBefore.current) return;
@@ -136,6 +139,7 @@ function AppInner() {
 
   const deleteEverything = () => {
     clearAll(storage);
+    beforeSample.current = null;
     wroteBefore.current = false;
     setSelectedPackId(femaPack.id);
     setClaimFile(EMPTY_CLAIM);
@@ -157,7 +161,7 @@ function AppInner() {
       { rulePackId: activePack.id, rulePackVersion: activePack.version, claimFile, appeal },
       { savedAt: today, evaluatedOn: today, results: result ?? undefined },
     );
-    downloadText(`evidence-ghost-${today}.json`, text);
+    downloadText(`evidence-ghost-${hasSample(claimFile) ? 'sample-' : ''}${today}.json`, text);
   };
 
   // --- views and focus -----------------------------------------------------
@@ -184,6 +188,26 @@ function AppInner() {
   };
 
   const hasWork = claimFile.evidence.length > 0 || !isEmptyAppeal(appeal);
+  const sampleOn = hasSample(claimFile);
+  // Work that was on screen when the sample started. It comes back when the sample is removed.
+  const beforeSample = useRef<{ packId: string; claimFile: ClaimFile; appeal: AppealInfo } | null>(null);
+  const loadSample = (items: EvidenceItem[], sampleAppeal: AppealInfo) => {
+    if (!hasSample(claimFile)) beforeSample.current = { packId: selectedPackId, claimFile, appeal };
+    setSelectedPackId(femaPack.id);
+    setClaimFile({ claimType: EMPTY_CLAIM.claimType, evidence: items });
+    setAppeal(sampleAppeal);
+    setView('work');
+    setResetKey(k => k + 1);
+  };
+  const removeSample = () => {
+    const before = beforeSample.current;
+    beforeSample.current = null;
+    setSelectedPackId(before?.packId ?? femaPack.id);
+    setClaimFile(before?.claimFile ?? EMPTY_CLAIM);
+    setAppeal(before?.appeal ?? { ...EMPTY_APPEAL });
+    setView('work');
+    setResetKey(k => k + 1);
+  };
   const reportModel = view === 'report' && result ? buildReport(claimFile, activePack, result) : null;
   const reportSummaryText = reportModel ? fill(t.report.summary, { ...reportModel.summary }) : '';
 
@@ -215,6 +239,7 @@ function AppInner() {
         restored={restored}
         savedInvalid={savedInvalid}
         hasWork={hasWork}
+        sample={sampleOn}
         onExport={exportFile}
         parseFile={text => parseImport(text, PACK_REFS)}
         onImported={imported => {
@@ -226,6 +251,21 @@ function AppInner() {
         onDeleteAll={deleteEverything}
       />
       <OfflineStatus />
+      <SampleStory
+        active={sampleOn}
+        sampleCount={claimFile.evidence.filter(i => hasSample({ evidence: [i] })).length}
+        hasWork={hasWork}
+        pack={femaPack}
+        today={today}
+        onLoad={loadSample}
+        onOpen={next => {
+          // Already there: move the reader to it, since the view will not change.
+          if (next === view) workRef.current?.focus();
+          else setView(next);
+        }}
+        onExport={exportFile}
+        onRemove={removeSample}
+      />
 
       {view === 'work' && (
         <main ref={workRef} tabIndex={-1} aria-label={t.nav.work} className={styles.layout} data-screen-only>

@@ -9,6 +9,7 @@ import {
   defaultAppealPages,
 } from '../../report/appeal.js';
 import { anchorRule } from '../../report/deadline.js';
+import { hasSample } from '../../sample/marker.js';
 import type { AppealInfo } from '../../report/transfer.js';
 import { useLang } from '../context/LangContext.js';
 import { fill } from '../i18n/fill.js';
@@ -167,6 +168,7 @@ export function AppealHelper({ claim, pack, result, appeal, onAppealChange, toda
           {t.sheetHeading}
         </h3>
         <p className={styles.helperNote}>{t.helperNote}</p>
+        {hasSample(claim) && <p className={styles.sampleBanner}>{t.sampleBanner}</p>}
         <p className={styles.bigNumbers}>{fill(t.coverNumbers, stampValues)}</p>
         {hasDeadlineRule && <p>{letterLine}</p>}
         {windowLine && <p>{windowLine}</p>}

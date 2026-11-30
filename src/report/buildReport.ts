@@ -10,6 +10,7 @@ import type {
   LocalizedString,
   RulePack,
 } from '../engine/types.js';
+import { hasSample } from '../sample/marker.js';
 
 export type RequirementStatus = 'present' | 'missing' | 'stale' | 'conflict';
 
@@ -49,6 +50,8 @@ export interface ReportModel {
   };
   evaluatedOn: string;
   claimType: string;
+  /** The file holds the invented sample story. */
+  sample: boolean;
   ready: boolean;
   summary: { total: number; present: number; missing: number; stale: number; conflict: number };
   requirements: RequirementReport[];
@@ -156,6 +159,7 @@ export function buildReport(claim: ClaimFile, pack: RulePack, result: Evaluation
     },
     evaluatedOn: result.evaluatedAt,
     claimType: claim.claimType,
+    sample: hasSample(claim),
     ready: result.ready,
     summary: {
       total: requirements.length,

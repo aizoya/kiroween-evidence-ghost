@@ -9,6 +9,7 @@ import type { ClaimFile, EvaluationResult } from '../engine/types.js';
 import { validateClaimFile, isValidationError } from '../engine/validate.js';
 import exportSchema from '../schemas/exportFile.schema.json' with { type: 'json' };
 import { isCalendarDate } from './dates.js';
+import { hasSample } from '../sample/marker.js';
 
 export const FORMAT_NAME = 'evidence-ghost-export';
 export const FORMAT_VERSION = 1;
@@ -58,6 +59,7 @@ export function serializeState(state: AppState, options: SerializeOptions): stri
     claimFile: state.claimFile,
     appeal: state.appeal,
   };
+  if (hasSample(state.claimFile)) file.sample = true;
   if (options.results) file.results = options.results;
   return JSON.stringify(file, null, 2);
 }

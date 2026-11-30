@@ -149,3 +149,10 @@
     grid-template-columns: 1fr;
   }
 }
+
+.sampleBanner {
+  margin: 0 0 1rem;
+  padding: 0.5rem 0.75rem;
+  border: 3px double #000000;
+  font-weight: 700;
+}

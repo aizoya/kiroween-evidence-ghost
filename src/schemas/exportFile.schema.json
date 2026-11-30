@@ -14,6 +14,7 @@
     "evaluatedOn": { "$ref": "#/$defs/Date" },
     "claimFile": { "$ref": "#/$defs/ClaimFile" },
     "appeal": { "$ref": "#/$defs/Appeal" },
+    "sample": { "const": true, "description": "Present only when the file holds the invented sample story. Informational: it is worked out again from the document names on import." },
     "results": { "$ref": "#/$defs/Results" }
   },
   "$defs": {

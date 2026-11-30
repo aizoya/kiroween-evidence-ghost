@@ -67,6 +67,7 @@ export function ReportView({ model, headingRef }: Props) {
       <h2 id="report-title" className={styles.heading} ref={headingRef} tabIndex={-1}>
         {t.heading}
       </h2>
+      {model.sample && <p className={styles.sampleBanner}>{t.sampleBanner}</p>}
 
       <p className={styles.notOfficial}>
         <strong>{t.notOfficial}</strong>

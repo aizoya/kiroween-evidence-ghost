@@ -21,6 +21,8 @@ interface Props {
   savedInvalid: boolean;
   /** There is something on screen that an import would replace. */
   hasWork: boolean;
+  /** The invented sample story is on screen. It is never saved. */
+  sample?: boolean;
   onExport: () => void;
   parseFile: (text: string) => ImportResult;
   onImported: (result: OkImport) => void;
@@ -61,7 +63,7 @@ export function FileBar(props: Props) {
     if (pendingImport) keepImportRef.current?.focus();
   }, [pendingImport]);
 
-  const saveLine = !saveOn ? t.notSavedOff : saveBlocked ? t.notSavedBlocked : t.savedLine;
+  const saveLine = props.sample ? t.sampleNotSaved : !saveOn ? t.notSavedOff : saveBlocked ? t.notSavedBlocked : t.savedLine;
 
   const importError = (result: Exclude<ImportResult, { ok: true }>): string => {
     switch (result.code) {

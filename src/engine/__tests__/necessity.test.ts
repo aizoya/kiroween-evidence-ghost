@@ -160,9 +160,14 @@ describe('the two real packs: necessity set from their cited sources', () => {
     }
   });
 
+  it('FEMA: ownership and occupancy do not conflict; a normal file with both is ready', () => {
+    for (const rule of fema.rules) expect(rule.contradicts ?? [], rule.id).toEqual([]);
+    const r = ok(evaluate(claim([item('proof_of_occupancy'), item('proof_of_ownership'), item('decision_letter', '2026-05-20')]), fema, TODAY));
+    expect(r.contradictions).toEqual([]);
+    expect(r.ready).toBe(true);
+  });
+
   it('FEMA: with the three required documents there is no gap, and the four others are listed apart', () => {
-    // Not asserting `ready`: fema-02 lists proof_of_occupancy under `contradicts`, an older choice
-    // in the pack that is outside this task (see the notes in the commit message).
     const r = ok(evaluate(claim([item('proof_of_occupancy'), item('proof_of_ownership'), item('decision_letter', '2026-05-20')]), fema, TODAY));
     expect(r.gaps).toEqual([]);
     expect(r.notRequired.map(n => n.ruleId)).toEqual(['fema-03', 'fema-04', 'fema-05', 'fema-06']);

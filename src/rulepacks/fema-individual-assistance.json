@@ -41,9 +41,6 @@
     {
       "id": "fema-02",
       "requiredType": "proof_of_ownership",
-      "contradicts": [
-        "proof_of_occupancy"
-      ],
       "description": {
         "en": "Proof of ownership — mortgage, deed, insurance document, or tax receipt",
         "uk": "Підтвердження права власності — іпотека, акт, страховий документ або квитанція про сплату податку"

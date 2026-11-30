@@ -27,7 +27,7 @@ The 8-tips page says to "include documentation to support your reason for appeal
 | fema-04 proof of identity | recommended | Not named on the 8-tips page (see other FEMA pages) |
 | fema-05 third-party authorisation | conditional | Tip 5: only if someone else sends the appeal |
 | fema-06 appeal support | recommended | Tip 3: "documentation to support your reason", varies by reason |
-Known oddity, not changed in Task 05: `fema-02` lists `proof_of_occupancy` under `contradicts`, so a file with both documents shows a conflict. The source notes below do not describe such a conflict.
+Task 06: `fema-02` used to list `proof_of_occupancy` under `contradicts`, so a file with both documents showed a conflict. The cited source does not say they conflict, and a normal file has both, so the link was removed.
 
 ## Time rule
 - Appeal is due within 60 days of the date of the FEMA decision letter (postmark or upload).

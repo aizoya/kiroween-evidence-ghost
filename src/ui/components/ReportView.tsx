@@ -123,6 +123,7 @@ export function ReportView({ model, headingRef }: Props) {
                 <a href={r.sourceUrl} target="_blank" rel="noopener noreferrer">
                   {r.sourceUrl}
                 </a>
+                {r.lastVerified && <> ({fill(t.lastVerified, { date: r.lastVerified })})</>}
               </p>
             )}
           </li>
@@ -181,6 +182,7 @@ export function ReportView({ model, headingRef }: Props) {
                       <a href={n.sourceUrl} target="_blank" rel="noopener noreferrer">
                         {n.sourceUrl}
                       </a>
+                      {n.lastVerified && <> ({fill(t.lastVerified, { date: n.lastVerified })})</>}
                     </p>
                   )}
                 </li>
@@ -205,6 +207,17 @@ export function ReportView({ model, headingRef }: Props) {
         </>
       )}
 
+      {model.pack.notChecked && model.pack.notChecked.length > 0 && (
+        <>
+          <h3 className={styles.section}>{t.notCheckedHeading}</h3>
+          <ul className={styles.list}>
+            {model.pack.notChecked.map((n, i) => (
+              <li key={i}>{n[lang]}</li>
+            ))}
+          </ul>
+        </>
+      )}
+      {model.pack.lastVerified && <p className={styles.note}>{fill(t.packLastVerified, { date: model.pack.lastVerified })}</p>}
       <p className={styles.granularity}>{t.granularity}</p>
       <p className={styles.footer}>{fill(t.footer, { date: model.evaluatedOn })}</p>
     </article>

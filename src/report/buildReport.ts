@@ -34,6 +34,8 @@ export interface RequirementReport {
   description: LocalizedString;
   sourceUrl?: string;
   status: RequirementStatus;
+  /** When someone last read this rule's source. Absent when not known; never made up. */
+  lastVerified?: string;
   /** Latest end date among this requirement's documents that are past their window. */
   windowEnds?: string;
   /** Other evidence types this requirement conflicts with. */
@@ -49,6 +51,7 @@ export interface NotRequiredReport {
   description: LocalizedString;
   appliesWhen?: LocalizedString;
   sourceUrl?: string;
+  lastVerified?: string;
   /** A document of this type was added. */
   found: boolean;
   documents: DocumentRef[];
@@ -61,6 +64,10 @@ export interface ReportModel {
     label: LocalizedString;
     disclaimer?: LocalizedString;
     sourceUrl?: string;
+    /** When the pack's sources were last read. Absent when not known. */
+    lastVerified?: string;
+    /** What this pack does not check. Absent or empty when the pack lists nothing. */
+    notChecked?: LocalizedString[];
   };
   evaluatedOn: string;
   claimType: string;
@@ -146,6 +153,7 @@ export function buildReport(claim: ClaimFile, pack: RulePack, result: Evaluation
     };
     const url = rule.sourceUrl ?? pack.sourceUrl;
     if (url) requirement.sourceUrl = url;
+    if (rule.lastVerified) requirement.lastVerified = rule.lastVerified;
     if (staleEnds.length > 0) requirement.windowEnds = staleEnds[staleEnds.length - 1];
     return requirement;
   });
@@ -168,6 +176,7 @@ export function buildReport(claim: ClaimFile, pack: RulePack, result: Evaluation
       if (rule.appliesWhen) item.appliesWhen = rule.appliesWhen;
       const url = rule.sourceUrl ?? pack.sourceUrl;
       if (url) item.sourceUrl = url;
+      if (rule.lastVerified) item.lastVerified = rule.lastVerified;
       return item;
     });
   const otherDocuments = claim.evidence
@@ -193,6 +202,8 @@ export function buildReport(claim: ClaimFile, pack: RulePack, result: Evaluation
       label: pack.label,
       ...(pack.disclaimer ? { disclaimer: pack.disclaimer } : {}),
       ...(pack.sourceUrl ? { sourceUrl: pack.sourceUrl } : {}),
+      ...(pack.lastVerified ? { lastVerified: pack.lastVerified } : {}),
+      ...(pack.notChecked && pack.notChecked.length > 0 ? { notChecked: pack.notChecked } : {}),
     },
     evaluatedOn: result.evaluatedAt,
     claimType: claim.claimType,

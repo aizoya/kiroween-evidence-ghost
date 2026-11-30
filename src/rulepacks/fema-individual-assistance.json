@@ -10,6 +10,24 @@
     "en": "Example rules, not official. Evidence Ghost does not decide eligibility.",
     "uk": "Приклади правил, не офіційні. Evidence Ghost не визначає право на отримання допомоги."
   },
+  "notChecked": [
+    {
+      "en": "Whether any document is genuine, complete or readable.",
+      "uk": "Чи є якийсь документ справжнім, повним або читабельним."
+    },
+    {
+      "en": "Whether a document names you, or belongs to the right disaster or address. The app reads a date and a subject line and asks you to check them.",
+      "uk": "Чи вказано у документі вас та чи стосується він потрібної події або адреси. Застосунок читає дату й тему та просить вас їх перевірити."
+    },
+    {
+      "en": "What your own decision letter asks for. The letter controls, not this list.",
+      "uk": "Що саме вимагає ваш лист-рішення. Вирішальним є лист, а не цей перелік."
+    },
+    {
+      "en": "Whether your date is right. The 60-day window is counted from the date you give.",
+      "uk": "Чи правильна ваша дата. 60-денний строк відраховується від дати, яку ви вказали."
+    }
+  ],
   "rules": [
     {
       "id": "fema-01",

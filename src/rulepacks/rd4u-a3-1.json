@@ -10,10 +10,30 @@
     "en": "Example rules, not official. The Register of Damage for Ukraine mandates no specific document types. Evidence Ghost does not decide eligibility.",
     "uk": "Приклади правил, не офіційні. Реєстр збитків не визначає конкретних видів документів. Evidence Ghost не визначає право на отримання допомоги."
   },
+  "lastVerified": "2026-11-29",
+  "notChecked": [
+    {
+      "en": "Whether any document is genuine, complete or readable.",
+      "uk": "Чи є якийсь документ справжнім, повним або читабельним."
+    },
+    {
+      "en": "The value of the property, the cost of repairs, or the size of any co-owner's share.",
+      "uk": "Вартість майна, вартість ремонту або розмір частки співвласника."
+    },
+    {
+      "en": "How the Register will weigh your evidence. It names examples, not a fixed list.",
+      "uk": "Як Реєстр оцінить ваші докази. Він наводить приклади, а не закритий перелік."
+    },
+    {
+      "en": "Anything in the claim form itself, or deadlines for sending it.",
+      "uk": "Нічого у самій формі заяви та строків її подання."
+    }
+  ],
   "rules": [
     {
       "id": "rd4u-01",
       "requiredType": "ownership_document",
+      "lastVerified": "2026-11-29",
       "description": {
         "en": "Ownership document — State Registry entry, title document, court decision, inheritance certificate, sale-purchase contract, deed of gift, or technical passport",
         "uk": "Правовстановлюючий документ — запис у Держреєстрі прав, правовстановлюючий документ, рішення суду, свідоцтво про спадщину, договір купівлі-продажу, договір дарування або технічний паспорт"
@@ -23,6 +43,7 @@
     {
       "id": "rd4u-02",
       "requiredType": "damage_evidence",
+      "lastVerified": "2026-11-29",
       "necessity": "recommended",
       "description": {
         "en": "Damage evidence — court decision, police report, State Emergency Service act, military administration report, local authority act, media report, or witness testimony",
@@ -33,6 +54,7 @@
     {
       "id": "rd4u-03",
       "requiredType": "repair_evidence",
+      "lastVerified": "2026-11-29",
       "necessity": "conditional",
       "appliesWhen": {
         "en": "Repairs have already been done.",
@@ -47,6 +69,7 @@
     {
       "id": "rd4u-04",
       "requiredType": "registration_attempt",
+      "lastVerified": "2026-11-29",
       "necessity": "conditional",
       "appliesWhen": {
         "en": "Your title is not registered and registration is impossible.",

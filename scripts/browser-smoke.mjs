@@ -425,6 +425,9 @@ try {
   const reportRead = await readPdf(reportPdf);
   check('Chrome made a PDF of the report', reportPdf.subarray(0, 5).toString() === '%PDF-' && reportRead.pages >= 1, `${reportPdf.length} bytes, ${reportRead.pages} page(s)`);
   check('the PDF holds the report text', ['Evidence readiness report', 'Example rules, not official.', 'FEMA Individual Assistance', 'fema_8_tips_appealing_decision.pdf', '3 pages'].every(s => reportRead.text.includes(s)));
+  check('the PDF lists what the pack does not check, and the helpful-not-required section',
+    ['What this pack does not check', 'Helpful, not required', 'Check whether this applies to you'].every(s => reportRead.text.includes(s)));
+  check('the PDF has no made-up "last read" date (the FEMA pack has none)', !/last read/.test(reportRead.text));
   check('the PDF holds none of the screen controls', ['Export file', 'Delete everything on this device', 'Print / Save as PDF', 'Back to documents', 'Saved on this device only'].every(s => !reportRead.text.includes(s)));
   await page.send('Emulation.setEmulatedMedia', { media: '' });
 

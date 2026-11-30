@@ -51,7 +51,7 @@ The production build registers a small hand-written service worker (`public/sw.j
 - A decision-letter sample is not publicly available, so the deadline check is demonstrated in tests, not on a real letter.
 - The appeal window is only as good as the rule pack and the date you type. It is a reminder to read your letter, not a ruling on any date.
 - The report lists whole documents. It does not find which page holds which detail.
-- A document with no date in it gets today's date as a stand-in, and the report says "date not checked".
+- A document with no date in it is not given a stand-in date; the report says "not checked" for any rule that needs one.
 - OCR uses small, fast language models and a non-SIMD core, so it is slower and less accurate than it could be. Ukrainian and Spanish OCR load and run but have not been checked on real Ukrainian or Spanish documents.
 - Offline use needs one online visit first, about 11 MB of downloads. See "Offline" above.
 - Saved work lives in the browser's local storage, which the browser may clear (Safari can, after a period without a visit). Export is the backup. Photos are never stored.

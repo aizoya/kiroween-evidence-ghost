@@ -16,6 +16,9 @@ A reviewer then caught a modelling error: FEMA's 60-day appeal window starts on 
 ## Who wrote what (disclosure)
 Kiro's agent wrote the application. When Kiro's free credits ran out, Claude committed these changes with `Co-Authored-By: Claude` trailers: the decision-letter rule correction and one keyword line (`1315d25`), a CSS readability and mobile header fix (`b654fb2`), a blank-subject fallback with one UI test and hint text (`8d433cf`), the `package.json` license and description (`001a74e`), one regression test and docs. Planning and review used Claude and other AI assistants before and during the build.
 
+## Later build rounds (Nov 29)
+Claude wrote the task prompts (`docs/kiro-prompts/02` to `04`) and reviewed the results; Kiro's agent wrote the code under supervised approval. Added this round: offline install (service worker, build-time precache list, manifest, icons), keyboard and screen-reader work (Escape handling, focus return, polite report announcer, reduced motion, focus-ring and contrast guards), and a guided sample story with invented documents plus the real public FEMA PDF, labelled everywhere and never saved. A real-Chrome smoke script (`scripts/browser-smoke.mjs`) checks offline use and the sample story with real key presses. One failing check (a timing wait on the announcer) was fixed by waiting, not by loosening the check.
+
 ## Kiro features we have not used (yet)
 Agent hooks, MCP servers, custom agents and Kiro powers. We list them here rather than imply otherwise.
 

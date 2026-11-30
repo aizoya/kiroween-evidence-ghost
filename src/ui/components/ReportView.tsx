@@ -58,6 +58,7 @@ export function ReportView({ model, headingRef }: Props) {
       <li key={key}>
         {fill(t.documentLine, { source: d.source, date: d.date, subject: d.subject })}
         {extra.length > 0 && <span className={styles.tags}> ({extra.join('; ')})</span>}
+        {d.unverified.length > 0 && <strong className={styles.needsEye}> {t.needsEye}</strong>}
       </li>
     );
   };
@@ -94,6 +95,9 @@ export function ReportView({ model, headingRef }: Props) {
           conflict: model.summary.conflict,
         })}
       </p>
+      {model.needsEyeCount > 0 && (
+        <p className={`${styles.summary} ${styles.needsEye}`}>{fill(t.summaryNeedsEye, { n: model.needsEyeCount })}</p>
+      )}
 
       <h3 className={styles.section}>{t.requirementsHeading}</h3>
       <ol className={styles.requirements}>
@@ -104,6 +108,7 @@ export function ReportView({ model, headingRef }: Props) {
               <span className={`${styles.status} ${STATUS_CLASS[r.status]}`}>
                 <span aria-hidden="true">{SYMBOL[r.status]} </span>
                 {statusLabel[r.status]}
+                {r.needsEye && <strong className={styles.needsEye}>, {t.needsEye}</strong>}
               </span>
             </div>
             {r.windowEnds && <p className={styles.note}>{fill(t.windowEnded, { date: r.windowEnds })}</p>}

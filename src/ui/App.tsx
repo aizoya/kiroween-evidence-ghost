@@ -209,7 +209,14 @@ function AppInner() {
     setResetKey(k => k + 1);
   };
   const reportModel = view === 'report' && result ? buildReport(claimFile, activePack, result) : null;
-  const reportSummaryText = reportModel ? fill(t.report.summary, { ...reportModel.summary }) : '';
+  const reportSummaryText = reportModel
+    ? [
+        fill(t.report.summary, { ...reportModel.summary }),
+        reportModel.needsEyeCount > 0 ? fill(t.report.summaryNeedsEye, { n: reportModel.needsEyeCount }) : '',
+      ]
+        .filter(Boolean)
+        .join(' ')
+    : '';
 
   return (
     <div className={styles.app}>

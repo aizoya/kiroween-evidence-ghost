@@ -34,6 +34,12 @@ export interface RequirementReport {
   description: LocalizedString;
   sourceUrl?: string;
   status: RequirementStatus;
+  /**
+   * There is a document, and every document that meets this requirement has a date or subject
+   * that was read from a scan or photo and not checked by the person. Found, but NOT confirmed.
+   * This holds whatever the status is (present, stale or conflict); a missing item has no document.
+   */
+  needsEye: boolean;
   /** When someone last read this rule's source. Absent when not known; never made up. */
   lastVerified?: string;
   /** Latest end date among this requirement's documents that are past their window. */
@@ -75,6 +81,8 @@ export interface ReportModel {
   sample: boolean;
   ready: boolean;
   summary: { total: number; present: number; missing: number; stale: number; conflict: number };
+  /** How many requirements have a document but rest only on unchecked values. Never shown as confirmed. */
+  needsEyeCount: number;
   /** Required items only. Their statuses decide `ready` and make up `summary`. */
   requirements: RequirementReport[];
   /** Helpful or conditional items, listed apart from the requirements. */
@@ -148,6 +156,7 @@ export function buildReport(claim: ClaimFile, pack: RulePack, result: Evaluation
       requiredType: rule.requiredType,
       description: rule.description,
       status,
+      needsEye: status !== 'missing' && documents.length > 0 && documents.every(d => d.unverified.length > 0),
       conflictsWith,
       documents,
     };
@@ -216,6 +225,7 @@ export function buildReport(claim: ClaimFile, pack: RulePack, result: Evaluation
       stale: count('stale'),
       conflict: count('conflict'),
     },
+    needsEyeCount: requirements.filter(r => r.needsEye).length,
     requirements,
     notRequired,
     missing: requirements

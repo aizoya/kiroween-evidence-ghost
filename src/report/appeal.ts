@@ -66,6 +66,8 @@ export interface ChecklistLine {
   ruleId: string;
   description: LocalizedString;
   state: 'found' | 'missing';
+  /** Found, but only on a date or subject that was not checked. Not shown as confirmed. */
+  needsEye: boolean;
   /** File names of the documents found for this line, without repeats. */
   documents: string[];
 }
@@ -98,6 +100,7 @@ export function buildAppealSheet(
       ruleId: r.ruleId,
       description: r.description,
       state: r.status === 'missing' ? 'missing' : 'found',
+      needsEye: r.needsEye,
       documents: [...new Set(r.documents.map(d => d.source))],
     })),
     window: appealWindow(pack, appeal.decisionLetterDate),

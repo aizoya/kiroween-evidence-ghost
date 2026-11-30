@@ -395,6 +395,11 @@ try {
   check('the report shows the not-official label, the document, its pages and the public sources',
     ['Example rules, not official.', 'fema_8_tips_appealing_decision.pdf', '3 pages', 'general guidance, not a case document', 'https://www.fema.gov/print/pdf/node/696902'].every(s => reportText.includes(s)));
 
+  // A value that was not checked is never shown as confirmed: the saved item says which one.
+  const unchecked = Array.isArray(item.unverified) && item.unverified.length > 0;
+  check('an unchecked date or subject shows "Needs your eye" in the report (and only then)',
+    reportText.includes('Needs your eye') === unchecked, `unverified: ${JSON.stringify(item.unverified ?? [])}`);
+
   // Print rules: only the print area, black on white, 7:1 or better.
   await page.send('Emulation.clearDeviceMetricsOverride');
   await page.send('Emulation.setEmulatedMedia', { media: 'print' });

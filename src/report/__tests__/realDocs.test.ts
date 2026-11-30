@@ -47,7 +47,8 @@ describe('report from the two real FEMA PDFs', async () => {
     expect(report.requirements.filter(r => r.status === 'missing').map(r => r.ruleId)).toEqual([
       'fema-01', 'fema-02', 'fema-03', 'fema-04', 'fema-05', 'fema-07',
     ]);
-    expect(report.summary).toEqual({ total: 7, present: 1, missing: 6, stale: 0, conflict: 0 });
+    // The one found requirement rests on documents whose date was not found, so it is "found but not checked".
+    expect(report.summary).toEqual({ total: 7, present: 0, presentUnchecked: 1, missing: 6, stale: 0, conflict: 0 });
     expect(report.ready).toBe(false);
     expect(report.missing).toHaveLength(6);
     expect(report.conditions).toHaveLength(6);

@@ -77,7 +77,8 @@ describe('ReportView', () => {
     expect(screen.getAllByText(en.report.statusStale).length).toBe(1); // the decision letter
     expect(screen.getAllByText(en.report.statusConflict).length).toBe(2); // ownership, occupancy
     expect(
-      screen.getByText('Out of 7 requirements: 2 found with no problem, 2 missing, 1 past their window, 2 in conflict.'),
+      // The identity photos have an unchecked date and subject, so they are "found but not checked", not "no problem".
+      screen.getByText('Out of 7 requirements: 1 found with no problem, 1 found but not checked (needs your eye), 2 missing, 1 past their window, 2 in conflict.'),
     ).toBeInTheDocument();
     for (const rule of fema.rules) expect(screen.getAllByText(rule.description.en).length).toBeGreaterThan(0);
   });
@@ -162,6 +163,6 @@ describe('ReportView', () => {
     const { container } = renderReport();
     const hidden = container.querySelectorAll('[aria-hidden="true"]');
     expect(hidden.length).toBeGreaterThan(0);
-    hidden.forEach(el => expect(['✓', '○', '!', '✕'].some(s => el.textContent?.includes(s))).toBe(true));
+    hidden.forEach(el => expect(['✓', '○', '!', '✕', '?'].some(s => el.textContent?.includes(s))).toBe(true));
   });
 });

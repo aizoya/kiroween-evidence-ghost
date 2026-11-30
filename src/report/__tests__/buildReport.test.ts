@@ -32,7 +32,7 @@ describe('buildReport', () => {
     const r = report([]);
     expect(r.requirements.map(x => x.ruleId)).toEqual(fema.rules.map(x => x.id));
     expect(r.requirements.every(x => x.status === 'missing' && x.documents.length === 0)).toBe(true);
-    expect(r.summary).toEqual({ total: 7, present: 0, missing: 7, stale: 0, conflict: 0 });
+    expect(r.summary).toEqual({ total: 7, present: 0, presentUnchecked: 0, missing: 7, stale: 0, conflict: 0 });
     expect(r.missing.map(m => m.ruleId)).toEqual(fema.rules.map(x => x.id));
     expect(r.ready).toBe(false);
     expect(r.evaluatedOn).toBe(EVAL);
@@ -241,7 +241,9 @@ describe('report properties', () => {
         expect(r.requirements.map(x => x.ruleId)).toEqual(fema.rules.map(x => x.id));
         const shown = r.requirements.reduce((n, x) => n + x.documents.length, 0) + r.otherDocuments.length;
         expect(shown).toBe(evidence.length);
-        expect(r.summary.present + r.summary.missing + r.summary.stale + r.summary.conflict).toBe(r.summary.total);
+        expect(
+          r.summary.present + r.summary.presentUnchecked + r.summary.missing + r.summary.stale + r.summary.conflict,
+        ).toBe(r.summary.total);
       }),
       { numRuns: 200 },
     );

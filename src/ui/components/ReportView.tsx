@@ -4,6 +4,7 @@ import { useLang } from '../context/LangContext.js';
 import { fill } from '../i18n/fill.js';
 import { en } from '../i18n/en.js';
 import { uk } from '../i18n/uk.js';
+import { reportSummarySentence } from '../reportSummary.js';
 import styles from './Report.module.css';
 
 const i18n = { en, uk };
@@ -14,6 +15,8 @@ interface Props {
 }
 
 const SYMBOL: Record<RequirementStatus, string> = { present: '✓', missing: '○', stale: '!', conflict: '✕' };
+/** A found requirement whose values were not checked gets no tick: a tick would read as confirmed. */
+const UNCHECKED_SYMBOL = '?';
 const STATUS_CLASS: Record<RequirementStatus, string> = {
   present: '',
   missing: styles.statusMissing,
@@ -87,13 +90,7 @@ export function ReportView({ model, headingRef }: Props) {
       </dl>
 
       <p className={styles.summary}>
-        {fill(t.summary, {
-          present: model.summary.present,
-          total: model.summary.total,
-          missing: model.summary.missing,
-          stale: model.summary.stale,
-          conflict: model.summary.conflict,
-        })}
+        {reportSummarySentence(t, model.summary)}
       </p>
       {model.needsEyeCount > 0 && (
         <p className={`${styles.summary} ${styles.needsEye}`}>{fill(t.summaryNeedsEye, { n: model.needsEyeCount })}</p>
@@ -106,7 +103,7 @@ export function ReportView({ model, headingRef }: Props) {
             <div className={styles.requirementHead}>
               <strong>{r.description[lang]}</strong>
               <span className={`${styles.status} ${STATUS_CLASS[r.status]}`}>
-                <span aria-hidden="true">{SYMBOL[r.status]} </span>
+                <span aria-hidden="true">{r.status === 'present' && r.needsEye ? UNCHECKED_SYMBOL : SYMBOL[r.status]} </span>
                 {statusLabel[r.status]}
                 {r.needsEye && <strong className={styles.needsEye}>, {t.needsEye}</strong>}
               </span>

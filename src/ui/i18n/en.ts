@@ -182,6 +182,7 @@ export const en = {
     packLastVerified: 'The sources of this rule pack were last read on {date}.',
     notCheckedHeading: 'What this pack does not check',
     needsEye: 'Needs your eye',
+    summaryWithUnchecked: 'Out of {total} requirements: {present} found with no problem, {presentUnchecked} found but not checked (needs your eye), {missing} missing, {stale} past their window, {conflict} in conflict.',
     summaryNeedsEye: '{n} of the found items need your eye: a date or subject came from a scan or photo and was not checked.',
     notAdded: 'Not added.',
     added: 'Added:',

@@ -64,7 +64,8 @@ describe('report from the real FEMA documents', () => {
   it('shows one found requirement and six missing, each in words', () => {
     expect(html.match(/>Missing</g)).toHaveLength(6);
     expect(html.match(/>Document found</g)).toHaveLength(1);
-    expect(text).toContain('Out of 7 requirements: 1 found with no problem, 6 missing, 0 past their window, 0 in conflict.');
+    // The two real documents have no date in them, so the date is "not checked": found, but not "no problem".
+    expect(text).toContain('Out of 7 requirements: 0 found with no problem, 1 found but not checked (needs your eye), 6 missing, 0 past their window, 0 in conflict.');
   });
 
   it('cites each public source as readable text and as a link', () => {

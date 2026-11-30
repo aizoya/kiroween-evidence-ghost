@@ -80,7 +80,19 @@ export interface ReportModel {
   /** The file holds the invented sample story. */
   sample: boolean;
   ready: boolean;
-  summary: { total: number; present: number; missing: number; stale: number; conflict: number };
+  /**
+   * present + presentUnchecked + missing + stale + conflict = total.
+   * `present` means found AND every date and subject checked. A requirement that is found but
+   * rests only on unchecked values is `presentUnchecked`, never `present`.
+   */
+  summary: {
+    total: number;
+    present: number;
+    presentUnchecked: number;
+    missing: number;
+    stale: number;
+    conflict: number;
+  };
   /** How many requirements have a document but rest only on unchecked values. Never shown as confirmed. */
   needsEyeCount: number;
   /** Required items only. Their statuses decide `ready` and make up `summary`. */
@@ -220,7 +232,8 @@ export function buildReport(claim: ClaimFile, pack: RulePack, result: Evaluation
     ready: result.ready,
     summary: {
       total: requirements.length,
-      present: count('present'),
+      present: requirements.filter(r => r.status === 'present' && !r.needsEye).length,
+      presentUnchecked: requirements.filter(r => r.status === 'present' && r.needsEye).length,
       missing: count('missing'),
       stale: count('stale'),
       conflict: count('conflict'),

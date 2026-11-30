@@ -77,7 +77,7 @@ describe('appeal checklist model: supplied optional documents are listed, in a s
   });
 
   it('a recommended or conditional document that was not supplied is not listed, and not listed as missing', () => {
-    // third-party authorisation (conditional) was not supplied
+    // third-party authorization (conditional) was not supplied
     expect(sheet.attached.some(l => l.ruleId === 'fema-05')).toBe(false);
     expect(sheet.checklist.some(l => l.ruleId === 'fema-05')).toBe(false);
   });

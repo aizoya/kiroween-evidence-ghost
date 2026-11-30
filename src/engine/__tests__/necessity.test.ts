@@ -130,7 +130,7 @@ describe('the two real packs: necessity set from their cited sources', () => {
   const rd4u = load(rd4uRaw);
   const byId = (p: RulePack) => Object.fromEntries(p.rules.map(r => [r.id, r.necessity ?? 'required']));
 
-  it('FEMA: occupancy, ownership and the decision letter are required; identity and appeal support are recommended; insurance and third-party authorisation are conditional', () => {
+  it('FEMA: occupancy, ownership and the decision letter are required; identity and appeal support are recommended; insurance and third-party authorization are conditional', () => {
     expect(byId(fema)).toEqual({
       'fema-01': 'required',
       'fema-02': 'required',

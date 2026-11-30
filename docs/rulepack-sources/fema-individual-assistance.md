@@ -25,7 +25,7 @@ The 8-tips page says to "include documentation to support your reason for appeal
 | fema-07 decision letter | required | Tips 1 and 2: the 60-day window runs from the letter date |
 | fema-03 insurance document | conditional | Tip 3: only if an insurer already paid benefits for the same loss |
 | fema-04 proof of identity | recommended | Not named on the 8-tips page (see other FEMA pages) |
-| fema-05 third-party authorisation | conditional | Tip 5: only if someone else sends the appeal |
+| fema-05 third-party authorization | conditional | Tip 5: only if someone else sends the appeal |
 | fema-06 appeal support | recommended | Tip 3: "documentation to support your reason", varies by reason |
 Task 06: `fema-02` used to list `proof_of_occupancy` under `contradicts`, so a file with both documents showed a conflict. The cited source does not say they conflict, and a normal file has both, so the link was removed.
 

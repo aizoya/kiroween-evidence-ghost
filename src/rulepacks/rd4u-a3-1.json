@@ -26,7 +26,7 @@
     },
     {
       "en": "Anything in the claim form itself, or deadlines for sending it.",
-      "uk": "Нічого у самій формі заяви та строків її подання."
+      "uk": "Будь-чого у самій формі заяви та строків її подання."
     }
   ],
   "rules": [
@@ -36,7 +36,7 @@
       "lastVerified": "2026-11-29",
       "description": {
         "en": "Ownership document — State Registry entry, title document, court decision, inheritance certificate, sale-purchase contract, deed of gift, or technical passport",
-        "uk": "Правовстановлюючий документ — запис у Держреєстрі прав, правовстановлюючий документ, рішення суду, свідоцтво про спадщину, договір купівлі-продажу, договір дарування або технічний паспорт"
+        "uk": "Правовстановлюючий документ — запис у Держреєстрі прав, документи на право власності, рішення суду, свідоцтво про спадщину, договір купівлі-продажу, договір дарування або технічний паспорт"
       },
       "sourceUrl": "https://rd4u.coe.int/en/a3.1-damage-or-destruction-of-residential-immovable-property"
     },
@@ -62,7 +62,7 @@
       },
       "description": {
         "en": "Repair evidence (if repairs undertaken) — repair contract, completion certificate, receipt, or photos; for self-repair include material receipts and photos",
-        "uk": "Докази ремонту (необов'язково) — договір підряду, акт виконаних робіт, квитанція або фотографії; для власноручного ремонту — чеки на матеріали та фото"
+        "uk": "Докази ремонту (якщо ремонт виконано) — договір підряду, акт виконаних робіт, квитанція або фотографії; для власноручного ремонту — чеки на матеріали та фото"
       },
       "sourceUrl": "https://rd4u.coe.int/en/a3.1-damage-or-destruction-of-residential-immovable-property"
     },

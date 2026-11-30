@@ -8,9 +8,9 @@
       "matcher": "(src/ui/i18n/[^/]+\\.ts|src/rulepacks/[^/]+\\.json)$",
       "action": {
         "type": "command",
-        "command": "bash -c 'mkdir -p .ocr-cache/hooks; { date -u +%FT%TZ; npx vitest run src/ui/__tests__/strings.test.ts 2>&1; echo \"exit: $?\"; } > .ocr-cache/hooks/forbidden-wording.log; tail -n 20 .ocr-cache/hooks/forbidden-wording.log; grep -q \"^exit: 0$\" .ocr-cache/hooks/forbidden-wording.log'",
-        "timeout": 180
-      }
+        "command": "bash -c 'mkdir -p .ocr-cache/hooks; { date -u +%FT%TZ; npx vitest run src/ui/__tests__/strings.test.ts 2>&1; echo \"exit: $?\"; } > .ocr-cache/hooks/forbidden-wording.log; tail -n 20 .ocr-cache/hooks/forbidden-wording.log; grep -q \"^exit: 0$\" .ocr-cache/hooks/forbidden-wording.log'"
+      },
+      "timeout": 180
     }
   ]
 }

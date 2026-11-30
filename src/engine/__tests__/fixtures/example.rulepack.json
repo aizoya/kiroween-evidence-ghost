@@ -1,0 +1,36 @@
+{
+  "id": "pack-example-v1",
+  "version": "1.0.0",
+  "label": {
+    "en": "Example Rule Pack",
+    "uk": "Example Rule Pack (uk)"
+  },
+  "rules": [
+    {
+      "id": "rule-01",
+      "requiredType": "doc_type_alpha",
+      "maxAgeDays": 365,
+      "description": {
+        "en": "Alpha category document",
+        "uk": "Alpha category document (uk)"
+      }
+    },
+    {
+      "id": "rule-02",
+      "requiredType": "doc_type_beta",
+      "contradicts": ["doc_type_gamma"],
+      "description": {
+        "en": "Beta category document",
+        "uk": "Beta category document (uk)"
+      }
+    },
+    {
+      "id": "rule-03",
+      "requiredType": "doc_type_delta",
+      "description": {
+        "en": "Delta category document",
+        "uk": "Delta category document (uk)"
+      }
+    }
+  ]
+}

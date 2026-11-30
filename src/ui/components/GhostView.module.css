@@ -1,0 +1,81 @@
+.container {
+  padding: 1rem;
+}
+
+.heading {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin-bottom: 0.75rem;
+}
+
+.cardGrid {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.card {
+  padding: 0.75rem 1rem;
+  border-radius: 6px;
+  border: 2px solid #ccc;
+  background: #fff;
+  transition: opacity 0.3s, border-color 0.3s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none;
+  }
+}
+
+.card--matched {
+  border-color: #4caf50;
+  opacity: 1;
+}
+
+.card--ghost {
+  border-style: dashed;
+  border-color: #8a8fa8;
+  background: #f1f2f8;
+  color: #1a1a2e;
+  opacity: 1;
+}
+
+.card--stale {
+  border-color: #ff9800;
+  opacity: 1;
+}
+
+.card--contradiction {
+  border-color: #f44336;
+  opacity: 1;
+}
+
+.cardLabel {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  margin-bottom: 0.25rem;
+}
+
+.card--ghost .cardLabel {
+  color: #4a4f6a;
+}
+
+.card--stale .cardLabel {
+  color: #bf360c;
+}
+
+.card--contradiction .cardLabel {
+  color: #b71c1c;
+}
+
+.cardTitle {
+  font-size: 0.9rem;
+}
+
+.expiryDate {
+  font-size: 0.8rem;
+  color: #555;
+  margin-top: 0.25rem;
+}

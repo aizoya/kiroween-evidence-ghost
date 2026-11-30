@@ -1,0 +1,23 @@
+{
+  "claimType": "claim_category_x",
+  "evidence": [
+    {
+      "type": "doc_type_alpha",
+      "date": "2023-10-01",
+      "source": "registry-001",
+      "subject": "entity-ref-0042"
+    },
+    {
+      "type": "doc_type_beta",
+      "date": "2023-09-15",
+      "source": "registry-002",
+      "subject": "entity-ref-0042"
+    },
+    {
+      "type": "doc_type_delta",
+      "date": "2023-08-20",
+      "source": "registry-003",
+      "subject": "entity-ref-0042"
+    }
+  ]
+}

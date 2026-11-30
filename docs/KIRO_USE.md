@@ -1,0 +1,26 @@
+# How we used Kiro (Kiroween 2026 write-up)
+
+## Spec-driven build
+- **Specs** (`/.kiro/specs/engine`): requirements, design and a 10-task plan for a pure, deterministic evaluation engine. Kiro's agent implemented TASK-1 to TASK-10 (commit `a470be9`).
+- **Steering** (`/.kiro/steering`): product and engineering rules that Kiro reads every run: real public documents only, every rule cites a source, status derived never stored, no eligibility or legal-advice claims, English/Ukrainian strings separate.
+- **Workflows**: Kiro's `feature-pipeline` workflow (create-workflow, plan, build-loop with code and review loops) built the rule packs, document intake and UI (commit `c052a94`), then its own review loop found two issues (F1, F2) that its code loop fixed (`3ca3fc4`). Review notes: `/.agents/tasks/features/review.md`.
+- **Supervised mode**: every shell command and file edit was approved by a person or by Claude acting for the founder; we declined unreadable one-liners.
+
+## What real documents taught us
+Dropping real FEMA PDFs (not fixtures) exposed bugs tests had missed, and Kiro's agent fixed them from the failing output:
+1. "Release Date" matched the substring "lease" and mis-typed a document (fixed with word-boundary patterns).
+2. Printed dates like "Jul 23, 2024" were not parsed (fixed).
+3. pdf.js had no worker configured in the browser, so PDF upload failed silently although all Node tests passed (fixed; extraction errors are now shown).
+A reviewer then caught a modelling error: FEMA's 60-day appeal window starts on the decision letter date, and supporting documents do not expire. The rule pack was corrected and locked with regression tests.
+
+## Who wrote what (disclosure)
+Kiro's agent wrote the application. When Kiro's free credits ran out, Claude committed these changes with `Co-Authored-By: Claude` trailers: the decision-letter rule correction and one keyword line (`1315d25`), a CSS readability and mobile header fix (`b654fb2`), a blank-subject fallback with one UI test and hint text (`8d433cf`), the `package.json` license and description (`001a74e`), one regression test and docs. Planning and review used Claude and other AI assistants before and during the build.
+
+## Later build rounds (Nov 29)
+Claude wrote the task prompts (`docs/kiro-prompts/02` to `04`) and reviewed the results; Kiro's agent wrote the code under supervised approval. Added this round: offline install (service worker, build-time precache list, manifest, icons), keyboard and screen-reader work (Escape handling, focus return, polite report announcer, reduced motion, focus-ring and contrast guards), and a guided sample story with invented documents plus the real public FEMA PDF, labelled everywhere and never saved. A real-Chrome smoke script (`scripts/browser-smoke.mjs`) checks offline use and the sample story with real key presses. One failing check (a timing wait on the announcer) was fixed by waiting, not by loosening the check.
+
+## Kiro features we have not used (yet)
+Agent hooks, MCP servers, custom agents and Kiro powers. We list them here rather than imply otherwise.
+
+## Not yet done
+Premium visual design pass, demo video.

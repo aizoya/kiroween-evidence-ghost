@@ -1,0 +1,179 @@
+/**
+ * The report model: a derived, sorted view of a claim file, a rule pack and an
+ * evaluation. Pure. Nothing here is stored; it is rebuilt from the inputs each time,
+ * so status can never drift from the evidence.
+ */
+import type {
+  ClaimFile,
+  EvaluationResult,
+  EvidenceItem,
+  LocalizedString,
+  RulePack,
+} from '../engine/types.js';
+import { hasSample } from '../sample/marker.js';
+
+export type RequirementStatus = 'present' | 'missing' | 'stale' | 'conflict';
+
+export interface DocumentRef {
+  source: string;
+  type: string;
+  date: string;
+  subject: string;
+  pageCount: number | null;
+  pageNames: string[];
+  guidance: boolean;
+  unverified: Array<'date' | 'subject'>;
+  /** This document is past its window, which ended on this date. */
+  windowEnds?: string;
+}
+
+export interface RequirementReport {
+  ruleId: string;
+  requiredType: string;
+  description: LocalizedString;
+  sourceUrl?: string;
+  status: RequirementStatus;
+  /** Latest end date among this requirement's documents that are past their window. */
+  windowEnds?: string;
+  /** Other evidence types this requirement conflicts with. */
+  conflictsWith: string[];
+  documents: DocumentRef[];
+}
+
+export interface ReportModel {
+  pack: {
+    id: string;
+    version: string;
+    label: LocalizedString;
+    disclaimer?: LocalizedString;
+    sourceUrl?: string;
+  };
+  evaluatedOn: string;
+  claimType: string;
+  /** The file holds the invented sample story. */
+  sample: boolean;
+  ready: boolean;
+  summary: { total: number; present: number; missing: number; stale: number; conflict: number };
+  requirements: RequirementReport[];
+  missing: Array<{ ruleId: string; description: LocalizedString }>;
+  conditions: LocalizedString[];
+  otherDocuments: DocumentRef[];
+  sources: Array<{ url: string; ruleIds: string[] }>;
+}
+
+/** Plain code-unit comparison: the same order on every device and locale. */
+const compare = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
+
+function documentRef(item: EvidenceItem, result: EvaluationResult): DocumentRef {
+  const stale = result.staleItems.find(s => s.type === item.type && s.itemDate === item.date);
+  const ref: DocumentRef = {
+    source: item.source,
+    type: item.type,
+    date: item.date,
+    subject: item.subject,
+    pageCount: item.pageCount ?? null,
+    pageNames: item.pageNames ? [...item.pageNames] : [],
+    guidance: item.guidance === true,
+    unverified: item.unverified ? [...item.unverified].sort() : [],
+  };
+  if (stale) ref.windowEnds = stale.expiryDate;
+  return ref;
+}
+
+/**
+ * A total order over every field of a DocumentRef, so two documents that differ in any way
+ * always sort the same, whatever order they were added in. (windowEnds is derived from
+ * type and date, so it needs no place here.)
+ */
+const byDocument = (a: DocumentRef, b: DocumentRef) =>
+  compare(a.date, b.date) ||
+  compare(a.source, b.source) ||
+  compare(a.subject, b.subject) ||
+  compare(a.type, b.type) ||
+  (a.pageCount ?? -1) - (b.pageCount ?? -1) ||
+  compare(a.pageNames.join('\n'), b.pageNames.join('\n')) ||
+  Number(a.guidance) - Number(b.guidance) ||
+  compare(a.unverified.join(','), b.unverified.join(','));
+
+export function buildReport(claim: ClaimFile, pack: RulePack, result: EvaluationResult): ReportModel {
+  const ruleTypes = new Set(pack.rules.map(r => r.requiredType));
+
+  const requirements: RequirementReport[] = pack.rules.map(rule => {
+    const documents = claim.evidence
+      .filter(e => e.type === rule.requiredType)
+      .map(e => documentRef(e, result))
+      .sort(byDocument);
+
+    const conflictsWith = [
+      ...new Set(
+        result.contradictions
+          .filter(c => c.typeA === rule.requiredType || c.typeB === rule.requiredType)
+          .map(c => (c.typeA === rule.requiredType ? c.typeB : c.typeA)),
+      ),
+    ].sort(compare);
+
+    const staleEnds = documents.map(d => d.windowEnds).filter((d): d is string => d !== undefined).sort(compare);
+    const isMissing = result.gaps.some(g => g.ruleId === rule.id);
+
+    // Same precedence as the ghost view: conflict, then stale, then missing, then present.
+    const status: RequirementStatus =
+      conflictsWith.length > 0 ? 'conflict' : staleEnds.length > 0 ? 'stale' : isMissing ? 'missing' : 'present';
+
+    const requirement: RequirementReport = {
+      ruleId: rule.id,
+      requiredType: rule.requiredType,
+      description: rule.description,
+      status,
+      conflictsWith,
+      documents,
+    };
+    const url = rule.sourceUrl ?? pack.sourceUrl;
+    if (url) requirement.sourceUrl = url;
+    if (staleEnds.length > 0) requirement.windowEnds = staleEnds[staleEnds.length - 1];
+    return requirement;
+  });
+
+  const otherDocuments = claim.evidence
+    .filter(e => !ruleTypes.has(e.type))
+    .map(e => documentRef(e, result))
+    .sort(byDocument);
+
+  const sourceMap = new Map<string, string[]>();
+  for (const req of requirements) {
+    if (req.sourceUrl) sourceMap.set(req.sourceUrl, [...(sourceMap.get(req.sourceUrl) ?? []), req.ruleId]);
+  }
+  if (pack.sourceUrl && !sourceMap.has(pack.sourceUrl)) sourceMap.set(pack.sourceUrl, []);
+  const sources = [...sourceMap.entries()]
+    .map(([url, ruleIds]) => ({ url, ruleIds }))
+    .sort((a, b) => compare(a.url, b.url));
+
+  const count = (s: RequirementStatus) => requirements.filter(r => r.status === s).length;
+
+  return {
+    pack: {
+      id: pack.id,
+      version: pack.version,
+      label: pack.label,
+      ...(pack.disclaimer ? { disclaimer: pack.disclaimer } : {}),
+      ...(pack.sourceUrl ? { sourceUrl: pack.sourceUrl } : {}),
+    },
+    evaluatedOn: result.evaluatedAt,
+    claimType: claim.claimType,
+    sample: hasSample(claim),
+    ready: result.ready,
+    summary: {
+      total: requirements.length,
+      present: count('present'),
+      missing: count('missing'),
+      stale: count('stale'),
+      conflict: count('conflict'),
+    },
+    requirements,
+    missing: requirements
+      .filter(r => r.status === 'missing')
+      .map(r => ({ ruleId: r.ruleId, description: r.description })),
+    conditions: result.readinessConditions,
+    otherDocuments,
+    sources,
+  };
+}

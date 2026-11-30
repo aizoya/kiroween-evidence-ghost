@@ -1,0 +1,31 @@
+# Source notes: FEMA Individual Assistance document requirements (US federal)
+
+Compiled by Claude from FEMA's public fact sheets. Paraphrased; verify against the live pages before relying on it.
+Rule pack status: NOT official. Evidence Ghost does not decide eligibility.
+
+Primary source: https://www.fema.gov/fact-sheet/8-tips-appealing-femas-decision (released Jul 23 2024)
+Other FEMA pages read: https://www.fema.gov/fact-sheet/how-appeal-femas-decision , https://www.fema.gov/fact-sheet/six-tips-appealing-femas-decision
+
+## Evidence types and acceptable examples (as stated by FEMA)
+| Type id | What FEMA says | Examples FEMA lists |
+|---|---|---|
+| proof_of_occupancy | Shows the damaged home was the primary residence at the time of the disaster | utility bills, driver's license, lease; other FEMA pages add government ID or verification from a community or tribal leader |
+| proof_of_ownership | Shows the applicant owned the property | mortgage or insurance documents, tax receipts, deed; other FEMA pages add major-repair receipts |
+| insurance_document | Policy coverage or settlement; FEMA cannot duplicate benefits an insurer already paid | insurer settlement letter or denial letter, policy coverage |
+| proof_of_identity | Listed as a document FEMA may ask for on other FEMA pages (not named on the 8-tips page) | see FEMA "understanding your letter" pages |
+| third_party_authorization | Needed if someone else files the appeal | statement signed by the applicant authorizing that person |
+| appeal_support | Documentation supporting the reason for an appeal | varies; FEMA's other pages mention repair bids, condemnation notices |
+
+## Time rule
+- Appeal is due within 60 days of the date of the FEMA decision letter (postmark or upload).
+- Every page asks for the FEMA application number and disaster number.
+
+## Contradiction checks worth encoding
+- Occupancy document dated outside the disaster window.
+- Ownership document names a different subject than the applicant.
+- Insurance payout overlaps the claimed item (duplicate of benefits).
+
+## Correction 2026-11-27 (reviewer finding)
+- The 60-day window is anchored on the **decision letter date**, not on the date of supporting documents (source: https://www.fema.gov/print/pdf/node/696902).
+- Pack change: `fema-06` (appeal support) no longer has `maxAgeDays`; new rule `fema-07` (decision letter, `maxAgeDays: 60`) carries the deadline. Supporting documents (receipts, estimates, deeds) do not expire under this source.
+- Wording note: the engine's STALE status on `fema-07` means "the 60-day window from the letter date has passed", derived from the as-of date, never stored.

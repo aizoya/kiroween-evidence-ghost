@@ -1,0 +1,158 @@
+/*
+ * The printable report. Black and dark grey on white only, so it reads the same on screen
+ * and on paper. Status is shown with a word, a symbol and a border style, never colour alone.
+ */
+
+.report {
+  box-sizing: border-box;
+  max-width: 52rem;
+  margin: 0 auto;
+  padding: 1rem;
+  background: #ffffff;
+  color: #000000;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.heading {
+  margin: 0 0 0.5rem;
+  font-size: 1.6rem;
+}
+
+.heading:focus-visible {
+  outline: 3px solid #000000;
+  outline-offset: 3px;
+}
+
+.notOfficial {
+  margin: 0 0 1rem;
+  padding: 0.5rem 0.75rem;
+  border: 2px solid #000000;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem 1rem;
+  margin: 0 0 1rem;
+}
+
+.facts dt {
+  font-weight: 700;
+}
+
+.facts dd {
+  margin: 0;
+}
+
+.summary {
+  margin: 0 0 1rem;
+  font-weight: 600;
+}
+
+.section {
+  margin: 1.5rem 0 0.5rem;
+  padding-bottom: 0.25rem;
+  border-bottom: 1px solid #000000;
+  font-size: 1.2rem;
+}
+
+.requirements {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.requirement {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #212121;
+  break-inside: avoid;
+}
+
+.requirementHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+}
+
+.status {
+  padding: 0 0.5rem;
+  border: 1px solid #000000;
+  border-radius: 4px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.statusMissing {
+  border-style: dashed;
+}
+
+.statusStale {
+  border-style: double;
+  border-width: 4px;
+}
+
+.statusConflict {
+  border-width: 3px;
+}
+
+.note {
+  margin: 0.25rem 0 0;
+}
+
+.documents {
+  margin: 0.5rem 0 0;
+  padding-left: 1.25rem;
+}
+
+.tags {
+  color: #212121;
+  font-style: italic;
+}
+
+.source {
+  margin: 0.5rem 0 0;
+  font-size: 0.9rem;
+  color: #212121;
+  overflow-wrap: anywhere;
+}
+
+.report a {
+  color: #000000;
+  text-decoration: underline;
+}
+
+.report a:focus-visible {
+  outline: 3px solid #000000;
+  outline-offset: 2px;
+}
+
+.list {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.granularity,
+.footer {
+  margin: 1rem 0 0;
+  font-size: 0.9rem;
+  color: #212121;
+}
+
+@media (max-width: 480px) {
+  .facts {
+    grid-template-columns: 1fr;
+  }
+}
+
+.sampleBanner {
+  margin: 0 0 1rem;
+  padding: 0.5rem 0.75rem;
+  border: 3px double #000000;
+  font-weight: 700;
+}

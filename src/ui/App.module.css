@@ -1,0 +1,101 @@
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-family: system-ui, sans-serif;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 1.5rem;
+  background: #1a1a2e;
+  color: #fff;
+  flex-wrap: wrap;
+}
+
+.appTitle {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin: 0;
+  flex: 1;
+}
+
+.headerControls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.headerControls label {
+  font-size: 0.85rem;
+}
+
+.headerControls select {
+  min-height: 44px;
+  padding: 0.3rem 0.5rem;
+  border-radius: 4px;
+  border: 1px solid #555;
+  background: #2a2a4e;
+  color: #fff;
+  font-size: 0.85rem;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.langButton:focus-visible,
+.headerControls select:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+.langButton {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.3rem 0.7rem;
+  border: 1px solid #aaa;
+  border-radius: 4px;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 1fr 2fr 1fr;
+  flex: 1;
+  align-items: start;
+}
+
+.layout:focus {
+  outline: none;
+}
+
+.layout > * {
+  border-right: 1px solid #e0e0e0;
+  min-height: 100%;
+}
+
+.layout > *:last-child {
+  border-right: none;
+}
+
+@media (max-width: 768px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+
+  .layout > * {
+    border-right: none;
+    border-bottom: 1px solid #e0e0e0;
+  }
+
+  .layout > *:last-child {
+    border-bottom: none;
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "id": "rd4u-a3-1-v1",
+  "version": "1.0.0",
+  "label": {
+    "en": "RD4U A3.1 — Damage to Residential Property",
+    "uk": "РД4У А3.1 — Пошкодження житлової нерухомості"
+  },
+  "sourceUrl": "https://rd4u.coe.int/en/a3.1-damage-or-destruction-of-residential-immovable-property",
+  "disclaimer": {
+    "en": "Example rules, not official. The Register of Damage for Ukraine mandates no specific document types. Evidence Ghost does not decide eligibility.",
+    "uk": "Приклади правил, не офіційні. Реєстр збитків не визначає конкретних видів документів. Evidence Ghost не визначає право на отримання допомоги."
+  },
+  "rules": [
+    {
+      "id": "rd4u-01",
+      "requiredType": "ownership_document",
+      "description": {
+        "en": "Ownership document — State Registry entry, title document, court decision, inheritance certificate, sale-purchase contract, deed of gift, or technical passport",
+        "uk": "Правовстановлюючий документ — запис у Держреєстрі прав, правовстановлюючий документ, рішення суду, свідоцтво про спадщину, договір купівлі-продажу, договір дарування або технічний паспорт"
+      },
+      "sourceUrl": "https://rd4u.coe.int/en/a3.1-damage-or-destruction-of-residential-immovable-property"
+    },
+    {
+      "id": "rd4u-02",
+      "requiredType": "damage_evidence",
+      "description": {
+        "en": "Damage evidence — court decision, police report, State Emergency Service act, military administration report, local authority act, media report, or witness testimony",
+        "uk": "Докази пошкодження — рішення суду, поліцейський протокол, акт ДСНС, звіт військової адміністрації, акт органу місцевого самоврядування, медіаматеріали або свідчення"
+      },
+      "sourceUrl": "https://rd4u.coe.int/en/a3.1-damage-or-destruction-of-residential-immovable-property"
+    },
+    {
+      "id": "rd4u-03",
+      "requiredType": "repair_evidence",
+      "description": {
+        "en": "Repair evidence (if repairs undertaken) — repair contract, completion certificate, receipt, or photos; for self-repair include material receipts and photos",
+        "uk": "Докази ремонту (необов'язково) — договір підряду, акт виконаних робіт, квитанція або фотографії; для власноручного ремонту — чеки на матеріали та фото"
+      },
+      "sourceUrl": "https://rd4u.coe.int/en/a3.1-damage-or-destruction-of-residential-immovable-property"
+    },
+    {
+      "id": "rd4u-04",
+      "requiredType": "registration_attempt",
+      "description": {
+        "en": "Registration attempt (required only when title is unregistered and registration is impossible) — registration application and denial, or explanation of why registration is impossible",
+        "uk": "Спроба реєстрації (потрібна лише якщо право власності не зареєстроване і реєстрація неможлива) — заява про реєстрацію та відмова, або пояснення причин неможливості реєстрації"
+      },
+      "sourceUrl": "https://rd4u.coe.int/en/a3.1-damage-or-destruction-of-residential-immovable-property"
+    }
+  ]
+}

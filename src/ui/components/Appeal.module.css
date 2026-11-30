@@ -1,0 +1,194 @@
+/*
+ * Appeal helper: a form (screen only) and a printable sheet. Colours are dark on white so the
+ * printed sheet is readable in black and white.
+ */
+
+.page {
+  box-sizing: border-box;
+  max-width: 52rem;
+  margin: 0 auto;
+  padding: 1rem;
+  background: #ffffff;
+  color: #000000;
+  line-height: 1.5;
+}
+
+.heading {
+  margin: 0 0 0.5rem;
+  font-size: 1.6rem;
+}
+
+.heading:focus-visible {
+  outline: 3px solid #000000;
+  outline-offset: 3px;
+}
+
+.section {
+  margin: 1.25rem 0 0.5rem;
+  font-size: 1.2rem;
+}
+
+.field {
+  margin: 0 0 1rem;
+}
+
+.field label {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-weight: 600;
+}
+
+.field input {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 24rem;
+  min-height: 44px;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid #212121;
+  border-radius: 4px;
+  background: #ffffff;
+  color: #000000;
+  font-size: 1rem;
+}
+
+.field input:focus-visible,
+.button:focus-visible {
+  outline: 3px solid #0d47a1;
+  outline-offset: 2px;
+}
+
+.hint {
+  margin: 0.25rem 0 0;
+  font-size: 0.9rem;
+  color: #212121;
+}
+
+.warning {
+  margin: 0.25rem 0 0;
+  padding: 0.4rem 0.6rem;
+  border: 2px solid #7f0000;
+  border-radius: 4px;
+  font-size: 0.9rem;
+  color: #7f0000;
+}
+
+.button {
+  min-height: 44px;
+  min-width: 44px;
+  margin: 0.25rem 0.5rem 0.25rem 0;
+  padding: 0.5rem 1rem;
+  border: 1px solid #212121;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #212121;
+  font-size: 1rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.primary {
+  background: #0d47a1;
+  border-color: #0d47a1;
+  color: #ffffff;
+}
+
+.windowBox {
+  margin: 0.5rem 0 1rem;
+  padding: 0.5rem 0.75rem;
+  border: 2px solid #212121;
+  border-radius: 4px;
+}
+
+.windowBox p {
+  margin: 0.25rem 0;
+}
+
+/* The sheet */
+
+.sheet {
+  margin-top: 1.5rem;
+  padding: 1rem;
+  border: 1px solid #212121;
+  background: #ffffff;
+  color: #000000;
+}
+
+.sheetTitle {
+  margin: 0 0 0.25rem;
+  font-size: 1.4rem;
+}
+
+.helperNote {
+  margin: 0 0 1rem;
+  font-weight: 700;
+}
+
+.bigNumbers {
+  margin: 0 0 0.75rem;
+  font-size: 1.3rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.checklist {
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.checklist li {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0 0 0.35rem;
+  break-inside: avoid;
+}
+
+.box {
+  flex: 0 0 auto;
+  font-size: 1.1rem;
+}
+
+.pageBreak {
+  break-before: page;
+}
+
+.stamps {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stamp {
+  padding: 0.75rem;
+  border: 2px dashed #000000;
+  break-inside: avoid;
+}
+
+.stampEn {
+  display: block;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.stampUk {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 640px) {
+  .stamps {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.sampleBanner {
+  margin: 0 0 1rem;
+  padding: 0.5rem 0.75rem;
+  border: 3px double #000000;
+  font-weight: 700;
+}

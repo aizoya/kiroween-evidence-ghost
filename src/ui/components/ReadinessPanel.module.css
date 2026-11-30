@@ -1,0 +1,31 @@
+.panel {
+  padding: 1rem;
+}
+
+.heading {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin-bottom: 0.75rem;
+}
+
+.readyMessage {
+  color: #2d6a4f;
+  font-weight: 500;
+}
+
+.conditionsList {
+  list-style: disc;
+  padding-left: 1.25rem;
+  margin: 0;
+}
+
+.conditionsList li {
+  margin-bottom: 0.5rem;
+}
+
+.disclaimer {
+  margin-top: 1rem;
+  font-size: 0.85rem;
+  color: #666;
+  font-style: italic;
+}

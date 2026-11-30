@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evidence Ghost: landing page draft</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#071C45;--ink:#0b2559;--gold:#D7B06A;--text:#e9eefb;--muted:#9fb0d3;--line:#1d3570}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--navy);color:var(--text);line-height:1.55}
+.wrap{max-width:860px;margin:0 auto;padding:20px 18px 60px}
+.badge{display:inline-block;border:1px solid var(--gold);color:var(--gold);border-radius:999px;padding:3px 10px;font-size:12px;letter-spacing:.04em}
+h1{font-size:34px;line-height:1.15;margin:14px 0 8px}
+h2{font-size:20px;margin:28px 0 8px;color:var(--gold)}
+p,li{color:var(--text)}.muted{color:var(--muted)}
+nav{display:flex;gap:8px;margin:18px 0 6px;flex-wrap:wrap}
+nav button{background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:10px;padding:9px 14px;font:600 14px Inter;cursor:pointer}
+nav button[aria-selected=true]{color:var(--navy);background:var(--gold);border-color:var(--gold)}
+nav button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.card{border:1px solid var(--line);background:var(--ink);border-radius:14px;padding:16px;margin:12px 0}
+.ghost{position:relative;border:1px dashed rgba(215,176,106,.55);border-radius:10px;padding:10px 12px;margin:8px 0;color:var(--muted);background:rgba(215,176,106,.05)}
+.ghost.ok{border:1px solid #3f6a58;color:#bfe3d1;background:rgba(63,106,88,.15)}
+.ghost.warn{border:1px solid #a86b6b;color:#f0c9c9;background:rgba(168,107,107,.12)}
+.tag{font-size:11px;text-transform:uppercase;letter-spacing:.06em;margin-right:8px;opacity:.85}
+.note{font-size:13px;color:var(--muted)}
+section[hidden]{display:none}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+th{color:var(--gold);font-weight:600}
+@media (prefers-reduced-motion:no-preference){.ghost{transition:all .4s}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<span class="badge">DRAFT · IN BUILD · NOT YET LIVE</span>
+<h1>Evidence Ghost</h1>
+<p class="muted">See what is missing from a claim file before it matters. A local-first, rule-pack-driven evidence readiness checker. Working title, not name-cleared.</p>
+
+<nav role="tablist" aria-label="Sections">
+<button role="tab" aria-selected="true" data-t="product">Product</button>
+<button role="tab" aria-selected="false" data-t="demo">Demo</button>
+<button role="tab" aria-selected="false" data-t="investor">Investor highlights</button>
+</nav>
+
+<section id="product">
+<h2>The problem</h2>
+<p>Ukraine's Register of Damage (RD4U) opened all 43 claim categories on Sep 30 2026 and reported about 195,000 claims received and 65,000+ recorded at that date. Officials say many people do not document damage because of errors or missing evidence, and a claim can be amended only until it is forwarded. This is a public figure from the announcement, not our measurement.</p>
+<h2>What it does</h2>
+<p>Add what you have. Evidence Ghost shows, as faint ghost outlines, what is missing, stale or contradictory, and what would make the file ready. Rules live in editable rule packs, so the same engine can check other claim types.</p>
+<div class="card" aria-label="Illustration of the ghost layer">
+<div class="ghost ok"><span class="tag">present</span>Ownership document</div>
+<div class="ghost"><span class="tag">missing</span>Photo of damage with date</div>
+<div class="ghost warn"><span class="tag">contradiction</span>Two different dates of loss: item 2 vs item 4</div>
+<div class="ghost"><span class="tag">stale</span>Utility bill older than the rule pack allows</div>
+<p class="note">Illustration only. Not a product screenshot; nothing is built yet.</p>
+</div>
+<h2>What it is not</h2>
+<ul><li>It does not file claims, give legal advice, or say anyone is eligible.</li><li>It is not affiliated with any registry or institution.</li><li>Example rules are not official. Real people's data is never used.</li></ul>
+</section>
+
+<section id="demo" hidden>
+<h2>3-minute demo plan</h2>
+<table>
+<tr><th>Time</th><th>Beat</th></tr>
+<tr><td>0:00</td><td>Problem: people learn about missing evidence too late.</td></tr>
+<tr><td>0:20</td><td>Drop a real public FEMA document; ghost outlines show what is missing.</td></tr>
+<tr><td>0:50</td><td>Add a document; its ghost fades; a date contradiction cites both items.</td></tr>
+<tr><td>1:30</td><td>"What would make this file ready" panel; banner says example rules.</td></tr>
+<tr><td>2:00</td><td>Switch rule pack (insurance) and language (Ukrainian) with no code change.</td></tr>
+<tr><td>2:30</td><td>How Kiro built it: specs, steering, hooks, property tests.</td></tr>
+</table>
+<p class="note">Live demo link and video will be added after the build. Nothing here is published yet.</p>
+</section>
+
+<section id="investor" hidden>
+<h2>Investor highlights (hypotheses, none validated)</h2>
+<div class="card">
+<table>
+<tr><th>Who pays</th><td>Legal-aid groups, NGOs, claims preparers; later insurers, disaster agencies, audit and compliance teams.</td></tr>
+<tr><th>Product</th><td>Open engine as the wedge; maintained, validated rule packs are the paid product.</td></tr>
+<tr><th>Price idea</th><td>Per-seat rule-pack subscription. No prices tested.</td></tr>
+<tr><th>First 10</th><td>Plan only: legal-aid/NGO contacts, small claims adjusters, construction-dispute consultants, audit-prep firms.</td></tr>
+<tr><th>Reuse</th><td>Engine plus rule-pack format as a module; a second pack proves reuse without engine changes.</td></tr>
+<tr><th>Traction</th><td>None. No users, no customers, no revenue.</td></tr>
+<tr><th>Risks</th><td>Rules change; trust and liability in claims; open code is copyable; demand unproven.</td></tr>
+</table>
+</div>
+<p class="note">Highlights only. Interest form to be added after Franklyn approves collecting emails.</p>
+</section>
+
+<p class="note" style="margin-top:36px">AIZOYA · English now; Spanish and Ukrainian planned.</p>
+</div>
+<script>
+(function(){
+var tabs=[].slice.call(document.querySelectorAll('nav button'));
+function show(id){
+ if(['product','demo','investor'].indexOf(id)<0)id='product';
+ tabs.forEach(function(b){b.setAttribute('aria-selected',String(b.dataset.t===id))});
+ ['product','demo','investor'].forEach(function(s){document.getElementById(s).hidden=(s!==id)});
+}
+tabs.forEach(function(b){b.addEventListener('click',function(){show(b.dataset.t);try{location.hash=b.dataset.t}catch(e){}})});
+window.addEventListener('hashchange',function(){show(location.hash.slice(1))});
+show(location.hash.slice(1));
+})();
+</script>
+</body>
+</html>

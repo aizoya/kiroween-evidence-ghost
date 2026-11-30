@@ -127,6 +127,7 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
   const [isDragOver, setIsDragOver] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [pages, setPages] = useState<PageItem[]>([]);
+  const takePhotoRef = useRef<HTMLButtonElement>(null);
   const [cameraOpen, setCameraOpen] = useState(false);
   const [cameraNote, setCameraNote] = useState<CameraFailure | null>(null);
   const [langChoice, setLangChoice] = useState<OcrLang | null>(null);
@@ -458,6 +459,7 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
         <button
           type="button"
           className={`${capture.button} ${capture.primary}`}
+          ref={takePhotoRef}
           aria-expanded={cameraOpen}
           onClick={() => {
             setCameraNote(null);
@@ -505,7 +507,10 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
             starting: c.cameraStarting,
           }}
           onCapture={handleCaptured}
-          onDone={() => setCameraOpen(false)}
+          onDone={() => {
+            setCameraOpen(false);
+            takePhotoRef.current?.focus();
+          }}
           onFailure={reason => {
             setCameraOpen(false);
             setCameraNote(reason);

@@ -11,6 +11,8 @@ import { ViewNav, type View } from './components/ViewNav.js';
 import { FileBar } from './components/FileBar.js';
 import { OfflineStatus } from './components/OfflineStatus.js';
 import { ReportView } from './components/ReportView.js';
+import { Announcer } from './components/Announcer.js';
+import { fill } from './i18n/fill.js';
 import { AppealHelper } from './components/AppealHelper.js';
 import { buildReport } from '../report/buildReport.js';
 import { localToday } from '../report/dates.js';
@@ -182,6 +184,8 @@ function AppInner() {
   };
 
   const hasWork = claimFile.evidence.length > 0 || !isEmptyAppeal(appeal);
+  const reportModel = view === 'report' && result ? buildReport(claimFile, activePack, result) : null;
+  const reportSummaryText = reportModel ? fill(t.report.summary, { ...reportModel.summary }) : '';
 
   return (
     <div className={styles.app}>
@@ -235,7 +239,7 @@ function AppInner() {
         </main>
       )}
 
-      {view === 'report' && result && (
+      {view === 'report' && result && reportModel && (
         <main className={shell.view} aria-label={t.nav.report}>
           <div className={shell.toolbar} data-screen-only>
             <button type="button" className={shell.button} onClick={() => setView('work')}>
@@ -246,7 +250,8 @@ function AppInner() {
             </button>
             <p className={shell.hint}>{t.report.printHint}</p>
           </div>
-          <ReportView model={buildReport(claimFile, activePack, result)} headingRef={reportHeadingRef} />
+          <Announcer message={reportSummaryText} />
+          <ReportView model={reportModel} headingRef={reportHeadingRef} />
         </main>
       )}
 

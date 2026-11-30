@@ -78,7 +78,16 @@ export function CameraCapture({ labels, onCapture, onDone, onFailure }: Props) {
   };
 
   return (
-    <section className={styles.camera} aria-label={labels.region}>
+    <section
+      className={styles.camera}
+      aria-label={labels.region}
+      onKeyDown={e => {
+        if (e.key === 'Escape') {
+          e.stopPropagation();
+          handleDone();
+        }
+      }}
+    >
       <video
         ref={videoRef}
         className={styles.cameraVideo}

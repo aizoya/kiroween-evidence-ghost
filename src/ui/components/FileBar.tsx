@@ -47,6 +47,8 @@ export function FileBar(props: Props) {
   const importInputRef = useRef<HTMLInputElement>(null);
   const deleteButtonRef = useRef<HTMLButtonElement>(null);
   const keepButtonRef = useRef<HTMLButtonElement>(null);
+  const keepImportRef = useRef<HTMLButtonElement>(null);
+  const importButtonRef = useRef<HTMLButtonElement>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [pendingImport, setPendingImport] = useState<{ name: string; result: OkImport } | null>(null);
   const [message, setMessage] = useState<Message | null>(null);
@@ -55,6 +57,9 @@ export function FileBar(props: Props) {
   useEffect(() => {
     if (confirmDelete) keepButtonRef.current?.focus();
   }, [confirmDelete]);
+  useEffect(() => {
+    if (pendingImport) keepImportRef.current?.focus();
+  }, [pendingImport]);
 
   const saveLine = !saveOn ? t.notSavedOff : saveBlocked ? t.notSavedBlocked : t.savedLine;
 
@@ -108,6 +113,10 @@ export function FileBar(props: Props) {
     deleteButtonRef.current?.focus();
   };
 
+  const cancelImport = () => {
+    setPendingImport(null);
+    importButtonRef.current?.focus();
+  };
   const keepWork = () => {
     setConfirmDelete(false);
     deleteButtonRef.current?.focus();
@@ -129,7 +138,7 @@ export function FileBar(props: Props) {
         <button type="button" className={styles.button} onClick={props.onExport}>
           {t.exportButton}
         </button>
-        <button type="button" className={styles.button} onClick={() => importInputRef.current?.click()}>
+        <button ref={importButtonRef} type="button" className={styles.button} onClick={() => importInputRef.current?.click()}>
           {t.importButton}
         </button>
         <input
@@ -157,13 +166,20 @@ export function FileBar(props: Props) {
       </div>
 
       {pendingImport && (
-        <div className={styles.confirm} role="group" aria-label={fill(t.importReplace, { name: pendingImport.name })}>
+        <div
+          className={styles.confirm}
+          role="group"
+          aria-label={fill(t.importReplace, { name: pendingImport.name })}
+          onKeyDown={e => {
+            if (e.key === 'Escape') cancelImport();
+          }}
+        >
           <p>{fill(t.importReplace, { name: pendingImport.name })}</p>
           <div className={styles.confirmActions}>
             <button type="button" className={`${styles.button} ${styles.primary}`} onClick={() => finishImport(pendingImport.result)}>
               {t.importReplaceYes}
             </button>
-            <button type="button" className={styles.button} onClick={() => setPendingImport(null)}>
+            <button ref={keepImportRef} type="button" className={styles.button} onClick={cancelImport}>
               {t.importKeep}
             </button>
           </div>
@@ -171,7 +187,14 @@ export function FileBar(props: Props) {
       )}
 
       {confirmDelete && (
-        <div className={styles.confirm} role="group" aria-label={t.deleteButton}>
+        <div
+          className={styles.confirm}
+          role="group"
+          aria-label={t.deleteButton}
+          onKeyDown={e => {
+            if (e.key === 'Escape') keepWork();
+          }}
+        >
           <p>{t.deleteConfirm}</p>
           <div className={styles.confirmActions}>
             <button type="button" className={`${styles.button} ${styles.danger}`} onClick={confirmDeleteAll}>

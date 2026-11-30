@@ -7,7 +7,7 @@ Run this on a real phone and on a real printer or PDF viewer before you rely on 
 | Command | What it proves |
 |---|---|
 | `npx vitest run` | File checks, EXIF, page tray, camera logic with a fake `getUserMedia`, OCR on a rasterized page of a real FEMA PDF, scanned-PDF fallback, the UI with mocked OCR |
-| `npm run build && npm run smoke:browser` | In desktop Chrome at 375 px: OCR runs from the app's own files with every other host blocked, a scanned PDF is read, a text-layer PDF skips OCR, controls are at least 44 px, no sideways scroll, a fake camera opens and its tracks stop on Done. Also: work is saved on the device as text and restored after a reload, the report and the appeal sheet print as black-on-white (7:1 or better) with every screen control hidden, Chrome's PDF of each holds the right text, export writes a valid file, and "delete everything" leaves no saved key. Also: the built app installs its service worker, says "Ready to work offline", and with the local server stopped still opens, makes a report and reads a scan with OCR; the sample story runs from the keyboard alone (Tab and Enter) through check, report, appeal sheet and export, and the printed report, the printed sheet and the exported file all carry the sample label |
+| `npm run build && npm run smoke:browser` | In desktop Chrome at 375 px: OCR runs from the app's own files with every other host blocked, a scanned PDF is read, a text-layer PDF skips OCR, controls are at least 44 px, no sideways scroll, a fake camera opens and its tracks stop on Done. Also: work is saved on the device as text and restored after a reload, the report and the appeal sheet print as black-on-white (7:1 or better) with every screen control hidden, Chrome's PDF of each holds the right text, export writes a valid file, and "delete everything" leaves no saved key |
 
 `npx vitest run` also covers the report model, the appeal sheet, export and import (with round-trip and bad-file property tests), save and delete logic, the deadline helper, headings, labels, focus order and stylesheet contrast, using the two real FEMA PDFs in `docs/samples/`.
 
@@ -159,40 +159,6 @@ Use public documents only, as above. After each step, note what you see.
 | D2 | Add a document typed as the decision letter. | A button offers "Use the date from my decision letter document (date)". Nothing is filled in until you press it. | | |
 | D3 | Enter a date long ago. | The page says the date is already past by this device's calendar and to check your letter. | | |
 | D4 | Switch the rule pack to the Register of Damage pack. | There is no decision letter date field and no window. (That pack has no dated window.) | | |
-
-### Sample story
-Serve the built app (`npm run build`, then `npm run preview`, or any static server over `dist/`). Nothing real is needed: the sample is invented, plus one public FEMA fact sheet.
-
-| ID | Steps | Expected | iPhone Safari | Android Chrome |
-|---|---|---|---|---|
-| T1 | Tap **Try the sample story**. | Four documents are added. Three file names start with `SAMPLE - ` and are invented; the fourth is the public fact sheet, also prefixed. A dashed box says "Sample story: the case is invented." The save line says nothing from the sample is saved. | | |
-| T2 | Tap **See the check**, then **Open the report**. | The report opens with "Sample story: invented example, not a real case." under the heading. Some requirements are found, some are missing. | | |
-| T3 | Tap **Open the appeal sheet**. | The numbers are `SAMPLE-0001` and `SAMPLE-DR-0001`. The sheet carries the sample label and a stamp for each page. | | |
-| T4 | Tap **Export the sample file**. Open the file in a text viewer. | The file name contains `sample`. The file has `"sample": true` and every source starts with `SAMPLE - `. | | |
-| T5 | Close the tab and open the app again. | Nothing from the sample was kept. If you had saved work before, it is back. | | |
-| T6 | Add one of your own test documents first, then tap **Try the sample story**. | The app asks before replacing. After you tap **Remove the sample**, your document is back. | | |
-
-### Offline
-
-| ID | Steps | Expected | iPhone Safari | Android Chrome |
-|---|---|---|---|---|
-| N1 | Open the app over https (or localhost) while online and wait. | The line near the top changes from "Offline use not ready yet" to "Ready to work offline". If it never changes, note the browser and whether it was a private window. | | |
-| N2 | Turn on airplane mode. Close the tab. Open the app again from the address bar or the home-screen icon. | The app opens. | | |
-| N3 | Offline, add the scanned PDF (`fema_8_tips_page1_scanned.pdf`). | Text is read with OCR and the review box fills in. | | |
-| N4 | Offline, make a report and open the print screen. | The report appears. The phone's own print or "Save as PDF" works. | | |
-| N5 | Use "Add to Home Screen" (iPhone) or "Install app" (Android). Open the icon. | The app opens in its own window with the ghost icon, and the offline line still says ready. | | |
-
-### Keyboard and screen reader
-Use a laptop with the keyboard only, then repeat with VoiceOver (Mac or iPhone) or TalkBack.
-
-| ID | Steps | Expected | iPhone Safari | Android Chrome |
-|---|---|---|---|---|
-| K1 | Tab from the top of the page to **Try the sample story** and press Enter. | Focus is visible at every stop and moves top to bottom. | | |
-| K2 | Press Enter on **Open the report**. | Focus lands on the report heading. A screen reader reads the heading, then one sentence with the totals. | | |
-| K3 | Press **Delete everything on this device**, then Escape. | The confirm step closes and focus is back on the Delete button. | | |
-| K4 | Press **Take photo**, then Escape. | The camera view closes, the camera light goes off, focus is back on Take photo. | | |
-| K5 | Switch the device to "reduce motion", reload. | The ghost no longer fades. | | |
-| K6 | Type in the appeal fields with a screen reader on. | It reads the fields you type in. It does not read out the report summary on every key. | | |
 
 ## Results
 

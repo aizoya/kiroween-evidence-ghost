@@ -9,6 +9,7 @@ import { GhostView } from './components/GhostView.js';
 import { ReadinessPanel } from './components/ReadinessPanel.js';
 import { ViewNav, type View } from './components/ViewNav.js';
 import { FileBar } from './components/FileBar.js';
+import { OfflineStatus } from './components/OfflineStatus.js';
 import { ReportView } from './components/ReportView.js';
 import { AppealHelper } from './components/AppealHelper.js';
 import { buildReport } from '../report/buildReport.js';
@@ -220,6 +221,7 @@ function AppInner() {
         }}
         onDeleteAll={deleteEverything}
       />
+      <OfflineStatus />
 
       {view === 'work' && (
         <main ref={workRef} tabIndex={-1} aria-label={t.nav.work} className={styles.layout} data-screen-only>

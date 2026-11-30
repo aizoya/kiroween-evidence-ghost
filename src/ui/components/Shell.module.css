@@ -58,6 +58,14 @@
   color: #212121;
 }
 
+.offline {
+  padding: 0 1rem;
+}
+.offlineLine {
+  margin: 0.25rem 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
 .saveLine {
   margin: 0;
   font-size: 0.95rem;

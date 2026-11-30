@@ -84,6 +84,12 @@ export const en = {
     report: 'Report',
     appeal: 'Appeal helper',
   },
+  offline: {
+    ready: 'Ready to work offline',
+    notReady: 'Offline use not ready yet',
+    notReadyHint: 'Everything still works while this page is open. Keep this page open and online for a moment so it can finish saving the app on this device.',
+    unsupportedHint: 'This browser or this way of opening the app does not support offline use.',
+  },
   fileBar: {
     region: 'Your file on this device',
     savedLine: 'Saved on this device only',

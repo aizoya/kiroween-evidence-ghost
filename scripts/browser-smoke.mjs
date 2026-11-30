@@ -27,6 +27,8 @@ import { tmpdir } from 'node:os';
 import { resolve, extname, dirname, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
+import { makeValidationImages } from './make-validation-images.mjs';
+import { LETTERS } from './validation-letters.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 pdfjs.GlobalWorkerOptions.workerSrc = resolve(root, 'node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs');
@@ -219,7 +221,7 @@ async function launch(extraArgs = [], { serviceWorker = false } = {}) {
 const external = urls => urls.filter(u => !u.startsWith(origin) && !u.startsWith('data:') && !u.startsWith('blob:') && u !== 'about:blank');
 
 // SMOKE_RUNS=2 node scripts/browser-smoke.mjs runs only that part (1, 2 or 3; default all).
-const RUNS = (process.env.SMOKE_RUNS ?? '1,2,3,4,5').split(',').map(s => s.trim());
+const RUNS = (process.env.SMOKE_RUNS ?? '1,2,3,4,5,6').split(',').map(s => s.trim());
 
 let page;
 try {
@@ -633,6 +635,71 @@ try {
 
   check('no JavaScript errors in the page (run 5)', page.errors.length === 0, page.errors.slice(0, 3).join(' | '));
   await page.close();
+  }
+
+  // === Run 6: validation harness, synthetic degraded images through the app's own OCR path =====
+  if (RUNS.includes('6')) {
+  const imageDir = resolve(root, '.ocr-cache/validation-images');
+  const images = makeValidationImages(imageDir);
+  check('the harness made at least 12 synthetic images', images.length >= 12, `${images.length} images`);
+  const rows = [];
+  const norm = s => (s ?? '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  for (const img of images) {
+    const letter = LETTERS[img.letter];
+    page = await launch();
+    const row = { id: img.id, letter: img.letter, degradation: img.degradation, size: `${img.width}x${img.height}` };
+    try {
+      await page.goto(origin + '/');
+      await page.evaluate(`(() => { const s = document.querySelector('#scan-lang'); const set = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set; set.call(s, ${JSON.stringify(letter.ocrLang)}); s.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+      await page.chooseFile(img.file);
+      await page.waitFor(`!!([...document.querySelectorAll('h3')].find(h => /^Pages \\(1\\)/.test(h.textContent)))`, 'page tray', 30000);
+      const t0 = Date.now();
+      await page.clickButton('Read text from pages');
+      await page.waitFor('!!document.querySelector("#review-text")', 'OCR review box', 240000);
+      row.ms = Date.now() - t0;
+      row.ocrText = await page.evaluate('document.querySelector("#review-text").value');
+      await page.clickButton('Use this text');
+      await page.waitFor('!!document.querySelector("#pending-type")', 'pending item', 30000);
+      const read = await page.evaluate(`(() => {
+        const tagAfter = el => !!el && [...el.querySelectorAll('span')].some(s => s.textContent.trim() === 'unverified');
+        const dateEl = document.querySelector('#pending-date');
+        const label = [...document.querySelectorAll('span')].find(s => s.textContent === 'Subject: ');
+        return {
+          type: document.querySelector('#pending-type').value,
+          date: dateEl.value,
+          dateFlag: tagAfter(dateEl.nextElementSibling),
+          subject: label ? label.nextElementSibling.textContent : '',
+          subjectFlag: label ? tagAfter(label.parentElement) : false,
+          lowNote: document.body.textContent.includes('Low scan quality: check the date and subject.'),
+        };
+      })()`);
+      Object.assign(row, read);
+      row.status = 'read';
+    } catch (e) {
+      row.status = 'no result';
+      row.error = String(e.message).slice(0, 120);
+    }
+    row.jsErrors = page.errors.length;
+    rows.push(row);
+    // Fields: type (English letters only), date, subject. Right = same as what a person reads in the letter.
+    const want = letter.expected;
+    const fields = [];
+    if (want.type !== null) fields.push(['type', row.type === want.type, row.type]);
+    fields.push(['date', row.date === want.date, row.date || '(empty)']);
+    fields.push(['subject', norm(row.subject) === norm(want.subject), row.subject || '(empty)']);
+    row.right = fields.filter(f => f[1]).map(f => f[0]);
+    row.wrong = fields.filter(f => !f[1]).map(f => ({ field: f[0], read: f[2] }));
+    row.flagged = [row.dateFlag ? 'date' : null, row.subjectFlag ? 'subject' : null].filter(Boolean);
+    row.silentWrong = row.wrong.filter(w => !row.flagged.includes(w.field) && w.field !== 'type').map(w => w.field);
+    console.log(`     ${img.id}: right [${row.right}] wrong [${row.wrong.map(w => `${w.field}=${w.read}`)}] flagged [${row.flagged}] ${row.ms ?? '-'} ms`);
+    await page.close();
+  }
+  const { writeFileSync: writeJson } = await import('node:fs');
+  writeJson(resolve(root, '.ocr-cache/validation-results.json'), JSON.stringify(rows, null, 2));
+  check('every image went through the app\'s own OCR path and produced a result or a recorded failure', rows.length === images.length && rows.every(r => r.status));
+  check('no JavaScript errors while reading the images', rows.every(r => r.jsErrors === 0), rows.filter(r => r.jsErrors).map(r => r.id).join(', '));
+  const base = rows.filter(r => /-clean$/.test(r.id));
+  check('the clean baselines are read correctly (so the harness itself works)', base.length === 2 && base.every(r => r.wrong.length === 0), base.map(r => `${r.id}: wrong ${JSON.stringify(r.wrong)}`).join(' | '));
   }
 } finally {
   for (const open of [...openPages]) await open.close();

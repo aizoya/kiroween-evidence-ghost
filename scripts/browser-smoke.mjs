@@ -67,7 +67,7 @@ const MIME = {
 // Every path the browser (page or worker) asked this server for. The page's own network log
 // does not see requests made inside web workers, so the server is the reliable record.
 const served = [];
-const server = createServer(async (req, res) => {
+const handler = async (req, res) => {
   try {
     let path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
     if (path.endsWith('/')) path += 'index.html';
@@ -81,9 +81,13 @@ const server = createServer(async (req, res) => {
     res.writeHead(404);
     res.end('not found');
   }
-});
-await new Promise(ok => server.listen(0, '127.0.0.1', ok));
-const origin = `http://127.0.0.1:${server.address().port}`;
+};
+async function startServer() {
+  const s = createServer(handler);
+  await new Promise(ok => s.listen(0, '127.0.0.1', ok));
+  return { server: s, origin: `http://127.0.0.1:${s.address().port}` };
+}
+const { server, origin } = await startServer();
 
 // --- Chrome + minimal DevTools client ------------------------------------------------------
 
@@ -96,7 +100,9 @@ const check = (name, ok, detail = '') => {
 };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-async function launch(extraArgs = []) {
+// Runs 1 to 3 measure what the app itself asks the server for, so the service worker (whose
+// install step fetches every file on purpose) is switched off there. Run 4 uses it for real.
+async function launch(extraArgs = [], { serviceWorker = false } = {}) {
   const profile = mkdtempSync(resolve(tmpdir(), 'ghost-chrome-'));
   // A random port per browser, and a refusal to use one that already answers: otherwise a
   // browser left over from an earlier run (started without this run's flags) could be
@@ -201,6 +207,11 @@ async function launch(extraArgs = []) {
   await send('Page.enable');
   await send('Runtime.enable');
   await send('DOM.enable');
+  if (!serviceWorker) {
+    await send('Page.addScriptToEvaluateOnNewDocument', {
+      source: `navigator.serviceWorker && (navigator.serviceWorker.register = () => new Promise(() => {}));`,
+    });
+  }
   await send('Emulation.setDeviceMetricsOverride', { width: 375, height: 812, deviceScaleFactor: 2, mobile: true });
   return page;
 }
@@ -208,7 +219,7 @@ async function launch(extraArgs = []) {
 const external = urls => urls.filter(u => !u.startsWith(origin) && !u.startsWith('data:') && !u.startsWith('blob:') && u !== 'about:blank');
 
 // SMOKE_RUNS=2 node scripts/browser-smoke.mjs runs only that part (1, 2 or 3; default all).
-const RUNS = (process.env.SMOKE_RUNS ?? '1,2,3').split(',').map(s => s.trim());
+const RUNS = (process.env.SMOKE_RUNS ?? '1,2,3,4').split(',').map(s => s.trim());
 
 let page;
 try {
@@ -464,6 +475,64 @@ try {
 
   check('no JavaScript errors in the page (run 3)', page.errors.length === 0, page.errors.slice(0, 3).join(' | '));
   await page.close();
+  }
+
+  // === Run 4: install, then work with the server switched off =============================
+  if (RUNS.includes('4')) {
+  const own = await startServer();
+  try {
+    page = await launch([], { serviceWorker: true });
+    await page.goto(own.origin + '/');
+    const state = () => page.evaluate(`document.querySelector('[data-offline-state]')?.dataset.offlineState ?? 'missing'`);
+    check('the page registers a service worker', await page.evaluate(`navigator.serviceWorker.getRegistration().then(r => !!r || navigator.serviceWorker.ready.then(() => true))`));
+    await page.waitFor(`document.querySelector('[data-offline-state]')?.dataset.offlineState === 'ready'`, 'ready to work offline', 120000);
+    check('the status line says "Ready to work offline" only after the worker reports everything cached',
+      (await state()) === 'ready' && (await page.evaluate('document.body.textContent.includes("Ready to work offline")')));
+    const cacheInfo = await page.evaluate(`(async () => {
+      const names = (await caches.keys()).filter(n => n.startsWith('evidence-ghost-'));
+      const keys = names.length ? await (await caches.open(names[0])).keys() : [];
+      return { names, urls: keys.map(r => new URL(r.url).pathname) };
+    })()`);
+    check('there is one versioned cache holding the app, the OCR files and the PDF worker',
+      cacheInfo.names.length === 1 && ['/index.html', '/tesseract/worker.min.js', '/tesseract/tesseract-core-lstm.wasm.js', '/tessdata/eng.traineddata.gz', '/tessdata/ukr.traineddata.gz']
+        .every(p => cacheInfo.urls.includes(p)) && cacheInfo.urls.some(p => /pdf\.worker/.test(p)),
+      `${cacheInfo.names.join(',')}, ${cacheInfo.urls.length} files`);
+    check('the service worker, manifest and icons are served', ['/sw.js', '/manifest.webmanifest', '/icons/icon-192.png'].every(p => served.includes(p)));
+
+    // Switch the server off. From here on any request to the network fails.
+    own.server.closeAllConnections();
+    await new Promise(ok => own.server.close(ok));
+    const networkGone = await fetch(own.origin + '/index.html').then(() => false, () => true);
+    check('the local server is really off', networkGone);
+
+    await page.goto(own.origin + '/');
+    check('the app opens again with the server off (served by the service worker)',
+      await page.evaluate('!!document.querySelector("h2")'));
+    await page.waitFor(`document.querySelector('[data-offline-state]')?.dataset.offlineState === 'ready'`, 'ready again offline', 30000);
+    check('the status line still says "Ready to work offline" with the server off', await page.evaluate('document.body.textContent.includes("Ready to work offline")'));
+
+    // A text-based sample still produces a report.
+    await page.chooseFile(TEXT_PDF);
+    await page.waitFor('!!document.querySelector("#pending-type")', 'pending item (offline)');
+    await page.clickButton('Confirm');
+    await page.clickButton('Report');
+    await page.waitFor('!!document.querySelector("article h2")', 'report (offline)');
+    const offlineReport = await page.evaluate('document.querySelector("article").textContent');
+    check('offline: a text-based PDF still produces a report', ['Evidence readiness report', 'fema_8_tips_appealing_decision.pdf', '3 pages'].every(s => offlineReport.includes(s)));
+
+    // A scan is read with OCR from the cached files.
+    await page.clickButton('Documents');
+    await page.waitFor('!!document.querySelector("input[type=file][accept*=\\".pdf\\"]")', 'documents view');
+    await page.chooseFile(SCANNED_PDF);
+    await page.waitFor('!!document.querySelector("#review-text")', 'offline OCR', 180000);
+    const offlineOcr = await page.evaluate('document.querySelector("#review-text").value');
+    check('offline: a scanned PDF is read with OCR from the cached files', /appeal/i.test(offlineOcr));
+    check('no JavaScript errors in the page (run 4)', page.errors.length === 0, page.errors.slice(0, 3).join(' | '));
+    await page.close();
+  } finally {
+    own.server.closeAllConnections?.();
+    own.server.close();
+  }
   }
 } finally {
   for (const open of [...openPages]) await open.close();

@@ -39,6 +39,12 @@ Manual steps for a real phone and a real printer are in `docs/MANUAL_TEST.md`.
 - Pure engine (`src/engine`), keyword intake (`src/intake`), photo capture and scanning (`src/capture`, `src/ocr`), report, export and appeal helper (`src/report`), save on this device (`src/persist`), rule packs (`src/rulepacks`), UI (`src/ui`).
 - Kiro specs, steering and workflow notes are in `/.kiro` and `/.agents`.
 
+## Offline
+The production build registers a small hand-written service worker (`public/sw.js`). After `npm run build`, `scripts/precache.mjs` writes the list of files into it. On the first visit it downloads the whole app (about 11 MB: the app, the OCR program and English, Ukrainian and Spanish language data, and the PDF reader) into a versioned cache. The page says **"Ready to work offline"** only after the worker reports that every one of those files is cached. Until then it says **"Offline use not ready yet"**.
+**Works offline, once the status says ready:** opening the app, adding PDFs and photos, reading text from PDFs, OCR on scans, the check, the report, the appeal sheet, saving on this device, export and import. Nothing you add ever leaves the device, online or offline.
+**Does not work offline:** the first visit; getting a new version of the app (the old one keeps running until you reload while online); anything the app links to, such as the public FEMA pages in the report's source list. The camera needs a secure page (https or localhost) and a device camera, not the network.
+**Not available at all:** the dev server (`npm run dev`) never registers the worker. Some browsers do not support service workers, and private windows may not keep the cache. The page says so instead of claiming it is ready.
+**Proof so far:** the browser smoke test installs the built app in headless desktop Chrome, waits for the ready status, stops the local server, reloads, then makes a report from a text PDF and reads a scanned PDF with OCR. It has not been tried on a real phone, a real "Add to home screen" install, or the live site.
 ## Known limits (honest)
 - Intake is keyword-based and can misclassify guidance documents; low-confidence suggestions are flagged and the user confirms.
 - "Subject" extraction is weak.
@@ -47,7 +53,7 @@ Manual steps for a real phone and a real printer are in `docs/MANUAL_TEST.md`.
 - The report lists whole documents. It does not find which page holds which detail.
 - A document with no date in it gets today's date as a stand-in, and the report says "date not checked".
 - OCR uses small, fast language models and a non-SIMD core, so it is slower and less accurate than it could be. Ukrainian and Spanish OCR load and run but have not been checked on real Ukrainian or Spanish documents.
-- OCR files (about 6 MB for English) download from the app's own server the first time you read a scan. There is no offline install.
+- Offline use needs one online visit first, about 11 MB of downloads. See "Offline" above.
 - Saved work lives in the browser's local storage, which the browser may clear (Safari can, after a period without a visit). Export is the backup. Photos are never stored.
 - HEIC photos are not converted; the app tells you how to share a JPEG.
 - No Spanish interface. Spanish is available as an OCR language only.

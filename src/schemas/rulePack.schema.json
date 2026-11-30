@@ -35,9 +35,22 @@
     },
     "disclaimer": {
       "$ref": "#/$defs/LocalizedString"
+    },
+    "lastVerified": {
+      "$ref": "#/$defs/Date"
+    },
+    "notChecked": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/LocalizedString"
+      }
     }
   },
   "$defs": {
+    "Date": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
     "LocalizedString": {
       "type": "object",
       "required": [
@@ -93,6 +106,15 @@
         },
         "anchorsDeadline": {
           "type": "boolean"
+        },
+        "necessity": {
+          "enum": ["required", "recommended", "conditional"]
+        },
+        "appliesWhen": {
+          "$ref": "#/$defs/LocalizedString"
+        },
+        "lastVerified": {
+          "$ref": "#/$defs/Date"
         }
       }
     }

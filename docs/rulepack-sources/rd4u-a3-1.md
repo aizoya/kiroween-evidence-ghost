@@ -13,6 +13,16 @@ Hard rule on the page: if title is unregistered and registration is impossible, 
 ## Damage or destruction (examples, "not exhaustive")
 Court decisions; police reports or criminal-proceedings applications; Unified Register of Pre-Trial Investigations extracts; State Emergency Service acts; military administration reports; local authority acts or inspection reports; media reports; photos and videos; written testimonies. RDDP information is an example but is not required.
 
+## Necessity of each item (Task 05)
+The page says no document type is mandated, and gives examples ("not exhaustive") for ownership and damage. The pack marks:
+| Rule | Necessity | Why, from the page |
+|---|---|---|
+| rd4u-01 ownership | required | The claim has to show ownership; the pack lists the page's examples |
+| rd4u-02 damage evidence | recommended | Page lists examples; "RDDP information is an example but is not required" |
+| rd4u-03 repair evidence | conditional | Applies when repairs have been done |
+| rd4u-04 registration attempt | conditional | The page's "hard rule" applies only if title is unregistered and registration is impossible |
+Value evidence is not mandated and is not a rule in this pack.
+
 ## Value and repairs
 No value evidence is mandated; if none exists, give as much information as possible. No expert evaluation is required. Repairs: contracts, completion certificates or receipts; material receipts and photos for self-repair; photos or videos; witness testimonies.
 

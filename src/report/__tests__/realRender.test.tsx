@@ -16,10 +16,11 @@ import { evaluate } from '../../engine/evaluate.js';
 import { validateRulePack, isValidationError } from '../../engine/validate.js';
 import type { EvaluationResult } from '../../engine/types.js';
 import femaRaw from '../../rulepacks/fema-individual-assistance.json' with { type: 'json' };
+import { allRequired } from './helpers/allRequired.js';
 import { realClaim, EVAL_DATE } from './helpers/realClaim.js';
 
 const fema = (() => {
-  const r = validateRulePack(femaRaw);
+  const r = validateRulePack(allRequired(femaRaw));
   if (isValidationError(r)) throw new Error(r.message);
   return r;
 })();

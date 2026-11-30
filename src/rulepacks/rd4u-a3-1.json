@@ -23,6 +23,7 @@
     {
       "id": "rd4u-02",
       "requiredType": "damage_evidence",
+      "necessity": "recommended",
       "description": {
         "en": "Damage evidence — court decision, police report, State Emergency Service act, military administration report, local authority act, media report, or witness testimony",
         "uk": "Докази пошкодження — рішення суду, поліцейський протокол, акт ДСНС, звіт військової адміністрації, акт органу місцевого самоврядування, медіаматеріали або свідчення"
@@ -32,6 +33,11 @@
     {
       "id": "rd4u-03",
       "requiredType": "repair_evidence",
+      "necessity": "conditional",
+      "appliesWhen": {
+        "en": "Repairs have already been done.",
+        "uk": "Ремонт уже виконано."
+      },
       "description": {
         "en": "Repair evidence (if repairs undertaken) — repair contract, completion certificate, receipt, or photos; for self-repair include material receipts and photos",
         "uk": "Докази ремонту (необов'язково) — договір підряду, акт виконаних робіт, квитанція або фотографії; для власноручного ремонту — чеки на матеріали та фото"
@@ -41,6 +47,11 @@
     {
       "id": "rd4u-04",
       "requiredType": "registration_attempt",
+      "necessity": "conditional",
+      "appliesWhen": {
+        "en": "Your title is not registered and registration is impossible.",
+        "uk": "Ваше право власності не зареєстроване, а реєстрація неможлива."
+      },
       "description": {
         "en": "Registration attempt (required only when title is unregistered and registration is impossible) — registration application and denial, or explanation of why registration is impossible",
         "uk": "Спроба реєстрації (потрібна лише якщо право власності не зареєстроване і реєстрація неможлива) — заява про реєстрацію та відмова, або пояснення причин неможливості реєстрації"

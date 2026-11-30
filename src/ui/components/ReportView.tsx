@@ -158,6 +158,37 @@ export function ReportView({ model, headingRef }: Props) {
         </>
       )}
 
+      {(['recommended', 'conditional'] as const).map(kind => {
+        const items = model.notRequired.filter(n => n.necessity === kind);
+        if (items.length === 0) return null;
+        return (
+          <React.Fragment key={kind}>
+            <h3 className={styles.section}>{kind === 'recommended' ? t.helpfulHeading : t.conditionalHeading}</h3>
+            <p className={styles.note}>{t.notRequiredIntro}</p>
+            <ul className={styles.list}>
+              {items.map(n => (
+                <li key={n.ruleId}>
+                  <strong>{n.description[lang]}</strong>
+                  {n.appliesWhen && <p className={styles.note}>{fill(t.appliesWhen, { when: n.appliesWhen[lang] })}</p>}
+                  {n.found ? (
+                    <ul className={styles.documents}>{n.documents.map((d, i) => documentItem(d, `${n.ruleId}-${i}`))}</ul>
+                  ) : (
+                    <p className={styles.note}>{t.notAdded}</p>
+                  )}
+                  {n.sourceUrl && (
+                    <p className={styles.source}>
+                      {t.publicSource}:{' '}
+                      <a href={n.sourceUrl} target="_blank" rel="noopener noreferrer">
+                        {n.sourceUrl}
+                      </a>
+                    </p>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </React.Fragment>
+        );
+      })}
       {model.sources.length > 0 && (
         <>
           <h3 className={styles.section}>{t.sourcesHeading}</h3>

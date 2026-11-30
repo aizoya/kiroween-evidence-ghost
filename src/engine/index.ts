@@ -1,5 +1,6 @@
 // Public API
 export { evaluate } from './evaluate.js';
+export { necessityOf } from './types.js';
 export { validateClaimFile, validateRulePack, isValidationError } from './validate.js';
 
 // Types
@@ -10,6 +11,8 @@ export type {
   RulePackRule,
   RulePack,
   Gap,
+  NotRequiredGap,
+  RuleNecessity,
   StaleItem,
   Contradiction,
   EvaluationResult,

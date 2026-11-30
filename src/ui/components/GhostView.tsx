@@ -1,4 +1,5 @@
 import React from 'react';
+import { necessityOf } from '../../engine/types.js';
 import type { EvaluationResult, RulePack } from '../../engine/types.js';
 import { useLang } from '../context/LangContext.js';
 import { en } from '../i18n/en.js';
@@ -25,6 +26,8 @@ export function GhostView({ result, rulePack }: Props) {
       <h2 className={styles.heading}>{t.heading}</h2>
       <div className={styles.cardGrid}>
         {rulePack.rules.map(rule => {
+          const necessity = necessityOf(rule);
+          const notRequiredMissing = (result.notRequired ?? []).some(n => n.ruleId === rule.id);
           const isContradiction = result.contradictions.some(
             c => c.typeA === rule.requiredType || c.typeB === rule.requiredType,
           );
@@ -35,7 +38,11 @@ export function GhostView({ result, rulePack }: Props) {
           let label: string | null = null;
           let expiryDate: string | null = null;
 
-          if (isContradiction) {
+          if (necessity !== 'required' && notRequiredMissing) {
+            // Not required: shown, but never as a missing ghost card.
+            cardClass = `${styles.card} ${styles['card--optional']}`;
+            label = necessity === 'recommended' ? t.helpfulLabel : t.conditionalLabel;
+          } else if (isContradiction) {
             cardClass = `${styles.card} ${styles['card--contradiction']}`;
             const contradiction = result.contradictions.find(
               c => c.typeA === rule.requiredType || c.typeB === rule.requiredType,

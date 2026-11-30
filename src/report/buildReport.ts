@@ -11,6 +11,7 @@ import type {
   RulePack,
 } from '../engine/types.js';
 import { hasSample } from '../sample/marker.js';
+import { necessityOf } from '../engine/types.js';
 
 export type RequirementStatus = 'present' | 'missing' | 'stale' | 'conflict';
 
@@ -40,6 +41,19 @@ export interface RequirementReport {
   documents: DocumentRef[];
 }
 
+/** An item from a "recommended" or "conditional" rule. It never changes whether the file is ready. */
+export interface NotRequiredReport {
+  ruleId: string;
+  requiredType: string;
+  necessity: 'recommended' | 'conditional';
+  description: LocalizedString;
+  appliesWhen?: LocalizedString;
+  sourceUrl?: string;
+  /** A document of this type was added. */
+  found: boolean;
+  documents: DocumentRef[];
+}
+
 export interface ReportModel {
   pack: {
     id: string;
@@ -54,7 +68,10 @@ export interface ReportModel {
   sample: boolean;
   ready: boolean;
   summary: { total: number; present: number; missing: number; stale: number; conflict: number };
+  /** Required items only. Their statuses decide `ready` and make up `summary`. */
   requirements: RequirementReport[];
+  /** Helpful or conditional items, listed apart from the requirements. */
+  notRequired: NotRequiredReport[];
   missing: Array<{ ruleId: string; description: LocalizedString }>;
   conditions: LocalizedString[];
   otherDocuments: DocumentRef[];
@@ -98,7 +115,7 @@ const byDocument = (a: DocumentRef, b: DocumentRef) =>
 export function buildReport(claim: ClaimFile, pack: RulePack, result: EvaluationResult): ReportModel {
   const ruleTypes = new Set(pack.rules.map(r => r.requiredType));
 
-  const requirements: RequirementReport[] = pack.rules.map(rule => {
+  const requirements: RequirementReport[] = pack.rules.filter(rule => necessityOf(rule) === 'required').map(rule => {
     const documents = claim.evidence
       .filter(e => e.type === rule.requiredType)
       .map(e => documentRef(e, result))
@@ -133,13 +150,33 @@ export function buildReport(claim: ClaimFile, pack: RulePack, result: Evaluation
     return requirement;
   });
 
+  const notRequired: NotRequiredReport[] = pack.rules
+    .filter(rule => necessityOf(rule) !== 'required')
+    .map(rule => {
+      const documents = claim.evidence
+        .filter(e => e.type === rule.requiredType)
+        .map(e => documentRef(e, result))
+        .sort(byDocument);
+      const item: NotRequiredReport = {
+        ruleId: rule.id,
+        requiredType: rule.requiredType,
+        necessity: necessityOf(rule) as 'recommended' | 'conditional',
+        description: rule.description,
+        found: documents.length > 0,
+        documents,
+      };
+      if (rule.appliesWhen) item.appliesWhen = rule.appliesWhen;
+      const url = rule.sourceUrl ?? pack.sourceUrl;
+      if (url) item.sourceUrl = url;
+      return item;
+    });
   const otherDocuments = claim.evidence
     .filter(e => !ruleTypes.has(e.type))
     .map(e => documentRef(e, result))
     .sort(byDocument);
 
   const sourceMap = new Map<string, string[]>();
-  for (const req of requirements) {
+  for (const req of [...requirements, ...notRequired]) {
     if (req.sourceUrl) sourceMap.set(req.sourceUrl, [...(sourceMap.get(req.sourceUrl) ?? []), req.ruleId]);
   }
   if (pack.sourceUrl && !sourceMap.has(pack.sourceUrl)) sourceMap.set(pack.sourceUrl, []);
@@ -169,6 +206,7 @@ export function buildReport(claim: ClaimFile, pack: RulePack, result: Evaluation
       conflict: count('conflict'),
     },
     requirements,
+    notRequired,
     missing: requirements
       .filter(r => r.status === 'missing')
       .map(r => ({ ruleId: r.ruleId, description: r.description })),

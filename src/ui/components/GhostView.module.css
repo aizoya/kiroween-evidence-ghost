@@ -41,6 +41,16 @@
   opacity: 1;
 }
 
+.card--optional {
+  border-style: dotted;
+  border-color: #8a8fa8;
+  background: #ffffff;
+  color: #1a1a2e;
+  opacity: 1;
+}
+.card--optional .cardLabel {
+  color: #4a4f6a;
+}
 .card--stale {
   border-color: #ff9800;
   opacity: 1;

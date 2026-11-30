@@ -35,6 +35,11 @@
     {
       "id": "fema-03",
       "requiredType": "insurance_document",
+      "necessity": "conditional",
+      "appliesWhen": {
+        "en": "You had insurance on the damaged home. FEMA's fact sheet says it cannot provide benefits already paid by an insurer.",
+        "uk": "Ви мали страхування пошкодженого житла. У пам’ятці FEMA сказано, що вона не може надавати виплати, які вже отримані від страховика."
+      },
       "description": {
         "en": "Insurance document — settlement letter, denial letter, or policy coverage statement",
         "uk": "Страховий документ — лист про врегулювання, лист про відмову або виписка зі страхового полісу"
@@ -44,6 +49,7 @@
     {
       "id": "fema-04",
       "requiredType": "proof_of_identity",
+      "necessity": "recommended",
       "description": {
         "en": "Proof of identity — government-issued identification document",
         "uk": "Підтвердження особи — документ, що посвідчує особу, виданий державним органом"
@@ -53,6 +59,11 @@
     {
       "id": "fema-05",
       "requiredType": "third_party_authorization",
+      "necessity": "conditional",
+      "appliesWhen": {
+        "en": "Someone else sends the appeal for you (Tip 5 of the fact sheet).",
+        "uk": "Оскарження за вас надсилає інша особа (порада 5 у пам’ятці)."
+      },
       "description": {
         "en": "Third-party authorisation — signed statement authorising the representative to act on the applicant's behalf",
         "uk": "Уповноваження третьої особи — підписана заява, що уповноважує представника діяти від імені заявника"
@@ -62,6 +73,7 @@
     {
       "id": "fema-06",
       "requiredType": "appeal_support",
+      "necessity": "recommended",
       "description": {
         "en": "Appeal support — repair bid, condemnation notice, or other documentation supporting the basis for appeal",
         "uk": "Документи для оскарження — кошторис ремонту, акт про знесення або інша документація, що обґрунтовує підставу для оскарження"

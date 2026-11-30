@@ -9,11 +9,12 @@ import { evaluate } from '../../engine/evaluate.js';
 import { validateRulePack, isValidationError } from '../../engine/validate.js';
 import type { ClaimFile, EvaluationResult, EvidenceItem, RulePack } from '../../engine/types.js';
 import femaRaw from '../../rulepacks/fema-individual-assistance.json' with { type: 'json' };
+import { allRequired } from '../../report/__tests__/helpers/allRequired.js';
 import { en } from '../i18n/en.js';
 import { uk } from '../i18n/uk.js';
 
 const fema: RulePack = (() => {
-  const r = validateRulePack(femaRaw);
+  const r = validateRulePack(allRequired(femaRaw));
   if (isValidationError(r)) throw new Error(r.message);
   return r;
 })();

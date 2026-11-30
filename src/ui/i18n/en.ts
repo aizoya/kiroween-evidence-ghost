@@ -71,6 +71,7 @@ export const en = {
     expiryDateLabel: 'Window ends:',
     helpfulLabel: 'Helpful, not required',
     conditionalLabel: 'Check whether this applies to you',
+    needsEyeLabel: 'Needs your eye',
   },
   readinessPanel: {
     heading: 'What would make this file ready',
@@ -88,6 +89,7 @@ export const en = {
   },
   story: {
     heading: 'Try the sample story',
+    hauntedLine: 'A made-up case to practise on. The ghost outlines show what the file is still missing.',
     intro: 'See how the app works with an invented example. The person and the papers are made up. One document is a real public fact sheet. Nothing from the sample is saved on this device.',
     start: 'Try the sample story',
     loading: 'Loading the sample…',

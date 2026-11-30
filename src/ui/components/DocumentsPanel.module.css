@@ -1,49 +1,46 @@
 .panel {
   padding: 1rem;
+  background: #0d1226;
+  color: #eceef8;
 }
-
 .heading {
   font-size: 1.1rem;
   font-weight: 600;
   margin-bottom: 0.75rem;
 }
-
 .dropZone {
-  border: 2px dashed #aaa;
+  border: 2px dashed #8a93bd;
   border-radius: 6px;
   padding: 1.5rem;
   text-align: center;
   cursor: pointer;
-  color: #555;
+  color: #b9c0dc;
+  background: #151c38;
   margin-bottom: 1rem;
   outline: none;
 }
-
 .dropZone:focus-visible {
-  border-color: #1976d2;
-  box-shadow: 0 0 0 3px rgba(25, 118, 210, 0.3);
+  border-color: #5c8dff;
+  box-shadow: 0 0 0 3px rgba(92, 141, 255, 0.5);
 }
-
 .dropZone--over {
-  border-color: #1976d2;
-  background: #e3f2fd;
+  border-color: #9fb4ff;
+  background: #1c2547;
 }
-
 .pendingPanel {
-  border: 1px solid #ddd;
+  border: 1px solid #5a6aa0;
   border-radius: 6px;
   padding: 1rem;
   margin-bottom: 1rem;
-  background: #fafafa;
+  background: #1c2547;
+  color: #eceef8;
 }
-
 .pendingPanel label {
   display: block;
   font-size: 0.85rem;
   font-weight: 500;
   margin-bottom: 0.25rem;
 }
-
 .pendingPanel select,
 .pendingPanel input {
   width: 100%;
@@ -51,22 +48,22 @@
   box-sizing: border-box;
   padding: 0.4rem;
   margin-bottom: 0.75rem;
-  border: 1px solid #ccc;
+  border: 1px solid #8a93bd;
   border-radius: 4px;
+  background: #0d1226;
+  color: #eceef8;
   font-size: 0.9rem;
 }
-
 .pendingSubject {
   font-size: 0.85rem;
-  color: #666;
+  color: #b9c0dc;
+  background: #1c2547;
   margin-bottom: 0.75rem;
 }
-
 .pendingActions {
   display: flex;
   gap: 0.5rem;
 }
-
 .button {
   min-height: 44px;
   min-width: 44px;
@@ -77,85 +74,76 @@
   font-size: 0.95rem;
   font-weight: 500;
 }
-
 .button:focus-visible,
 .pendingPanel select:focus-visible,
 .pendingPanel input:focus-visible {
-  outline: 3px solid #1565c0;
+  outline: 3px solid #4a7bff;
   outline-offset: 2px;
 }
-
 .button--confirm {
-  background: #1976d2;
-  color: #fff;
+  background: #7f9bff;
+  color: #0d1226;
 }
-
 .button--cancel {
-  background: #e0e0e0;
-  color: #333;
+  background: #3a4570;
+  color: #eceef8;
 }
-
 .button--delete {
-  background: #c62828;
-  color: #fff;
+  background: #ffb3b3;
+  color: #2a0d12;
   font-size: 0.85rem;
   padding: 0.3rem 0.7rem;
 }
-
 .evidenceList {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
 }
-
 .evidenceRow {
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 0.5rem 0.75rem;
-  border: 1px solid #ddd;
+  border: 1px solid #5a6aa0;
   border-radius: 4px;
-  background: #fff;
+  background: #151c38;
+  color: #eceef8;
   gap: 0.5rem;
 }
-
 .evidenceInfo {
   flex: 1;
   min-width: 0;
 }
-
 .evidenceType {
   font-size: 0.85rem;
   font-weight: 500;
 }
-
 .evidenceDate {
   font-size: 0.8rem;
-  color: #666;
+  color: #b9c0dc;
+  background: #151c38;
 }
-
 .evidenceSource {
   font-size: 0.75rem;
-  color: #595959;
+  color: #b9c0dc;
+  background: #151c38;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-
 .guidanceNotice {
-  color: #5d4037;
-  background: #fff8e1;
-  border: 1px solid #ffe082;
+  color: #ffe9b3;
+  background: #2b2410;
+  border: 1px solid #ffd479;
   border-radius: 4px;
   padding: 0.5rem 0.75rem;
   font-size: 0.9rem;
   margin-bottom: 0.75rem;
 }
-
 .extractionError {
-  color: #c62828;
-  background: #ffebee;
-  border: 1px solid #ef9a9a;
+  color: #ffb3b3;
+  background: #3a1620;
+  border: 1px solid #ff8a8a;
   border-radius: 4px;
   padding: 0.5rem 0.75rem;
   font-size: 0.85rem;

@@ -1,91 +1,121 @@
 .container {
   padding: 1rem;
+  background: #0d1226;
+  color: #eceef8;
 }
-
 .heading {
   font-size: 1.1rem;
   font-weight: 600;
   margin-bottom: 0.75rem;
 }
-
 .cardGrid {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
 }
-
+/*
+ * A card is a found item (solid outline). A ghost is a missing, past-window or conflicting item:
+ * a dashed outline with a soft glow. The label text says the same thing, so colour and glow are
+ * never the only signal. Changes take 0.3 s at most and stop under prefers-reduced-motion.
+ */
 .card {
   padding: 0.75rem 1rem;
   border-radius: 6px;
-  border: 2px solid #ccc;
-  background: #fff;
-  transition: opacity 0.3s, border-color 0.3s;
+  border: 2px solid #5a6aa0;
+  background: #151c38;
+  color: #eceef8;
+  box-shadow: 0 0 0 rgba(159, 176, 255, 0);
+  transition: border-color 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease;
 }
-
 @media (prefers-reduced-motion: reduce) {
   .card {
     transition: none;
   }
 }
-
 .card--matched {
-  border-color: #4caf50;
-  opacity: 1;
+  border-color: #6fcf97;
+  background: #151c38;
 }
-
 .card--ghost {
   border-style: dashed;
-  border-color: #8a8fa8;
-  background: #f1f2f8;
-  color: #1a1a2e;
-  opacity: 1;
+  border-color: #9fb0ff;
+  background: #121936;
+  color: #eceef8;
+  box-shadow: 0 0 14px rgba(159, 176, 255, 0.35);
 }
-
 .card--optional {
   border-style: dotted;
-  border-color: #8a8fa8;
-  background: #ffffff;
-  color: #1a1a2e;
-  opacity: 1;
-}
-.card--optional .cardLabel {
-  color: #4a4f6a;
+  border-color: #8a93bd;
+  background: #151c38;
+  color: #eceef8;
 }
 .card--stale {
-  border-color: #ff9800;
-  opacity: 1;
+  border-style: dashed;
+  border-color: #ffb870;
+  background: #221b1f;
+  color: #eceef8;
+  box-shadow: 0 0 14px rgba(255, 184, 112, 0.3);
 }
-
 .card--contradiction {
-  border-color: #f44336;
-  opacity: 1;
+  border-style: dashed;
+  border-color: #ff8a8a;
+  background: #2a1420;
+  color: #eceef8;
+  box-shadow: 0 0 14px rgba(255, 138, 138, 0.3);
 }
-
+.cardLabelRow {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.25rem;
+}
+.glyph {
+  display: inline-flex;
+  flex: 0 0 auto;
+}
 .cardLabel {
   font-size: 0.75rem;
   font-weight: 700;
   text-transform: uppercase;
-  margin-bottom: 0.25rem;
 }
-
 .card--ghost .cardLabel {
-  color: #4a4f6a;
+  color: #c9d3ff;
+  background: #121936;
 }
-
+.card--optional .cardLabel {
+  color: #c9d3ff;
+  background: #151c38;
+}
 .card--stale .cardLabel {
-  color: #bf360c;
+  color: #ffcf9a;
+  background: #221b1f;
 }
-
 .card--contradiction .cardLabel {
-  color: #b71c1c;
+  color: #ffb3b3;
+  background: #2a1420;
 }
-
 .cardTitle {
   font-size: 0.9rem;
 }
-
 .expiryDate {
   font-size: 0.8rem;
-  color: #555;
+  color: #b9c0dc;
+  background: #221b1f;
   margin-top: 0.25rem;
+}
+/* A found item whose date or subject was not checked: a steady lantern, no flicker. */
+.lantern {
+  display: inline-block;
+  margin-top: 0.4rem;
+  padding: 0.1rem 0.5rem;
+  border: 1px solid #ffd479;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #ffd479;
+  background: #2b2410;
+}
+.lanternMark {
+  color: #ffd479;
+  background: #2b2410;
 }

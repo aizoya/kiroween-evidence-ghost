@@ -13,6 +13,7 @@ import { OfflineStatus } from './components/OfflineStatus.js';
 import { ReportView } from './components/ReportView.js';
 import { Announcer } from './components/Announcer.js';
 import { SampleStory } from './components/SampleStory.js';
+import { GhostGlyph } from './components/GhostGlyph.js';
 import { hasSample } from '../sample/marker.js';
 import { fill } from './i18n/fill.js';
 import { reportSummarySentence } from './reportSummary.js';
@@ -222,7 +223,12 @@ function AppInner() {
   return (
     <div className={styles.app}>
       <header className={styles.header} data-screen-only>
-        <h1 className={styles.appTitle}>{t.appTitle}</h1>
+        <h1 className={styles.appTitle}>
+          <span className={styles.headerGhost}>
+            <GhostGlyph size={28} />
+          </span>
+          {t.appTitle}
+        </h1>
         <div className={styles.headerControls}>
           <label htmlFor="pack-selector">{t.rulePackSelector.label}</label>
           <select id="pack-selector" value={selectedPackId} onChange={handlePackChange}>
@@ -278,7 +284,7 @@ function AppInner() {
       {view === 'work' && (
         <main ref={workRef} tabIndex={-1} aria-label={t.nav.work} className={styles.layout} data-screen-only>
           <DocumentsPanel key={resetKey} claimFile={claimFile} onChange={setClaimFile} rulePack={activePack} />
-          <GhostView result={result} rulePack={activePack} />
+          <GhostView result={result} rulePack={activePack} claim={claimFile} />
           <ReadinessPanel
             conditions={result?.readinessConditions ?? []}
             disclaimer={activePack.disclaimer}

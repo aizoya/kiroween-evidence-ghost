@@ -3,6 +3,7 @@
 A local-first, deterministic **evidence-readiness checker**. Drop in the documents for a claim file and it shows what is **missing**, **stale** or **contradictory**, and **what would make the file ready**. Rules live in editable JSON rule packs, each rule tied to a cited public source. Kiroween 2026 entry.
 
 - Live demo: https://ghost.aizoya.com
+- For judges: https://ghost.aizoya.com/judges/ (a 90-second guide; live once deployed)
 - Repo: https://github.com/aizoya/kiroween-evidence-ghost
 - License: Apache-2.0
 
@@ -92,4 +93,5 @@ Concept selection, global prior-art research, rules review and external reviews 
 - After Kiro's free credits ran out, **Claude (Anthropic) directly authored** a small set of follow-up changes through git commits (each carries a `Co-Authored-By: Claude` trailer): the FEMA decision-letter rule and rule-pack correction and one classifier keyword line (`1315d25`); a CSS fix making the "missing" cards readable and the header wrap on phones (`b654fb2`); a fallback that uses the file name when no subject can be extracted, with one UI test and the drop-zone hint text (`8d433cf`); the `package.json` license and description (`001a74e`); one regression test (`femaDeadline.test.ts`) and documentation. All other code is Kiro-generated.
 - Later changes after `8408a61` (intake fixes, photo capture and OCR, report and save) were written by the Kiro agent (Kiro IDE, model set to "Auto", so the exact model is not recorded) working from the specs in `/.kiro/specs/intake-fixes`, `capture-and-scan` and `report-and-save`, in a supervised mode where commands and file edits needed a person's approval. The git history is the authoritative record.
 - Later rounds (offline install and accessibility, the sample story, required/recommended/conditional rules, trust metadata, the validation harness, review fixes and the visual theme) were also written by the Kiro agent under the same approval mode. Claude wrote the task prompts in `docs/kiro-prompts/` and reviewed the results; Claude's own commits are the ones carrying the trailer above.
+- The judges page (`public/judges/`, served at `/judges/`) and the submission notes in `docs/submission/` (Devpost draft, video script, checklist) were written by Claude, not Kiro. They contain no application code.
 - Kiro agent hooks: two definitions exist in `/.kiro/hooks/` (rule-pack validation and forbidden wording on save). Their commands were run by hand; they have not been seen firing on their own. Details in `docs/KIRO_USE.md`. Not used: MCP servers, custom agents and powers.

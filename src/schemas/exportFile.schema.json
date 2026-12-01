@@ -52,9 +52,9 @@
         "guidance": { "type": "boolean" },
         "unverified": {
           "type": "array",
-          "maxItems": 2,
+          "maxItems": 3,
           "uniqueItems": true,
-          "items": { "enum": ["date", "subject"] }
+          "items": { "enum": ["date", "subject", "type"] }
         }
       }
     },

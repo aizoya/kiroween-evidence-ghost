@@ -4,17 +4,22 @@ import type { ClassificationResult } from '../intake/classify.js';
 export const LOW_OCR_CONFIDENCE = 70;
 
 export interface QualityAdjustedClassification extends ClassificationResult {
-  /** True when the text came from a low-confidence scan: check the date. */
+  /** True for any value read from a scan: the type was a guess from OCR text. */
+  typeUnverified: boolean;
+  /** True for any value read from a scan: check the date. */
   dateUnverified: boolean;
-  /** True when the text came from a low-confidence scan: check the subject. */
+  /** True for any value read from a scan: check the subject. */
   subjectUnverified: boolean;
   /** True when OCR confidence was below LOW_OCR_CONFIDENCE. */
   ocrLowConfidence: boolean;
 }
 
 /**
- * Lower the classification confidence and mark date and subject unverified when
- * OCR confidence is low. `ocrConfidence` is null for text that was not scanned.
+ * Everything read from a scan is unverified until the person edits or confirms it, however
+ * confident OCR was: the measurements in docs/VALIDATION.md show confident scans with wrong or
+ * missing values, and show the document type wrong with nothing to flag it. Low confidence still
+ * lowers the classification confidence and shows its own note. `ocrConfidence` is null for text
+ * that was not scanned (a text-layer PDF or a typed file): those values are not flagged.
  */
 export function applyOcrQuality(
   result: ClassificationResult,
@@ -24,8 +29,9 @@ export function applyOcrQuality(
   return {
     ...result,
     confidence: low ? 'low' : result.confidence,
-    dateUnverified: low,
-    subjectUnverified: low,
+    typeUnverified: ocrConfidence !== null,
+    dateUnverified: ocrConfidence !== null,
+    subjectUnverified: ocrConfidence !== null,
     ocrLowConfidence: low,
   };
 }

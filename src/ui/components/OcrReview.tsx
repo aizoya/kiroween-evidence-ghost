@@ -6,6 +6,7 @@ export interface ReviewLabels {
   warning: string;
   label: string;
   lowConfidence: string;
+  incomplete: string;
   empty: string;
   useText: string;
   discard: string;
@@ -15,6 +16,8 @@ interface Props {
   text: string;
   /** Mean OCR confidence 0..100, shown as a note when low. */
   lowConfidence: boolean;
+  /** Very little text came back for a page: part of it may have been missed. */
+  incomplete?: boolean;
   labels: ReviewLabels;
   onChange: (text: string) => void;
   onUse: () => void;
@@ -22,7 +25,7 @@ interface Props {
 }
 
 /** The scanned text, editable, shown before any rule runs. */
-export function OcrReview({ text, lowConfidence, labels, onChange, onUse, onDiscard }: Props) {
+export function OcrReview({ text, lowConfidence, incomplete = false, labels, onChange, onUse, onDiscard }: Props) {
   const areaRef = useRef<HTMLTextAreaElement>(null);
 
   // Move focus to the text so keyboard and screen reader users land on it.
@@ -39,6 +42,11 @@ export function OcrReview({ text, lowConfidence, labels, onChange, onUse, onDisc
       {lowConfidence && (
         <p className={styles.lowNote} role="note">
           {labels.lowConfidence}
+        </p>
+      )}
+      {incomplete && (
+        <p className={styles.lowNote} role="note" data-scan-incomplete>
+          {labels.incomplete}
         </p>
       )}
       {text.trim() === '' && <p className={styles.hint}>{labels.empty}</p>}

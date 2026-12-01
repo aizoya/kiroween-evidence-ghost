@@ -17,6 +17,12 @@ interface Props {
 const SYMBOL: Record<RequirementStatus, string> = { present: '✓', missing: '○', stale: '!', conflict: '✕' };
 /** A found requirement whose values were not checked gets no tick: a tick would read as confirmed. */
 const UNCHECKED_SYMBOL = '?';
+
+/** `text` without `sentence` at its start (and the space after it). Unchanged when it does not start with it. */
+export function withoutLeadingSentence(text: string, sentence: string): string {
+  const t = text.trim();
+  return t.startsWith(sentence) ? t.slice(sentence.length).trim() : t;
+}
 const STATUS_CLASS: Record<RequirementStatus, string> = {
   present: '',
   missing: styles.statusMissing,
@@ -33,6 +39,8 @@ export function ReportView({ model, headingRef }: Props) {
   const { lang } = useLang();
   const t = i18n[lang].report;
 
+  // The rule packs' disclaimers start with the same sentence as the bold label. Say it once.
+  const disclaimerRest = withoutLeadingSentence(model.pack.disclaimer?.[lang] ?? '', t.notOfficial);
   const statusLabel: Record<RequirementStatus, string> = {
     present: t.statusPresent,
     missing: t.statusMissing,
@@ -52,6 +60,7 @@ export function ReportView({ model, headingRef }: Props) {
     if (d.guidance) out.push(t.guidanceTag);
     if (d.unverified.includes('date')) out.push(t.dateNotChecked);
     if (d.unverified.includes('subject')) out.push(t.subjectNotChecked);
+    if (d.unverified.includes('type')) out.push(t.typeNotChecked);
     return out;
   };
 
@@ -75,7 +84,7 @@ export function ReportView({ model, headingRef }: Props) {
 
       <p className={styles.notOfficial}>
         <strong>{t.notOfficial}</strong>
-        {model.pack.disclaimer && <> {model.pack.disclaimer[lang]}</>}
+        {disclaimerRest && <> {disclaimerRest}</>}
       </p>
 
       <dl className={styles.facts}>

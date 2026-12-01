@@ -59,7 +59,16 @@ const addFiles = (input: HTMLInputElement, files: File[]) => fireEvent.change(in
 
 const abortError = () => Object.assign(new Error('cancelled'), { name: 'AbortError' });
 
+// The mocked page reads like a full page (the page text is padded), so the "scan may be incomplete"
+// note, which looks at how much text a page returned, stays out of tests about other things. That
+// note has its own tests below (ocrResultShort gives a page with almost no text).
+const FULL_PAGE = 'This sentence stands in for the rest of a full printed page of an ordinary letter. '.repeat(3);
 const ocrResult = (text: string, confidence: number): OcrResult => ({
+  text,
+  confidence,
+  pages: [{ text: `${text} ${FULL_PAGE}`, confidence }],
+});
+const ocrResultShort = (text: string, confidence: number): OcrResult => ({
   text,
   confidence,
   pages: [{ text, confidence }],
@@ -401,8 +410,10 @@ describe('reading text from the pages', () => {
       pageNames: ['page-a.jpg', 'page-b.jpg', 'page-c.jpg'],
     });
     expect(item.guidance).toBeUndefined();
-    // The scan found no date, so today's date stands in and is recorded as unchecked.
-    expect(item.unverified).toEqual(['date']);
+    // The scan found no date, so today's date stands in and is recorded as unchecked. Everything
+    // read from a scan is unchecked until the person edits or marks it (Task 08), so the subject
+    // and the type are recorded as unchecked too. (This used to expect only ['date'].)
+    expect(item.unverified).toEqual(['date', 'subject', 'type']);
   });
 
   it('records that a low-quality scan has an unchecked date and subject', async () => {
@@ -415,7 +426,8 @@ describe('reading text from the pages', () => {
     await user.click(await screen.findByRole('button', { name: en.capture.useText }));
     await user.click(await screen.findByRole('button', { name: en.documentsPanel.confirmButton }));
     const item = (onChange.mock.calls[0][0] as ClaimFile).evidence[0];
-    expect(item.unverified).toEqual(['date', 'subject']);
+    // Date and subject as before; the type is now recorded as unchecked as well (Task 08).
+    expect(item.unverified).toEqual(['date', 'subject', 'type']);
     expect(item.pageCount).toBe(1);
     expect(item.pageNames).toBeUndefined(); // one photo needs no list
   });
@@ -431,7 +443,8 @@ describe('reading text from the pages', () => {
     await user.click(await screen.findByRole('button', { name: /Use photo date/ }));
     await user.click(screen.getByRole('button', { name: en.documentsPanel.confirmButton }));
     const item = (onChange.mock.calls[0][0] as ClaimFile).evidence[0];
-    expect(item).toMatchObject({ date: '2024-09-20', unverified: ['date'] });
+    // The photo date is unchecked, and so are the subject and the type read from the scan (Task 08).
+    expect(item).toMatchObject({ date: '2024-09-20', unverified: ['date', 'subject', 'type'] });
   });
 
   it('a guidance document is recorded as guidance, with its page count from the PDF', async () => {
@@ -488,15 +501,18 @@ describe('scan quality', () => {
 
     expect(await screen.findByLabelText(en.documentsPanel.dateLabel)).toHaveValue('2024-03-03');
     expect(screen.getByText('Test Person')).toBeInTheDocument();
-    expect(screen.getAllByText(en.capture.unverified)).toHaveLength(2); // date and subject
+    expect(screen.getAllByText(en.capture.unverified)).toHaveLength(3); // type, date and subject (type added in Task 08)
     expect(screen.getByText(en.capture.lowScanNote)).toBeInTheDocument();
   });
 
-  it('good OCR confidence: no unverified tags and no notes', async () => {
+  it('good OCR confidence: no notes, but type, date and subject still need the person\'s eye', async () => {
+    // Task 08: this used to expect no unverified tags. High confidence does not make a scan right
+    // (docs/VALIDATION.md has confident scans with wrong or missing values), so everything read
+    // from a scan is flagged until it is edited or marked as checked. The notes stay absent.
     const { user } = await scanWith(91);
     await user.click(await screen.findByRole('button', { name: en.capture.useText }));
     await screen.findByLabelText(en.documentsPanel.dateLabel);
-    expect(screen.queryByText(en.capture.unverified)).not.toBeInTheDocument();
+    expect(screen.getAllByText(en.capture.unverified)).toHaveLength(3);
     expect(screen.queryByRole('note')).not.toBeInTheDocument();
   });
 });
@@ -524,7 +540,8 @@ describe('photo date from EXIF', () => {
     await user.click(offer);
     expect(date.value).toBe('2024-09-20');
     expect(screen.getByText(en.capture.photoDateTag)).toBeInTheDocument();
-    expect(screen.getByText(en.capture.unverified)).toBeInTheDocument();
+    // The date, the type and the subject are all unchecked (Task 08); the date's tag sits in the date row.
+    expect(screen.getAllByText(en.capture.unverified).length).toBeGreaterThanOrEqual(1);
     expect(screen.queryByRole('button', { name: /Use photo date/ })).not.toBeInTheDocument();
   });
 
@@ -533,7 +550,10 @@ describe('photo date from EXIF', () => {
     await user.click(await screen.findByRole('button', { name: /Use photo date/ }));
     fireEvent.change(screen.getByLabelText(en.documentsPanel.dateLabel), { target: { value: '2024-10-01' } });
     expect(screen.queryByText(en.capture.photoDateTag)).not.toBeInTheDocument();
-    expect(screen.queryByText(en.capture.unverified)).not.toBeInTheDocument();
+    // Typing the date clears the date's tag only: the type and the subject are still unchecked (Task 08).
+    const dateRow = screen.getByLabelText(en.documentsPanel.dateLabel).nextElementSibling;
+    expect(dateRow?.textContent ?? '').not.toContain(en.capture.unverified);
+    expect(screen.queryByRole('button', { name: new RegExp(`Mark as checked: ${en.documentsPanel.dateLabel}`) })).not.toBeInTheDocument();
   });
 
   it('never shows location data', async () => {
@@ -587,6 +607,138 @@ describe('PDF and text intake', () => {
   });
 });
 
+describe('scan trust (Task 08)', () => {
+  const LETTER = 'Decision letter\nRe: Sample decision letter\nName: Sample Applicant\nDate of decision: February 24, 2026';
+  async function scan(result: OcrResult) {
+    const user = userEvent.setup();
+    vi.mocked(runOcr).mockResolvedValue(result);
+    const utils = renderPanel();
+    addFiles(utils.input, [jpeg('scan.jpg')]);
+    await screen.findByRole('heading', { name: 'Pages (1)' });
+    await user.click(screen.getByRole('button', { name: en.capture.readText }));
+    return { user, ...utils };
+  }
+
+  it('regression: a confident scan that returned very little text says it may be incomplete (the shadowed letters)', async () => {
+    // What en-shadow gave: 3 lines, confidence high, nothing lost that OCR knew about.
+    const shadow = 'Not a real person, case or letter.\nletter a person\nscanning.';
+    const { user } = await scan(ocrResultShort(shadow, 93));
+    const review = await screen.findByRole('note');
+    expect(review).toHaveTextContent(en.capture.scanIncompleteNote);
+    expect(document.querySelectorAll('[data-scan-incomplete]').length).toBe(1);
+    await user.click(screen.getByRole('button', { name: en.capture.useText }));
+    await screen.findByLabelText(en.documentsPanel.dateLabel);
+    // The note travels with the item to the next step.
+    expect(screen.getByText(en.capture.scanIncompleteNote)).toBeInTheDocument();
+    // The low-quality note is a different thing and is not shown for a confident scan.
+    expect(screen.queryByText(en.capture.lowScanNote)).not.toBeInTheDocument();
+  });
+
+  it('a full page of text gets no incomplete-scan note', async () => {
+    const { user } = await scan(ocrResult(LETTER, 93));
+    await user.click(await screen.findByRole('button', { name: en.capture.useText }));
+    await screen.findByLabelText(en.documentsPanel.dateLabel);
+    expect(document.querySelector('[data-scan-incomplete]')).toBeNull();
+  });
+
+  it('a multi-page scan where one page is nearly empty gets the note', async () => {
+    const user = userEvent.setup();
+    vi.mocked(runOcr).mockResolvedValue({
+      text: `${LETTER}\n\n.`,
+      confidence: 90,
+      pages: [
+        { text: `${LETTER} ${FULL_PAGE}`, confidence: 90 },
+        { text: '.', confidence: 20 },
+      ],
+    });
+    const { input } = renderPanel();
+    addFiles(input, [jpeg('a.jpg'), jpeg('b.jpg')]);
+    await screen.findByRole('heading', { name: 'Pages (2)' });
+    await user.click(screen.getByRole('button', { name: en.capture.readText }));
+    expect(await screen.findByText(en.capture.scanIncompleteNote)).toBeInTheDocument();
+  });
+
+  it('the incomplete-scan note is in Ukrainian too', async () => {
+    const { user } = await scan(ocrResultShort('letter a person', 93));
+    await user.click(screen.getByRole('button', { name: 'switch-lang' }));
+    expect(await screen.findByText(uk.capture.scanIncompleteNote)).toBeInTheDocument();
+  });
+
+  it('every value read from a scan, the type included, says "Needs your eye" until it is edited or marked checked', async () => {
+    const { user } = await scan(ocrResult(LETTER, 97));
+    await user.click(await screen.findByRole('button', { name: en.capture.useText }));
+    await screen.findByLabelText(en.documentsPanel.dateLabel);
+    expect(screen.getAllByText(en.capture.unverified)).toHaveLength(3);
+    // Marking one as checked clears only that one.
+    await user.click(screen.getByRole('button', { name: `Mark as checked: ${en.documentsPanel.typeLabel}` }));
+    expect(screen.getAllByText(en.capture.unverified)).toHaveLength(2);
+    await user.click(screen.getByRole('button', { name: `Mark as checked: ${en.documentsPanel.subjectLabel}` }));
+    expect(screen.getAllByText(en.capture.unverified)).toHaveLength(1);
+    // Editing the date clears the date's own tag.
+    fireEvent.change(screen.getByLabelText(en.documentsPanel.dateLabel), { target: { value: '2026-02-25' } });
+    expect(screen.queryByText(en.capture.unverified)).not.toBeInTheDocument();
+  });
+
+  it('regression (Codex P2): when no subject was read, the subject still shows "Needs your eye" and can be marked checked', async () => {
+    // No Re/Subject/Name label, so no subject is extracted and the file name stands in.
+    const noSubject = 'utility bill for primary residence\nDate of letter: 2026-02-24';
+    const { user, onChange } = await scan(ocrResult(noSubject, 97));
+    await user.click(await screen.findByRole('button', { name: en.capture.useText }));
+    await screen.findByLabelText(en.documentsPanel.dateLabel);
+    // all three tags are there, including the subject's
+    expect(screen.getAllByText(en.capture.unverified)).toHaveLength(3);
+    const subjectButton = screen.getByRole('button', { name: `Mark as checked: ${en.documentsPanel.subjectLabel}` });
+    // the value shown is the one that will be recorded: the file name
+    expect(subjectButton.parentElement).toHaveTextContent(`${en.documentsPanel.subjectLabel}: scan.jpg`);
+    await user.click(subjectButton);
+    expect(screen.getAllByText(en.capture.unverified)).toHaveLength(2);
+    await user.click(screen.getByRole('button', { name: `Mark as checked: ${en.documentsPanel.typeLabel}` }));
+    await user.click(screen.getByRole('button', { name: en.documentsPanel.confirmButton }));
+    const item = (onChange.mock.calls[0][0] as ClaimFile).evidence[0];
+    expect(item.subject).toBe('scan.jpg');
+    // subject and type were marked checked; the date was read from the scan and is still unchecked
+    expect(item.unverified).toEqual(['date']);
+  });
+
+  it('changing the type clears the type tag', async () => {
+    const { user } = await scan(ocrResult(LETTER, 97));
+    await user.click(await screen.findByRole('button', { name: en.capture.useText }));
+    expect(await screen.findAllByText(en.capture.unverified)).toHaveLength(3);
+    await user.selectOptions(screen.getByLabelText(en.documentsPanel.typeLabel), 'proof_of_identity');
+    expect(screen.getAllByText(en.capture.unverified)).toHaveLength(2);
+  });
+
+  it('the item that is added keeps what was not checked, so the report says "Needs your eye"', async () => {
+    const { user, onChange } = await scan(ocrResult(LETTER, 97));
+    await user.click(await screen.findByRole('button', { name: en.capture.useText }));
+    await user.click(await screen.findByRole('button', { name: `Mark as checked: ${en.documentsPanel.typeLabel}` }));
+    await user.click(screen.getByRole('button', { name: en.documentsPanel.confirmButton }));
+    const item = (onChange.mock.calls[0][0] as ClaimFile).evidence[0];
+    expect(item.unverified).toEqual(['date', 'subject']); // type was marked checked; date and subject were not
+  });
+
+  it('the mark-as-checked buttons have names, and are in Ukrainian too', async () => {
+    const { user } = await scan(ocrResult(LETTER, 97));
+    await user.click(await screen.findByRole('button', { name: en.capture.useText }));
+    await screen.findByLabelText(en.documentsPanel.dateLabel);
+    for (const field of [en.documentsPanel.typeLabel, en.documentsPanel.dateLabel, en.documentsPanel.subjectLabel]) {
+      expect(screen.getByRole('button', { name: `Mark as checked: ${field}` })).toBeInTheDocument();
+    }
+    await user.click(screen.getByRole('button', { name: 'switch-lang' }));
+    expect(screen.getAllByText(uk.capture.unverified)).toHaveLength(3);
+    expect(screen.getByRole('button', { name: `Позначити як перевірене: ${uk.documentsPanel.typeLabel}` })).toBeInTheDocument();
+  });
+
+  it('values from a text file are not flagged and get no scan notes (unchanged)', async () => {
+    vi.mocked(extractText).mockResolvedValue('utility bill for primary residence\nName: Sample Applicant\nDate of letter: 2026-02-24');
+    const { input } = renderPanel();
+    addFiles(input, [new File(['x'], 'note.txt', { type: 'text/plain' })]);
+    await screen.findByLabelText(en.documentsPanel.typeLabel);
+    expect(screen.queryByText(en.capture.unverified)).not.toBeInTheDocument();
+    expect(document.querySelector('[data-scan-incomplete]')).toBeNull();
+    expect(screen.queryByRole('button', { name: /Mark as checked/ })).not.toBeInTheDocument();
+  });
+});
 describe('keyboard access', () => {
   it('opens the file picker from the drop zone with Enter and Space', async () => {
     const user = userEvent.setup();

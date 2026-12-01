@@ -23,7 +23,7 @@ export interface DocumentRef {
   pageCount: number | null;
   pageNames: string[];
   guidance: boolean;
-  unverified: Array<'date' | 'subject'>;
+  unverified: Array<'date' | 'subject' | 'type'>;
   /** This document is past its window, which ended on this date. */
   windowEnds?: string;
 }

@@ -458,6 +458,8 @@ try {
   const reportRead = await readPdf(reportPdf);
   check('Chrome made a PDF of the report', reportPdf.subarray(0, 5).toString() === '%PDF-' && reportRead.pages >= 1, `${reportPdf.length} bytes, ${reportRead.pages} page(s)`);
   check('the PDF holds the report text', ['Evidence readiness report', 'Example rules, not official.', 'FEMA Individual Assistance', 'fema_8_tips_appealing_decision.pdf', '3 pages'].every(s => reportRead.text.includes(s)));
+  check('the printed report says "Example rules, not official." once, not twice',
+    reportRead.text.split('Example rules, not official.').length - 1 === 1, `${reportRead.text.split('Example rules, not official.').length - 1} time(s)`);
   check('the PDF lists what the pack does not check, and the helpful-not-required section',
     ['What this pack does not check', 'Helpful, not required', 'Check whether this applies to you'].every(s => reportRead.text.includes(s)));
   check('the PDF has no made-up "last read" date (the FEMA pack has none)', !/last read/.test(reportRead.text));
@@ -690,11 +692,14 @@ try {
       await page.clickButton('Use this text');
       await page.waitFor('!!document.querySelector("#pending-type")', 'pending item', 30000);
       const read = await page.evaluate(`(() => {
-        const tagAfter = el => !!el && [...el.querySelectorAll('span')].some(s => s.textContent.trim() === 'unverified');
+        const tagAfter = el => !!el && [...el.querySelectorAll('span')].some(s => s.textContent.trim() === 'Needs your eye');
         const dateEl = document.querySelector('#pending-date');
+        const typeEl = document.querySelector('#pending-type');
         const label = [...document.querySelectorAll('span')].find(s => s.textContent === 'Subject: ');
         return {
-          type: document.querySelector('#pending-type').value,
+          type: typeEl.value,
+          typeFlag: tagAfter(typeEl.nextElementSibling),
+          incomplete: !!document.querySelector('[data-scan-incomplete]'),
           date: dateEl.value,
           dateFlag: tagAfter(dateEl.nextElementSibling),
           subject: label ? label.nextElementSibling.textContent : '',
@@ -703,6 +708,8 @@ try {
         };
       })()`);
       Object.assign(row, read);
+      // With no subject read, the panel shows the file name that will be recorded. That is "not read".
+      if (row.subject === `${img.id}.png`) row.subject = '';
       row.status = 'read';
     } catch (e) {
       row.status = 'no result';
@@ -718,8 +725,8 @@ try {
     fields.push(['subject', norm(row.subject) === norm(want.subject), row.subject || '(empty)']);
     row.right = fields.filter(f => f[1]).map(f => f[0]);
     row.wrong = fields.filter(f => !f[1]).map(f => ({ field: f[0], read: f[2] }));
-    row.flagged = [row.dateFlag ? 'date' : null, row.subjectFlag ? 'subject' : null].filter(Boolean);
-    row.silentWrong = row.wrong.filter(w => !row.flagged.includes(w.field) && w.field !== 'type').map(w => w.field);
+    row.flagged = [row.typeFlag ? 'type' : null, row.dateFlag ? 'date' : null, row.subjectFlag ? 'subject' : null].filter(Boolean);
+    row.silentWrong = row.wrong.filter(w => !row.flagged.includes(w.field)).map(w => w.field);
     console.log(`     ${img.id}: right [${row.right}] wrong [${row.wrong.map(w => `${w.field}=${w.read}`)}] flagged [${row.flagged}] ${row.ms ?? '-'} ms`);
     await page.close();
   }

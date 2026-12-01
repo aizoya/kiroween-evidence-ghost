@@ -7,6 +7,7 @@ import * as pdfjsLib from 'pdfjs-dist';
 // Importing this module runs the code that points pdf.js at its bundled worker.
 import '../intake/extract.js';
 import type { Rotation } from './exif.js';
+import { preprocessRgbaInPlace } from './preprocess.js';
 import {
   OCR_MAX_SIDE,
   fitWithin,
@@ -16,6 +17,11 @@ import {
   type PdfjsLike,
 } from './raster.js';
 
+/**
+ * Whether tray pages are thresholded before OCR. Kept only if the validation harness shows it
+ * helps (docs/VALIDATION.md has the before and after).
+ */
+export const PREPROCESS_BEFORE_OCR = true;
 export const domCanvas: CanvasFactory = (width, height) => {
   const canvas = document.createElement('canvas');
   canvas.width = width;
@@ -72,6 +78,13 @@ export async function renderPageToBlob(page: { blob: Blob; rotation: Rotation })
     ctx.translate(t.tx, t.ty);
     ctx.rotate(t.angle);
     ctx.drawImage(image.source, 0, 0, scaled.width, scaled.height);
+    if (PREPROCESS_BEFORE_OCR) {
+      // Local contrast: a shadow across the page must not wipe out the text under it (preprocess.ts).
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      preprocessRgbaInPlace(pixels.data, canvas.width, canvas.height);
+      ctx.putImageData(pixels, 0, 0);
+    }
     return await new Promise<Blob>((resolve, reject) => {
       canvas.toBlob(blob => (blob ? resolve(blob) : reject(new Error('Could not encode the page'))), 'image/png');
     });

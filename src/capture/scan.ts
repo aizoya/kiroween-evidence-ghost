@@ -22,6 +22,8 @@ export interface ScanResult {
   /** Mean OCR confidence 0..100, or null when the text came from the text layer. */
   confidence: number | null;
   pages: number;
+  /** The text of each scanned page, in order. Empty when the text came from the text layer. */
+  pageTexts: string[];
 }
 
 export function isPdfFile(file: Pick<File, 'name' | 'type'>): boolean {
@@ -35,11 +37,17 @@ export async function extractWithOcrFallback(
 ): Promise<ScanResult> {
   const text = await deps.extractText(file);
   if (!isPdfFile(file) || text.trim().length >= MIN_TEXT_LAYER_CHARS) {
-    return { text, source: 'text-layer', confidence: null, pages: 0 };
+    return { text, source: 'text-layer', confidence: null, pages: 0, pageTexts: [] };
   }
   const images = await deps.rasterize(file);
   const result = await deps.ocr(images, lang);
-  return { text: result.text, source: 'ocr', confidence: result.confidence, pages: result.pages.length };
+  return {
+    text: result.text,
+    source: 'ocr',
+    confidence: result.confidence,
+    pages: result.pages.length,
+    pageTexts: result.pages.map(p => p.text),
+  };
 }
 
 export type { OcrProgress };

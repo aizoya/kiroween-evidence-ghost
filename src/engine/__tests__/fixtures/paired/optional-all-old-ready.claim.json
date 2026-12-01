@@ -1,0 +1,47 @@
+{
+  "claimType": "fema-individual-assistance",
+  "evidence": [
+    {
+      "type": "proof_of_occupancy",
+      "date": "2026-08-10",
+      "source": "synthetic-utility-bill.pdf",
+      "subject": "SYNTHETIC test person (invented, not a real claim)"
+    },
+    {
+      "type": "proof_of_ownership",
+      "date": "2026-03-05",
+      "source": "synthetic-deed.pdf",
+      "subject": "SYNTHETIC test person (invented, not a real claim)"
+    },
+    {
+      "type": "decision_letter",
+      "date": "2026-11-10",
+      "source": "synthetic-decision-letter.pdf",
+      "subject": "SYNTHETIC test person (invented, not a real claim)"
+    },
+    {
+      "type": "insurance_document",
+      "date": "2019-01-15",
+      "source": "synthetic-insurance-denial.pdf",
+      "subject": "SYNTHETIC test person (invented, not a real claim)"
+    },
+    {
+      "type": "proof_of_identity",
+      "date": "2015-06-01",
+      "source": "synthetic-id-card.jpg",
+      "subject": "SYNTHETIC test person (invented, not a real claim)"
+    },
+    {
+      "type": "third_party_authorization",
+      "date": "2020-02-02",
+      "source": "synthetic-authorization.pdf",
+      "subject": "SYNTHETIC test person (invented, not a real claim)"
+    },
+    {
+      "type": "appeal_support",
+      "date": "2018-07-07",
+      "source": "synthetic-repair-estimate.pdf",
+      "subject": "SYNTHETIC test person (invented, not a real claim)"
+    }
+  ]
+}

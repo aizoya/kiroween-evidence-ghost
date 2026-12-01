@@ -24,7 +24,7 @@ This file reports what happened when the app read **synthetic, degraded images**
 
 ## Results (Task 08 as shipped)
 
-Measured during Task 08 at commit `8bb60236b935` (PR #8), clean working tree. Google Chrome (headless), as installed on the test Mac. Raw rows: `docs/validation-data/task08-final.json`. This file was last written at `7c298703ebc1` ("feat(ocr): straighten tilted photos before OCR; real-document results in VALIDATION.md; experiment hook removed (Task 09 C, D)").
+Measured during Task 08 at commit `8bb60236b935` (PR #8), clean working tree. Google Chrome (headless), as installed on the test Mac. Raw rows: `docs/validation-data/task08-final.json`. This file was last written at `beb07fefcd21` ("data(validation): real-document results remeasured on the fixed variants (Codex P2, PR #10)").
 
 | Image | Degradation | Fields read right | Fields wrong | Flagged "Needs your eye" | Low-quality note | Incomplete note | OCR time |
 |---|---|---|---|---|---|---|---|
@@ -117,25 +117,27 @@ Buckets, per field: **right** (the read value equals the truth; for a truth of "
 
 ### Totals
 
-| | App at the start of Task 09 | App as shipped in Task 09 |
+"Start" is the app at the start of Task 09, measured on the faulty variants (see the correction under "What these real pages show"). "Shipped" is the Task 11 build on the remade variants. The two columns differ in the images as well as the app.
+
+| | App at the start of Task 09 (faulty variants) | App as shipped (Task 11 build, remade variants) |
 |---|---|---|
 | Images run | 198 | 198 |
 | Fields scored | 506 | 506 |
-| Right | 446 (88%) | 449 (89%) |
-| Wrong, flagged "Needs your eye" | 55 | 52 |
+| Right | 446 (88%) | 457 (90%) |
+| Wrong, flagged "Needs your eye" | 55 | 46 |
 | **Wrong, not flagged (worst case)** | **0** | **0** |
-| Not read | 5 | 5 |
+| Not read | 5 | 3 |
 | Images with no result (the app failed) | 0 | 0 |
 | Images that showed the "may be incomplete" note | 0 | 0 |
-| Images that showed the low-quality note | 90 | 90 |
+| Images that showed the low-quality note | 90 | 55 |
 
 ### By field
 
 | Field | Start: right | Start: wrong flagged | Start: wrong unflagged | Start: not read | Shipped: right | Shipped: wrong flagged | Shipped: wrong unflagged | Shipped: not read |
 |---|---|---|---|---|---|---|---|---|
-| type | 72 of 110 | 38 | 0 | 0 | 72 of 110 | 38 | 0 | 0 |
-| date | 181 of 198 | 17 | 0 | 0 | 184 of 198 | 14 | 0 | 0 |
-| subject | 193 of 198 | 0 | 0 | 5 | 193 of 198 | 0 | 0 | 5 |
+| type | 72 of 110 | 38 | 0 | 0 | 80 of 110 | 30 | 0 | 0 |
+| date | 181 of 198 | 17 | 0 | 0 | 182 of 198 | 16 | 0 | 0 |
+| subject | 193 of 198 | 0 | 0 | 5 | 195 of 198 | 0 | 0 | 3 |
 
 ### By degradation
 
@@ -147,38 +149,38 @@ Buckets, per field: **right** (the read value equals the truth; for a truth of "
 | rot5 | 40 of 46 (87%) | 42 of 46 (91%) |
 | skew | 42 of 46 (91%) | 42 of 46 (91%) |
 | blur | 40 of 46 (87%) | 40 of 46 (87%) |
-| shadow | 44 of 46 (96%) | 44 of 46 (96%) |
-| lowlight | 35 of 46 (76%) | 35 of 46 (76%) |
+| shadow | 44 of 46 (96%) | 43 of 46 (93%) |
+| lowlight | 35 of 46 (76%) | 42 of 46 (91%) |
 | jpeg40 | 43 of 46 (93%) | 43 of 46 (93%) |
 | down1280 | 42 of 46 (91%) | 42 of 46 (91%) |
-| combined | 35 of 46 (76%) | 35 of 46 (76%) |
+| combined | 35 of 46 (76%) | 37 of 46 (80%) |
 
 ### By page
 
 | Page | Start: right | Shipped: right | Wrong on the clean text layer already? |
 |---|---|---|---|
 | fema_8_tips_appealing_decision-p1 | 31 of 33 | 31 of 33 | no |
-| fema_8_tips_appealing_decision-p2 | 23 of 33 | 23 of 33 | yes |
-| fema_8_tips_appealing_decision-p3 | 31 of 33 | 31 of 33 | no |
-| fema_how_to_appeal_631239-p1 | 31 of 33 | 31 of 33 | no |
-| fema_how_to_appeal_631239-p2 | 28 of 33 | 28 of 33 | no |
+| fema_8_tips_appealing_decision-p2 | 23 of 33 | 22 of 33 | yes |
+| fema_8_tips_appealing_decision-p3 | 31 of 33 | 32 of 33 | no |
+| fema_how_to_appeal_631239-p1 | 31 of 33 | 32 of 33 | no |
+| fema_how_to_appeal_631239-p2 | 28 of 33 | 31 of 33 | no |
 | fema_ia_decision_appeal_scenario-p1 | 18 of 33 | 19 of 33 | no |
-| fema_print_decision_letter_source_696902-p1 | 31 of 33 | 31 of 33 | no |
-| fema_print_decision_letter_source_696902-p2 | 31 of 33 | 31 of 33 | no |
-| fema_six_tips_appealing_684801-p1 | 31 of 33 | 31 of 33 | no |
-| fema_six_tips_appealing_684801-p2 | 31 of 33 | 31 of 33 | no |
+| fema_print_decision_letter_source_696902-p1 | 31 of 33 | 33 of 33 | no |
+| fema_print_decision_letter_source_696902-p2 | 31 of 33 | 32 of 33 | no |
+| fema_six_tips_appealing_684801-p1 | 31 of 33 | 33 of 33 | no |
+| fema_six_tips_appealing_684801-p2 | 31 of 33 | 32 of 33 | no |
 | rd4u_claim_form_a3_1_en-p1 | 22 of 22 | 22 of 22 | no |
 | rd4u_claim_form_a3_1_en-p3 | 21 of 22 | 21 of 22 | yes |
 | rd4u_claim_form_a3_1_en-p5 | 19 of 22 | 21 of 22 | yes |
 | rd4u_claim_form_a3_1_uk-p1 | 22 of 22 | 22 of 22 | no |
-| rd4u_claim_form_a3_1_uk-p3 | 16 of 22 | 16 of 22 | yes |
+| rd4u_claim_form_a3_1_uk-p3 | 16 of 22 | 14 of 22 | yes |
 | rd4u_claim_form_a3_1_uk-p5 | 16 of 22 | 16 of 22 | yes |
 | rd4u_a3_1_faq_page_uk_printed-p1 | 22 of 22 | 22 of 22 | no |
 | rd4u_a3_1_faq_page_uk_printed-p2 | 22 of 22 | 22 of 22 | no |
 
 ### Wrong without a flag
 
-None in this run: 52 wrong values were read and every one carried "Needs your eye". That is by construction, not a measurement of the reader: since Task 08 the app flags every value read from a scan, so a wrong value cannot be unflagged unless the person marks it as checked, which the harness never does. What this count cannot tell you is whether a person who sees "Needs your eye" on every field still looks at each one.
+None in this run: 46 wrong values were read and every one carried "Needs your eye". That is by construction, not a measurement of the reader: since Task 08 the app flags every value read from a scan, so a wrong value cannot be unflagged unless the person marks it as checked, which the harness never does. What this count cannot tell you is whether a person who sees "Needs your eye" on every field still looks at each one.
 
 ### Ideas tried
 
@@ -204,7 +206,8 @@ Full set (all 198 images):
 |---|---|---|---|---|---|---|
 | `preprocess on (the start of Task 09)` | 446 of 506 (88%) | 55 | 0 | 5 | 0 / 0 | start |
 | `preprocess off` | 443 of 506 (88%) | 58 | 0 | 5 | 7 / 10 | floor: everything kept had to beat this |
-| `preprocess on, deskew on` | 449 of 506 (89%) | 52 | 0 | 5 | 3 / 0 | KEPT (shipped) |
+| `preprocess on, deskew on` | 449 of 506 (89%) | 52 | 0 | 5 | 3 / 0 | KEPT (Task 09 build; measured on the faulty variants, see the correction below) |
+| `preprocess on, deskew on, variants remade from a fresh render (Task 11 build 676fc7b)` | 457 of 506 (90%) | 46 | 0 | 3 | 14 / 3 | SHIPPED: the current measurement |
 | `preprocess on, minSide 2200` | 449 of 506 (89%) | 52 | 0 | 5 | 7 / 4 | dropped (same total as deskew, but 4 images worse than the start; deskew had none; the two together were not run on the full set) |
 | `preprocess on, psm 4` | 448 of 506 (89%) | 53 | 0 | 5 | 11 / 8 | dropped (8 images worse, letters 28 to 25) |
 | `preprocess on, psm 4, deskew on` | 448 of 506 (89%) | 53 | 0 | 5 | 7 / 6 | dropped (below deskew alone, 6 images worse than the start) |
@@ -214,12 +217,13 @@ Full set (all 198 images):
 
 ### What these real pages show
 
-- **Thresholding and straightening help a little; nothing helped a lot.** Shipped: 449 of 506 fields right, against 446 at the start of Task 09 and 443 with no thresholding. The gain is 3 images, all tilted pages where a date was no longer misread, and no image got worse. On the invented letters the same setting gave 29 of 42 (Task 08: 28).
+- **Correction (Task 11, after an automated review of PR #10).** In Task 09 every variant of a page at the same DPI was cut from one cached render, and blur, noise and shadow change the image they are given. So the shadow, low-light, JPEG-40 and combined images also carried damage from the variants made before them. `scripts/make-real-doc-images.mjs` now makes each variant from a fresh copy, and a test checks it. The images were remade and run 8 was run again: **457 of 506 right**, against 449 on the faulty images. That rerun used the Task 11 build (`676fc7b`), so it also includes the Task 10 changes (a hard photo is read twice, and disagreeing dates leave the date empty). The two causes are not separated. The clean, rotated, skewed, blurred and downscaled images (126) and the JPEG-40 images scored exactly as before; the changes are all in shadow (44 to 43 of 46), low light (35 to 42) and combined (35 to 37). Everything else in this section measured before the fix (the start column, the no-thresholding floor and every idea tried) used the faulty images and was **not** run again, so the start-to-shipped difference mixes the fix with the settings.
+- **Thresholding and straightening help a little; nothing helped a lot.** On the faulty images: 449 of 506 with straightening, 446 at the start of Task 09 and 443 with no thresholding. The gain was 3 images, all tilted pages where a date was no longer misread, and no image got worse. On the invented letters the same setting gave 29 of 42 (Task 08: 28).
 - **The clean pages decide most of the result.** The two clean renders of every page scored 84 of 92 with every setting tried. The 8 misses are not scan errors: on the clean text layer the app already types the 8 Tips page 2 as proof of ownership, and reads 24 February 2022 (the invasion date in the text of the RD4U form) as the document's date. Better scanning cannot fix a classifier that is wrong on perfect text.
-- **The worst variants are low light and the combined bad photo** (35 of 46 each at the start). Every image in those groups, and every blurred, shadowed and JPEG-40 image, showed the low-quality note. No image showed the may-be-incomplete note: real pages are dense, and even bad reads returned over 100 letters.
+- **The worst variant is the combined bad photo** (37 of 46 shipped), then blur (40 of 46). Every blurred, low-light and combined image showed the low-quality note; 1 of 18 JPEG-40 images and no shadowed image did. (On the faulty images every shadowed and JPEG-40 image showed it too, because they had inherited the blur.) No image showed the may-be-incomplete note: real pages are dense, and even bad reads returned over 100 letters.
 - **A wrong value is never unflagged here, by design.** Since Task 08 every value read from a scan carries "Needs your eye" until the person marks it, so this harness, which never marks anything, cannot produce an unflagged wrong value. The real question, whether people still check when every field is flagged, is not measured.
-- **The type is the weakest field** (72 of 110 right, at the start and shipped). Degraded FEMA fact sheets are often typed as proof of occupancy, because the words "utility bills" and "lease" appear in their text. The column page-segmentation mode raised the type to 78 of 110 but cost dates (177 of 198 against 184) and made 8 images worse, so it was not kept.
-- **How the shipped column was measured.** All run-8 numbers come from one experiment build (commit fd24c91) in which each setting was switched on through a temporary test hook. The shipped code sets thresholding and straightening as its defaults and has no hook; run 8 was not re-run on that final build, because it takes about an hour. The invented letters were re-run on the final build in the release gate (see the Task 09 letters line below).
+- **The type is still the weakest field** (80 of 110 right shipped; 72 on the faulty images, at the start and with straightening). Degraded FEMA fact sheets are often typed as proof of occupancy, because the words "utility bills" and "lease" appear in their text. On the faulty images the column page-segmentation mode raised the type to 78 of 110 but cost dates (177 of 198 against 184) and made 8 images worse, so it was not kept. Dates shipped: 182 of 198 right (184 on the faulty images).
+- **How each column was measured.** The start column and every idea tried come from one experiment build (commit fd24c91) in which each setting was switched on through a temporary test hook, on the faulty images. The shipped column is run 8 on the remade images with the Task 11 build (`676fc7b`), which sets thresholding and straightening as defaults and has no hook. The invented letters were re-run on the Task 09 build in its release gate (see the Task 09 letters line below).
 - **OCR time was not compared.** Runs were made four at a time on one loaded desktop, so the times in the raw rows say nothing about a phone or about one setting against another.
 
 ## Still not verified

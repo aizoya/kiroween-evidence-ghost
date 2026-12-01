@@ -5,6 +5,7 @@ import { fill } from '../i18n/fill.js';
 import { en } from '../i18n/en.js';
 import { uk } from '../i18n/uk.js';
 import { reportSummarySentence } from '../reportSummary.js';
+import { scanAccuracyLine } from '../../validation/scanAccuracy.js';
 import styles from './Report.module.css';
 
 const i18n = { en, uk };
@@ -89,6 +90,12 @@ export function ReportView({ model, headingRef }: Props) {
       <p className={styles.notOfficial}>
         <strong>{t.notOfficial}</strong>
         {disclaimerRest && <> {disclaimerRest}</>}
+      </p>
+      <p className={styles.note} data-not-advice>
+        {t.notAdvice}
+      </p>
+      <p className={styles.note} data-scan-accuracy>
+        {scanAccuracyLine(t.scanAccuracy)}
       </p>
 
       <dl className={styles.facts}>

@@ -22,6 +22,7 @@ import { ocrConfig } from '../../capture/ocrConfig.js';
 import { scanMayBeIncomplete } from '../../capture/scanCompleteness.js';
 import { valueSources, type SourceLine, type ValueSources } from '../../capture/sourceLine.js';
 import { pageAddedFeedback, unlockFeedbackSound } from '../../capture/feedback.js';
+import { scanAccuracyLine } from '../../validation/scanAccuracy.js';
 import type { CameraFailure } from '../../capture/camera.js';
 // Types only: tesseract.js and the page renderer are loaded on first use (see loadOcr, loadRaster).
 import type { OcrImageSource, OcrLang, OcrProgress, OcrResult } from '../../ocr/ocr.js';
@@ -753,6 +754,7 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
           incomplete={review.incomplete}
           labels={{
             incomplete: c.scanIncompleteNote,
+            accuracy: scanAccuracyLine(c.scanAccuracy),
             heading: c.reviewHeading,
             warning: c.reviewWarning,
             label: c.reviewLabel,

@@ -64,6 +64,65 @@ export function adaptiveThreshold(
   return out;
 }
 
+export interface SkewOptions {
+  /** Largest tilt looked for, in degrees, either way. Default 8. */
+  maxDegrees?: number;
+  /** Step between the angles tried. Default 0.5. */
+  step?: number;
+  /** The image is sampled down to about this width first. Default 700. */
+  sampleWidth?: number;
+}
+
+/**
+ * How far the lines of text tilt, in degrees, clockwise positive (a line that goes down to the
+ * right is positive). Projection profile: for each trial angle, count the ink in horizontal
+ * bands; straight text lines make a few full bands and many empty ones, which scores highest.
+ * Returns 0 when the image has almost no ink. To straighten the page, rotate it by minus this.
+ */
+export function estimateSkewDegrees(gray: ArrayLike<number>, width: number, height: number, options: SkewOptions = {}): number {
+  const maxDegrees = options.maxDegrees ?? 8;
+  const step = options.step ?? 0.5;
+  const factor = Math.max(1, Math.floor(width / (options.sampleWidth ?? 700)));
+  const w = Math.floor(width / factor);
+  const h = Math.floor(height / factor);
+  const small = new Uint8Array(w * h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) small[y * w + x] = gray[y * factor * width + x * factor];
+  const ink = adaptiveThreshold(small, w, h);
+  const xs: number[] = [];
+  const ys: number[] = [];
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      if (ink[y * w + x] === 0) {
+        xs.push(x);
+        ys.push(y);
+      }
+    }
+  }
+  if (xs.length < 50) return 0;
+  const stride = Math.max(1, Math.floor(xs.length / 40000));
+  let best = 0;
+  let bestScore = -1;
+  const bins = Math.ceil(Math.hypot(w, h)) * 2 + 4;
+  for (let a = -maxDegrees; a <= maxDegrees + 1e-9; a += step) {
+    const rad = (a * Math.PI) / 180;
+    const sin = Math.sin(rad);
+    const cos = Math.cos(rad);
+    const histogram = new Float64Array(bins);
+    const offset = bins / 2;
+    for (let i = 0; i < xs.length; i += stride) {
+      histogram[Math.round(ys[i] * cos - xs[i] * sin + offset)]++;
+    }
+    let score = 0;
+    for (let b = 0; b < bins; b++) score += histogram[b] * histogram[b];
+    // A tie goes to the smaller tilt: a page that is already straight stays untouched.
+    if (score > bestScore * (1 + 1e-9) || (Math.abs(score - bestScore) <= bestScore * 1e-9 && Math.abs(a) < Math.abs(best))) {
+      bestScore = score;
+      best = a;
+    }
+  }
+  return best;
+}
+
 /**
  * Grayscale, then adaptive threshold, written back into the RGBA array as black and white.
  * Alpha is set to 255. Changes `rgba` in place and returns it.

@@ -6,6 +6,7 @@
     "uk": "FEMA Індивідуальна допомога"
   },
   "sourceUrl": "https://www.fema.gov/fact-sheet/8-tips-appealing-femas-decision",
+  "lastVerified": "2026-12-01",
   "disclaimer": {
     "en": "Example rules, not official. Evidence Ghost does not decide eligibility.",
     "uk": "Приклади правил, не офіційні. Evidence Ghost не визначає право на отримання допомоги."
@@ -36,7 +37,8 @@
         "en": "Proof of occupancy — utility bill, lease, or driver's license showing primary residence",
         "uk": "Підтвердження проживання — рахунок за комунальні послуги, договір оренди або водійське посвідчення"
       },
-      "sourceUrl": "https://www.fema.gov/fact-sheet/8-tips-appealing-femas-decision"
+      "sourceUrl": "https://www.fema.gov/fact-sheet/8-tips-appealing-femas-decision",
+      "lastVerified": "2026-12-01"
     },
     {
       "id": "fema-02",
@@ -45,7 +47,8 @@
         "en": "Proof of ownership — mortgage, deed, insurance document, or tax receipt",
         "uk": "Підтвердження права власності — іпотека, акт, страховий документ або квитанція про сплату податку"
       },
-      "sourceUrl": "https://www.fema.gov/fact-sheet/8-tips-appealing-femas-decision"
+      "sourceUrl": "https://www.fema.gov/fact-sheet/8-tips-appealing-femas-decision",
+      "lastVerified": "2026-12-01"
     },
     {
       "id": "fema-03",
@@ -59,7 +62,8 @@
         "en": "Insurance document — settlement letter, denial letter, or policy coverage statement",
         "uk": "Страховий документ — лист про врегулювання, лист про відмову або виписка зі страхового полісу"
       },
-      "sourceUrl": "https://www.fema.gov/fact-sheet/8-tips-appealing-femas-decision"
+      "sourceUrl": "https://www.fema.gov/fact-sheet/8-tips-appealing-femas-decision",
+      "lastVerified": "2026-12-01"
     },
     {
       "id": "fema-04",
@@ -69,7 +73,8 @@
         "en": "Proof of identity — government-issued identification document",
         "uk": "Підтвердження особи — документ, що посвідчує особу, виданий державним органом"
       },
-      "sourceUrl": "https://www.fema.gov/fact-sheet/8-tips-appealing-femas-decision"
+      "sourceUrl": "https://www.fema.gov/fact-sheet/8-tips-appealing-femas-decision",
+      "lastVerified": "2026-12-01"
     },
     {
       "id": "fema-05",
@@ -83,7 +88,8 @@
         "en": "Third-party authorization — signed statement authorizing the representative to act on the applicant's behalf",
         "uk": "Уповноваження третьої особи — підписана заява, що уповноважує представника діяти від імені заявника"
       },
-      "sourceUrl": "https://www.fema.gov/fact-sheet/8-tips-appealing-femas-decision"
+      "sourceUrl": "https://www.fema.gov/fact-sheet/8-tips-appealing-femas-decision",
+      "lastVerified": "2026-12-01"
     },
     {
       "id": "fema-06",
@@ -93,7 +99,8 @@
         "en": "Appeal support — repair bid, condemnation notice, or other documentation supporting the basis for appeal",
         "uk": "Документи для оскарження — кошторис ремонту, акт про знесення або інша документація, що обґрунтовує підставу для оскарження"
       },
-      "sourceUrl": "https://www.fema.gov/fact-sheet/8-tips-appealing-femas-decision"
+      "sourceUrl": "https://www.fema.gov/fact-sheet/8-tips-appealing-femas-decision",
+      "lastVerified": "2026-12-01"
     },
     {
       "id": "fema-07",
@@ -104,7 +111,8 @@
         "en": "FEMA decision letter — the 60-day appeal window runs from the date printed on this letter",
         "uk": "Лист-рішення FEMA — 60-денний строк оскарження відраховується від дати, зазначеної в цьому листі"
       },
-      "sourceUrl": "https://www.fema.gov/print/pdf/node/696902"
+      "sourceUrl": "https://www.fema.gov/print/pdf/node/696902",
+      "lastVerified": "2026-12-01"
     }
   ]
 }

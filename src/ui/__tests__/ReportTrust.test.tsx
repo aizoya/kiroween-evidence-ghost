@@ -46,11 +46,23 @@ describe('trust metadata in the rule packs', () => {
     }
   });
 
-  it('a date is only present where a source was read in Task 05: RD4U yes, FEMA absent (its pages could not be fetched)', () => {
+  it('a date is present only where a source was actually read: RD4U on 2026-11-29 (Task 05), FEMA on 2026-12-01 (Task 11)', () => {
+    // Task 11: this used to expect FEMA to have no date, because its pages returned 403 in Task 05.
+    // In Task 11 the two cited FEMA pages were downloaded as print-view PDFs and read in full
+    // (docs/rulepack-sources/fema-individual-assistance.md), so the date is the day that was done.
     expect(rd4u.lastVerified).toBe('2026-11-29');
     expect(rd4u.rules.every(r => r.lastVerified === '2026-11-29')).toBe(true);
-    expect(fema.lastVerified).toBeUndefined();
-    expect(fema.rules.every(r => r.lastVerified === undefined)).toBe(true);
+    expect(fema.lastVerified).toBe('2026-12-01');
+    expect(fema.rules.every(r => r.lastVerified === '2026-12-01')).toBe(true);
+  });
+
+  it('every rule in both packs has a source and a last-reviewed date', () => {
+    for (const p of [fema, rd4u]) {
+      for (const r of p.rules) {
+        expect(r.sourceUrl, `${p.id}/${r.id}`).toMatch(/^https:\/\//);
+        expect(r.lastVerified, `${p.id}/${r.id}`).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      }
+    }
   });
 
   it('both packs list what they do not check, in English and Ukrainian', () => {
@@ -85,11 +97,18 @@ describe('the report shows trust metadata, and nothing when it is absent', () =>
     expect(within(article).getAllByRole('link', { name: /rd4u\.coe\.int/ }).length).toBeGreaterThan(0);
   });
 
-  it('FEMA: no date is shown anywhere, because none was verified', () => {
+  it('FEMA: every rule row, required or not, shows its source and the date it was read (Task 11; before, FEMA had none)', () => {
     renderReport(fema);
     const article = screen.getByRole('article');
-    expect(article.textContent).not.toMatch(/last read/);
+    expect(within(article).getAllByText(/source last read 2026-12-01/).length).toBe(fema.rules.length);
+    expect(within(article).getByText('The sources of this rule pack were last read on 2026-12-01.')).toBeInTheDocument();
     expect(within(article).getByRole('heading', { level: 3, name: en.report.notCheckedHeading })).toBeInTheDocument();
+  });
+
+  it('a pack with no dates still shows nothing made up', () => {
+    const undated = { ...fema, lastVerified: undefined, rules: fema.rules.map(r => ({ ...r, lastVerified: undefined })) };
+    renderReport(undated as RulePack);
+    expect(screen.getByRole('article').textContent).not.toMatch(/last read/);
   });
 
   it('shows the same in Ukrainian', async () => {

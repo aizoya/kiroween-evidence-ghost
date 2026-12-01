@@ -29,6 +29,12 @@ The 8-tips page says to "include documentation to support your reason for appeal
 | fema-06 appeal support | recommended | Tip 3: "documentation to support your reason", varies by reason |
 Task 06: `fema-02` used to list `proof_of_occupancy` under `contradicts`, so a file with both documents showed a conflict. The cited source does not say they conflict, and a normal file has both, so the link was removed.
 
+## Sources re-read on 2026-12-01 (Task 11)
+Both cited pages were downloaded with curl as FEMA's print-view PDFs (the HTML pages return 403 to some clients) and read in full:
+- https://www.fema.gov/print/pdf/node/680692 ("8 Tips for Appealing FEMA's Decision", release date Jul 23, 2024, printed 12/01/2026). Checked: Tip 3 lists insurance documents, proof of occupancy (utility bills, driver's license, lease) and proof of ownership (mortgage or insurance documents, tax receipts, deed); Tip 3 says FEMA cannot provide benefits already received from an insurer; Tip 5 needs a signed statement when someone else appeals; Tips 1 and 6 give 60 days from the decision letter date. Proof of identity is not named on this page (as already noted above).
+- https://www.fema.gov/print/pdf/node/696902 ("How to Appeal a FEMA Decision", release date Jun 20, 2025). Checked: "Appeals must be submitted within 60 days of the date on the FEMA decision letter."
+The pack and every rule now carry `lastVerified: 2026-12-01`. Nothing in the rules was changed by this reading.
+
 ## Time rule
 - Appeal is due within 60 days of the date of the FEMA decision letter (postmark or upload).
 - Every page asks for the FEMA application number and disaster number.

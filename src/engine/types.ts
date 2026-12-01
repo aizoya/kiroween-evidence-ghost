@@ -22,6 +22,14 @@ export interface EvidenceItem {
   guidance?: boolean;
   /** Which values came from a low-confidence scan or from photo data and were not checked. */
   unverified?: Array<'date' | 'subject' | 'type'>;
+  /**
+   * No date was read from the document and none was typed. `date` then holds the day the item
+   * was added, only because every item needs one; it is never shown as the document's date and
+   * never starts or ends a window.
+   */
+  dateNotRead?: boolean;
+  /** The scan of this document could not be read well (too little text, or the date or subject not read). */
+  unreadable?: boolean;
 }
 
 /**

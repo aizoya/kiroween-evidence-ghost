@@ -28,6 +28,7 @@ import { resolve, extname, dirname, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { makeValidationImages } from './make-validation-images.mjs';
+import { makeRealDocImages } from './make-real-doc-images.mjs';
 import { LETTERS } from './validation-letters.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -268,6 +269,13 @@ try {
 
   check('375 px: no horizontal scrolling', layout.scrollWidth <= layout.innerWidth, `scrollWidth ${layout.scrollWidth}, width ${layout.innerWidth}`);
   check('375 px: every visible control is at least 44 x 44', layout.small.length === 0, JSON.stringify(layout.small));
+  // Task 11: the primary phone actions are at least 48 x 48.
+  const primary = await page.evaluate(`(() => {
+    const byText = t => [...document.querySelectorAll('button')].find(b => b.textContent.trim() === t);
+    const els = { takePhoto: byText('Take photo'), chooseFile: byText('Choose file'), scanLang: document.querySelector('#scan-lang') };
+    return Object.fromEntries(Object.entries(els).map(([k, e]) => [k, e ? [Math.round(e.getBoundingClientRect().width), Math.round(e.getBoundingClientRect().height)] : null]));
+  })()`);
+  check('375 px: Take photo, Choose file and the scan language are at least 48 x 48', Object.values(primary).every(v => v && v[0] >= 48 && v[1] >= 48), JSON.stringify(primary));
 
   // Photo (PNG of a real FEMA page) -> tray -> OCR in the browser.
   await page.chooseFile(PNG);
@@ -303,6 +311,13 @@ try {
   // Use text -> pending item.
   await page.clickButton('Use this text');
   await page.waitFor('!!document.querySelector("#pending-type")', 'pending item');
+  const fixLayout = await page.evaluate(`(() => {
+    const ids = ['#pending-type', '#pending-date'];
+    const els = [...ids.map(s => document.querySelector(s)), ...[...document.querySelectorAll('button')].filter(b => /^Mark as checked|^Confirm$/.test(b.textContent.trim()))];
+    return { scrollWidth: document.documentElement.scrollWidth, innerWidth: window.innerWidth, small: els.filter(e => e && (e.getBoundingClientRect().height < 48 || e.getBoundingClientRect().width < 48)).map(e => e.id || e.textContent.trim().slice(0, 30)), count: els.length };
+  })()`);
+  check('375 px, a scanned item to fix: no horizontal overflow, and the type, date, Mark as checked and Confirm controls are at least 48 px',
+    fixLayout.scrollWidth <= fixLayout.innerWidth && fixLayout.small.length === 0 && fixLayout.count >= 4, JSON.stringify(fixLayout));
   const guidance = await page.evaluate('document.body.textContent.includes("This looks like general guidance")');
   check('scanned guidance page shows the guidance notice', guidance);
 
@@ -462,7 +477,12 @@ try {
     reportRead.text.split('Example rules, not official.').length - 1 === 1, `${reportRead.text.split('Example rules, not official.').length - 1} time(s)`);
   check('the PDF lists what the pack does not check, and the helpful-not-required section',
     ['What this pack does not check', 'Helpful, not required', 'Check whether this applies to you'].every(s => reportRead.text.includes(s)));
-  check('the PDF has no made-up "last read" date (the FEMA pack has none)', !/last read/.test(reportRead.text));
+  // Task 11: the FEMA sources were read on 2026-12-01, so every rule row now carries that date. This
+  // replaces the Task 05 check that no date appeared (FEMA had none then). It is stricter: the exact
+  // date, once per rule (7), and no other "last read" date.
+  check('the PDF shows the real source date for every FEMA rule (2026-12-01) and no other date',
+    reportRead.text.split('source last read 2026-12-01').length - 1 === 7 && (reportRead.text.match(/last read \d{4}-\d{2}-\d{2}/g) ?? []).every(s => s.endsWith('2026-12-01')),
+    `${reportRead.text.split('source last read 2026-12-01').length - 1} rule rows`);
   check('the PDF holds none of the screen controls', ['Export file', 'Delete everything on this device', 'Print / Save as PDF', 'Back to documents', 'Saved on this device only'].every(s => !reportRead.text.includes(s)));
   await page.send('Emulation.setEmulatedMedia', { media: '' });
 
@@ -731,11 +751,78 @@ try {
     await page.close();
   }
   const { writeFileSync: writeJson } = await import('node:fs');
-  writeJson(resolve(root, '.ocr-cache/validation-results.json'), JSON.stringify(rows, null, 2));
+  writeJson(resolve(root, process.env.VALIDATION_OUT ?? '.ocr-cache/validation-results.json'), JSON.stringify(rows, null, 2));
   check('every image went through the app\'s own OCR path and produced a result or a recorded failure', rows.length === images.length && rows.every(r => r.status));
   check('no JavaScript errors while reading the images', rows.every(r => r.jsErrors === 0), rows.filter(r => r.jsErrors).map(r => r.id).join(', '));
   const base = rows.filter(r => /-clean$/.test(r.id));
   check('the clean baselines are read correctly (so the harness itself works)', base.length === 2 && base.every(r => r.wrong.length === 0), base.map(r => `${r.id}: wrong ${JSON.stringify(r.wrong)}`).join(' | '));
+  }
+
+  // === Run 8 (not in the default list, it takes a long time): real public documents, phone-like variants =====
+  //   SMOKE_RUNS=8 node scripts/browser-smoke.mjs
+  //   REAL_OUT=<file> REAL_FILTER=<text in the image name> REAL_VARIANTS=clean150,blur  narrow or rename a run
+  if (RUNS.includes('8')) {
+  const { basename } = await import('node:path');
+  const { writeFileSync: writeJson8 } = await import('node:fs');
+  const all = await makeRealDocImages(resolve(root, '.ocr-cache/real-doc-images'));
+  const filters = process.env.REAL_FILTER?.split(',');
+  const only = process.env.REAL_VARIANTS?.split(',');
+  const list = all.filter(i => (!filters || filters.some(f => `${i.page}__${i.variant}`.includes(f))) && (!only || only.includes(i.variant)));
+  const outFile = resolve(root, process.env.REAL_OUT ?? '.ocr-cache/real-docs-results.json');
+  const norm8 = s => (s ?? '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  check('the real-document harness has at least 12 pages and 11 variants of each', new Set(all.map(i => i.page)).size >= 12 && new Set(all.map(i => i.variant)).size >= 11, `${all.length} images, running ${list.length}`);
+  const rows8 = [];
+  let browser8 = null;
+  for (let n = 0; n < list.length; n++) {
+    const img = list[n];
+    if (!browser8 || n % 40 === 0) {
+      if (browser8) await browser8.close();
+      browser8 = await launch();
+    }
+    const row = { page: img.page, variant: img.variant, group: img.group, ocrLang: img.ocrLang, truth: img.truth, textLayerReading: img.textLayerReading };
+    try {
+      await browser8.goto(origin + '/');
+      await browser8.evaluate(`(() => { const s = document.querySelector('#scan-lang'); const set = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set; set.call(s, ${JSON.stringify(img.ocrLang)}); s.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+      await browser8.chooseFile(img.file);
+      await browser8.waitFor(`!!([...document.querySelectorAll('h3')].find(h => /^Pages \\(1\\)/.test(h.textContent)))`, 'page tray', 30000);
+      const t0 = Date.now();
+      await browser8.clickButton('Read text from pages');
+      await browser8.waitFor('!!document.querySelector("#review-text")', 'OCR review box', 300000);
+      row.ms = Date.now() - t0;
+      row.ocrChars = await browser8.evaluate('(document.querySelector("#review-text").value.match(/[\\p{L}\\p{N}]/gu) || []).length');
+      await browser8.clickButton('Use this text');
+      await browser8.waitFor('!!document.querySelector("#pending-type")', 'pending item', 30000);
+      Object.assign(row, await browser8.evaluate(`(() => {
+        const tagAfter = el => !!el && [...el.querySelectorAll('span')].some(s => s.textContent.trim() === 'Needs your eye');
+        const dateEl = document.querySelector('#pending-date');
+        const typeEl = document.querySelector('#pending-type');
+        const label = [...document.querySelectorAll('span')].find(s => s.textContent === 'Subject: ');
+        return {
+          type: typeEl.value, typeFlag: tagAfter(typeEl.nextElementSibling),
+          date: dateEl.value, dateFlag: tagAfter(dateEl.nextElementSibling),
+          subject: label ? label.nextElementSibling.textContent : '', subjectFlag: label ? tagAfter(label.parentElement) : false,
+          lowNote: document.body.textContent.includes('Low scan quality: check the date and subject.'),
+          incomplete: !!document.querySelector('[data-scan-incomplete]'),
+        };
+      })()`));
+      if (row.subject === basename(img.file)) row.subject = '';
+      row.status = 'read';
+    } catch (e) {
+      row.status = 'no result';
+      row.error = String(e.message).slice(0, 160);
+    }
+    row.jsErrors = browser8.errors.length;
+    browser8.errors.length = 0;
+    rows8.push(row);
+    if (n % 10 === 0 || n === list.length - 1) {
+      console.log(`     ${n + 1}/${list.length} ${img.page}__${img.variant}: type=${row.type} date=${row.date || '-'} subject=${(row.subject || '-').slice(0, 20)} ${row.ms ?? '-'} ms`);
+      writeJson8(outFile, JSON.stringify(rows8));
+    }
+  }
+  if (browser8) await browser8.close();
+  writeJson8(outFile, JSON.stringify(rows8, null, 1));
+  check('every real-document image went through the scan path and has a recorded result or failure', rows8.length === list.length && rows8.every(r => r.status), `${rows8.filter(r => r.status === 'no result').length} without a result`);
+  check('no JavaScript errors while reading the real-document images', rows8.every(r => r.jsErrors === 0), rows8.filter(r => r.jsErrors).map(r => `${r.page}__${r.variant}`).slice(0, 5).join(', '));
   }
 
   // === Run 7 (not in the default list): screenshots of the sample story, synthetic data only ====

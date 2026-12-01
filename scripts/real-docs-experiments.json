@@ -1,0 +1,42 @@
+{
+ "subset": {
+  "pages": ["fema_8_tips_appealing_decision-p1", "fema_ia_decision_appeal_scenario-p1", "rd4u_claim_form_a3_1_uk-p3", "rd4u_claim_form_a3_1_en-p3"],
+  "variants": ["clean150", "rot5", "skew", "blur", "shadow", "lowlight", "down1280", "jpeg40", "combined"],
+  "controlFile": "exp-control.json"
+ },
+ "runs": [
+  { "idea": "Unchanged app (control)", "setting": "preprocess on", "file": "exp-control.json", "decision": "reference", "reason": "The app as it was at the start of Task 09 (Task 08 thresholding)." },
+  { "idea": "No thresholding", "setting": "preprocess off", "file": "exp-nopre.json", "decision": "reference for the full set", "reason": "The plain image, used as the floor every idea had to beat." },
+  { "idea": "Enlarge small images", "setting": "minSide 2200", "file": "exp-upscale.json", "decision": "taken to the full set, then dropped", "reason": "+1 field on the subset. See the full-set row." },
+  { "idea": "Straighten a tilted page (deskew)", "setting": "deskew on", "file": "exp-deskew.json", "decision": "taken to the full set, KEPT", "reason": "+1 field on the subset with no image worse; on the full set it was the best setting and made no image worse." },
+  { "idea": "Second pass when confidence is low, keep the better", "setting": "secondPass on", "file": "exp-second.json", "decision": "dropped", "reason": "+2 on the subset, but with deskew and the page-segmentation mode it lost 11 fields on the full set (435 vs 446). It also reads the page twice." },
+  { "idea": "Read both languages at once", "setting": "lang eng+ukr", "file": "exp-langboth.json", "decision": "dropped", "reason": "-1 field: on a tilted English page it read the name Malva as a Ukrainian word." },
+  { "idea": "Page segmentation: one block of text", "setting": "psm 6", "file": "exp-psm6.json", "decision": "dropped", "reason": "No change on any image." },
+  { "idea": "Page segmentation: one column of text", "setting": "psm 4", "file": "exp-psm4.json", "decision": "taken to the full set, then dropped", "reason": "+7 on the subset. On the full set +2 over the start, but it made 8 images worse and lost 3 fields on the invented letters (28 to 25)." },
+  { "idea": "Deskew plus second pass", "setting": "deskew on, secondPass on", "file": "exp-combo.json", "decision": "dropped", "reason": "+3 on the subset; the second pass was dropped on the full set (above)." },
+  { "idea": "Deskew plus second pass plus enlarge", "setting": "deskew on, secondPass on, minSide 2200", "file": "exp-combo3.json", "decision": "dropped", "reason": "+3 on the subset, the same as without enlarging." },
+  { "idea": "Column mode plus second pass", "setting": "psm 4, secondPass on", "file": "exp-psm4second.json", "decision": "dropped", "reason": "+4 on the subset but 4 images worse." }
+ ],
+ "fullBaselineFile": "real-baseline.json",
+ "fullFinalFile": "real-fixed.json",
+ "full": [
+  { "setting": "preprocess on (the start of Task 09)", "file": "real-baseline.json", "decision": "start" },
+  { "setting": "preprocess off", "file": "full-nopre.json", "decision": "floor: everything kept had to beat this" },
+  { "setting": "preprocess on, deskew on", "file": "full-deskew.json", "decision": "KEPT (Task 09 build; measured on the faulty variants, see the correction below)" },
+  { "setting": "preprocess on, deskew on, variants remade from a fresh render (Task 11 build 676fc7b)", "file": "real-fixed.json", "decision": "SHIPPED: the current measurement" },
+  { "setting": "preprocess on, minSide 2200", "file": "full-upscale.json", "decision": "dropped (same total as deskew, but 4 images worse than the start; deskew had none; the two together were not run on the full set)" },
+  { "setting": "preprocess on, psm 4", "file": "full-psm4.json", "decision": "dropped (8 images worse, letters 28 to 25)" },
+  { "setting": "preprocess on, psm 4, deskew on", "file": "full-psm4-deskew.json", "decision": "dropped (below deskew alone, 6 images worse than the start)" },
+  { "setting": "preprocess on, psm 4, deskew on, secondPass on", "file": "full-psm4-deskew-second.json", "decision": "dropped (below the start)" }
+ ],
+ "findings": [
+  "**Correction (Task 11, after an automated review of PR #10).** In Task 09 every variant of a page at the same DPI was cut from one cached render, and blur, noise and shadow change the image they are given. So the shadow, low-light, JPEG-40 and combined images also carried damage from the variants made before them. `scripts/make-real-doc-images.mjs` now makes each variant from a fresh copy, and a test checks it. The images were remade and run 8 was run again: **457 of 506 right**, against 449 on the faulty images. That rerun used the Task 11 build (`676fc7b`), so it also includes the Task 10 changes (a hard photo is read twice, and disagreeing dates leave the date empty). The two causes are not separated. The clean, rotated, skewed, blurred and downscaled images (126) and the JPEG-40 images scored exactly as before; the changes are all in shadow (44 to 43 of 46), low light (35 to 42) and combined (35 to 37). Everything else in this section measured before the fix (the start column, the no-thresholding floor and every idea tried) used the faulty images and was **not** run again, so the start-to-shipped difference mixes the fix with the settings.",
+  "**Thresholding and straightening help a little; nothing helped a lot.** On the faulty images: 449 of 506 with straightening, 446 at the start of Task 09 and 443 with no thresholding. The gain was 3 images, all tilted pages where a date was no longer misread, and no image got worse. On the invented letters the same setting gave 29 of 42 (Task 08: 28).",
+  "**The clean pages decide most of the result.** The two clean renders of every page scored 84 of 92 with every setting tried. The 8 misses are not scan errors: on the clean text layer the app already types the 8 Tips page 2 as proof of ownership, and reads 24 February 2022 (the invasion date in the text of the RD4U form) as the document's date. Better scanning cannot fix a classifier that is wrong on perfect text.",
+  "**The worst variant is the combined bad photo** (37 of 46 shipped), then blur (40 of 46). Every blurred, low-light and combined image showed the low-quality note; 1 of 18 JPEG-40 images and no shadowed image did. (On the faulty images every shadowed and JPEG-40 image showed it too, because they had inherited the blur.) No image showed the may-be-incomplete note: real pages are dense, and even bad reads returned over 100 letters.",
+  "**A wrong value is never unflagged here, by design.** Since Task 08 every value read from a scan carries \"Needs your eye\" until the person marks it, so this harness, which never marks anything, cannot produce an unflagged wrong value. The real question, whether people still check when every field is flagged, is not measured.",
+  "**The type is still the weakest field** (80 of 110 right shipped; 72 on the faulty images, at the start and with straightening). Degraded FEMA fact sheets are often typed as proof of occupancy, because the words \"utility bills\" and \"lease\" appear in their text. On the faulty images the column page-segmentation mode raised the type to 78 of 110 but cost dates (177 of 198 against 184) and made 8 images worse, so it was not kept. Dates shipped: 182 of 198 right (184 on the faulty images).",
+  "**How each column was measured.** The start column and every idea tried come from one experiment build (commit fd24c91) in which each setting was switched on through a temporary test hook, on the faulty images. The shipped column is run 8 on the remade images with the Task 11 build (`676fc7b`), which sets thresholding and straightening as defaults and has no hook. The invented letters were re-run on the Task 09 build in its release gate (see the Task 09 letters line below).",
+  "**OCR time was not compared.** Runs were made four at a time on one loaded desktop, so the times in the raw rows say nothing about a phone or about one setting against another."
+ ]
+}

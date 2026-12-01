@@ -18,7 +18,11 @@ import {
   type PageItem,
 } from '../../capture/pageTray.js';
 import { applyOcrQuality, LOW_OCR_CONFIDENCE } from '../../capture/ocrQuality.js';
+import { ocrConfig } from '../../capture/ocrConfig.js';
 import { scanMayBeIncomplete } from '../../capture/scanCompleteness.js';
+import { valueSources, type SourceLine, type ValueSources } from '../../capture/sourceLine.js';
+import { pageAddedFeedback, unlockFeedbackSound } from '../../capture/feedback.js';
+import { scanAccuracyLine } from '../../validation/scanAccuracy.js';
 import type { CameraFailure } from '../../capture/camera.js';
 // Types only: tesseract.js and the page renderer are loaded on first use (see loadOcr, loadRaster).
 import type { OcrImageSource, OcrLang, OcrProgress, OcrResult } from '../../ocr/ocr.js';
@@ -77,6 +81,15 @@ interface PendingItem {
   ocrLow: boolean;
   /** The scan returned very little text for a page: part of the page may have been missed. */
   scanIncomplete: boolean;
+  /** The text came from OCR (a photo or a scanned PDF), not from a text layer or a typed file. */
+  fromOcr: boolean;
+  /** Where in the scanned text each value was read, for OCR only (null: not located). */
+  sources: ValueSources | null;
+  /** Two readings gave these different dates; until the person chooses, the date stays empty. */
+  dateChoices?: string[];
+  /** Where the type and the date came from, shown next to each value. */
+  typeOrigin: ValueOrigin;
+  dateOrigin: ValueOrigin;
   /** Date from photo data (EXIF), offered to the user, never applied on its own. */
   exifDate: string | null;
   dateFromPhoto: boolean;
@@ -85,6 +98,52 @@ interface PendingItem {
   /** Pages in the document and the photo names, for the report and the appeal sheet. */
   pageCount?: number;
   pageNames?: string[];
+}
+
+/** Where a value came from: read from a scan or a photo, read from a file's text, set by the person, or the photo's own data. */
+type ValueOrigin = 'scan' | 'file' | 'typed' | 'photo';
+
+function Origin({ field, text }: { field: string; text: string }) {
+  return (
+    <p className={capture.origin} data-origin={field}>
+      {text}
+    </p>
+  );
+}
+
+/** The two dates when two readings of a scan disagree (both found, not equal), otherwise undefined. */
+export function disagreeingDates(first: string | null, second: string | null): string[] | undefined {
+  return first && second && first !== second ? [first, second] : undefined;
+}
+
+/**
+ * The two-readings choice still applies only while the reviewed text gives the first reading's
+ * date (choices[0]) or no date. If the person edited the text to a different date, that date is
+ * their correction and is kept, instead of being blanked for a choice it no longer matches.
+ */
+export function reconcileDateChoices(choices: string[] | undefined, textDate: string | null): string[] | undefined {
+  if (!choices) return undefined;
+  return textDate === null || textDate === choices[0] ? choices : undefined;
+}
+
+/** The scanned words a value was read from, or "Source not located". Never a guessed crop. */
+function SourceNote({ field, line, from, none }: { field: string; line: SourceLine | null; from: string; none: string }) {
+  return (
+    <p className={capture.source} data-source={field}>
+      {line ? (
+        <>
+          {from}{' '}
+          <q>
+            {line.before}
+            <mark className={capture.sourceMatch}>{line.match}</mark>
+            {line.after}
+          </q>
+        </>
+      ) : (
+        none
+      )}
+    </p>
+  );
 }
 
 interface Review {
@@ -97,12 +156,15 @@ interface Review {
   pageNames?: string[];
   /** The scan returned very little text for at least one page. */
   incomplete: boolean;
+  /** Two readings of the scan gave these different dates: the person chooses. */
+  dateChoices?: string[];
 }
 
 interface PageInfo {
   pageCount?: number;
   pageNames?: string[];
   incomplete?: boolean;
+  dateChoices?: string[];
 }
 
 interface ScanState {
@@ -144,6 +206,7 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
   // The ref is the source of truth for the tray: every change goes through updatePages, so
   // several files added in one batch always see the current count (the 30-page limit).
   const pagesRef = useRef<PageItem[]>([]);
+  const [lastAdded, setLastAdded] = useState<{ id: string; n: number } | null>(null);
   const updatePages = (change: (current: PageItem[]) => PageItem[]) => {
     const next = change(pagesRef.current);
     pagesRef.current = next;
@@ -185,6 +248,7 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
     }
     const page: PageItem = { id: newId(), name: file.name, blob, rotation, exifDate };
     updatePages(current => addPage(current, page));
+    pageAdded(page.id);
   };
 
   const handleCaptured = (photo: Blob) => {
@@ -194,6 +258,15 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
     }
     const id = newId();
     updatePages(current => addPage(current, { id, name: `${id}.jpg`, blob: photo, rotation: 0, exifDate: null }));
+    pageAdded(id);
+  };
+
+  // Tell the person a page was added, right where they are: a message with the page's thumbnail
+  // next to the photo buttons (also read out politely), a click and a short buzz where available.
+  const pageAdded = (id: string) => {
+    const n = pagesRef.current.findIndex(p => p.id === id) + 1;
+    if (n > 0) setLastAdded({ id, n });
+    pageAddedFeedback();
   };
 
   const deletePage = (id: string) => {
@@ -238,6 +311,18 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
       const raster = await loadRaster();
       const sources = snapshot.map(page => () => raster.renderPageToBlob(page));
       const result = await runScan(sources, ocrLang, controller);
+      // A hard scan (low confidence) is read a second time without thresholding. If the two
+      // readings give different dates, the person chooses; neither is picked silently (Task 10 C).
+      // A clear scan is read once, so it is not slowed down.
+      let dateChoices: string[] | undefined;
+      if (ocrConfig().preprocess && result.confidence < LOW_OCR_CONFIDENCE) {
+        const plain = snapshot.map(page => () => raster.renderPageToBlob(page, { preprocess: false }));
+        const second = await runScan(plain, ocrLang, controller);
+        dateChoices = disagreeingDates(
+          classifyText(result.text, rulePack).extractedDate,
+          classifyText(second.text, rulePack).extractedDate,
+        );
+      }
       setReview({
         text: result.text,
         confidence: result.confidence,
@@ -247,6 +332,7 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
         pageCount: snapshot.length,
         pageNames: snapshot.map(p => p.name),
         incomplete: scanMayBeIncomplete(result.pages.map(p => p.text)),
+        dateChoices,
       });
     } catch (error) {
       addMessage({ key: isAbort(error) ? 'scanCancelled' : 'scanFailed', kind: isAbort(error) ? 'info' : 'error' });
@@ -264,10 +350,12 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
     pageInfo: PageInfo = {},
   ) => {
     const result = applyOcrQuality(classifyText(text, rulePack), ocrConfidence);
+    const dateChoices = reconcileDateChoices(pageInfo.dateChoices, result.extractedDate);
     setPending({
       sourceName,
       suggestedType: result.suggestedType,
-      date: result.extractedDate ?? '',
+      date: dateChoices ? '' : result.extractedDate ?? '',
+      ...(dateChoices ? { dateChoices } : {}),
       subject: result.extractedSubject ?? '',
       isGuidance: result.isGuidance,
       typeUnverified: result.typeUnverified,
@@ -275,6 +363,17 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
       subjectUnverified: result.subjectUnverified,
       ocrLow: result.ocrLowConfidence,
       scanIncomplete: pageInfo.incomplete ?? false,
+      fromOcr: ocrConfidence !== null,
+      typeOrigin: ocrConfidence !== null ? 'scan' : 'file',
+      dateOrigin: ocrConfidence !== null ? 'scan' : 'file',
+      sources:
+        ocrConfidence !== null
+          ? valueSources(text, {
+              type: result.suggestedType,
+              date: dateChoices ? '' : result.extractedDate ?? '',
+              subject: result.extractedSubject ?? '',
+            })
+          : null,
       exifDate,
       dateFromPhoto: false,
       fromPages,
@@ -397,6 +496,7 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
       pageNames: pending.pageNames,
       guidance: pending.isGuidance,
       typeUnverified: pending.typeUnverified,
+      unreadable: pending.fromOcr && (pending.scanIncomplete || pending.ocrLow),
       dateUnverified: pending.dateUnverified,
       subjectUnverified: pending.subjectUnverified,
     });
@@ -411,6 +511,49 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
   const handleDelete = (index: number) => {
     const updated = claimFile.evidence.filter((_, i) => i !== index);
     onChange({ ...claimFile, evidence: updated });
+  };
+
+  // --- "Needs your eye" card, value origins, retake (Task 11) ---------------
+
+  const originText = (o: ValueOrigin): string =>
+    o === 'scan' ? (pending?.ocrLow ? c.originScanLow : c.originScan) : o === 'file' ? c.originFile : o === 'photo' ? c.originPhoto : c.originTyped;
+
+  const scanReason = () => (pending?.ocrLow ? c.eyeLowConfidence : c.eyeFromScan);
+  const eyeRows: Array<{ field: 'type' | 'date' | 'subject'; label: string; reason: string }> = [];
+  if (pending) {
+    if (pending.typeUnverified) eyeRows.push({ field: 'type', label: t.typeLabel, reason: scanReason() });
+    if (pending.date === '') eyeRows.push({ field: 'date', label: t.dateLabel, reason: pending.dateChoices ? c.eyeTwoDates : c.eyeNotRead });
+    else if (pending.dateUnverified) eyeRows.push({ field: 'date', label: t.dateLabel, reason: pending.dateFromPhoto ? c.eyeFromPhotoData : scanReason() });
+    if (pending.subjectUnverified) eyeRows.push({ field: 'subject', label: t.subjectLabel, reason: pending.subject === '' ? c.eyeNotRead : scanReason() });
+  }
+
+  /** Move to the control that fixes a field. The date opens the phone's own date picker where it can. */
+  const focusField = (field: 'type' | 'date' | 'subject') => {
+    if (field === 'type') {
+      pendingTypeRef.current?.focus();
+      return;
+    }
+    const el = document.getElementById(field === 'date' ? 'pending-date' : 'pending-subject-check');
+    if (!el) return;
+    el.focus();
+    if (field === 'date') {
+      try {
+        (el as HTMLInputElement & { showPicker?: () => void }).showPicker?.();
+      } catch {
+        /* not allowed here; the field has focus, which is enough */
+      }
+    }
+  };
+
+  /** Drop what was read and the pages, and open the camera again. */
+  const retake = () => {
+    setReview(null);
+    setPending(null);
+    updatePages(() => []);
+    setLastAdded(null);
+    setCameraNote(null);
+    unlockFeedbackSound();
+    setCameraOpen(true);
   };
 
   const usePhotoDate = () => {
@@ -474,6 +617,7 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
           ref={takePhotoRef}
           aria-expanded={cameraOpen}
           onClick={() => {
+            unlockFeedbackSound();
             setCameraNote(null);
             setCameraOpen(open => !open);
           }}
@@ -483,6 +627,32 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
         <button type="button" className={capture.button} onClick={handleClick}>
           {c.chooseFile}
         </button>
+        {pages.length > 0 && (
+          <span className={capture.pageCount} data-page-count>
+            {pages.length === 1 ? c.pageCountOne : fill(c.pageCountMany, { n: pages.length })}
+          </span>
+        )}
+      </div>
+      <div aria-live="polite" aria-atomic="true">
+        {scan && (
+          <p className={`${capture.notice} ${capture.info} ${capture.pageAdded}`} data-capture-status="reading">
+            {c.readingNow}
+          </p>
+        )}
+        {!scan && review && (review.incomplete || review.confidence < LOW_OCR_CONFIDENCE) && (
+          <div className={`${capture.notice} ${capture.error}`} data-capture-status="could-not-read">
+            <p className={capture.choicesText}>{c.couldNotRead}</p>
+            <button type="button" className={capture.button} onClick={retake}>
+              {c.retake}
+            </button>
+          </div>
+        )}
+        {!scan && !review && lastAdded && pages.some(p => p.id === lastAdded.id) && (
+          <p className={`${capture.notice} ${capture.info} ${capture.pageAdded}`} data-page-added>
+            {urls[lastAdded.id] && <img src={urls[lastAdded.id]} alt="" className={capture.pageAddedThumb} />}
+            {fill(c.pageAdded, { n: lastAdded.n })}
+          </p>
+        )}
       </div>
 
       <div className={capture.langRow}>
@@ -595,6 +765,7 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
           incomplete={review.incomplete}
           labels={{
             incomplete: c.scanIncompleteNote,
+            accuracy: scanAccuracyLine(c.scanAccuracy),
             heading: c.reviewHeading,
             warning: c.reviewWarning,
             label: c.reviewLabel,
@@ -609,6 +780,7 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
               pageCount: review.pageCount,
               pageNames: review.pageNames,
               incomplete: review.incomplete,
+              dateChoices: review.dateChoices,
             });
             setReview(null);
           }}
@@ -633,12 +805,36 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
               {c.scanIncompleteNote}
             </p>
           )}
+          {pending.fromOcr && (pending.scanIncomplete || pending.ocrLow) && (
+            <div className={capture.lowNote} role="note" data-could-not-read>
+              <p className={capture.choicesText}>{c.couldNotRead}</p>
+              <button type="button" className={capture.button} onClick={retake}>
+                {c.retake}
+              </button>
+            </div>
+          )}
+          {eyeRows.length > 0 && (
+            <section className={capture.eyeCard} aria-labelledby="eye-card-heading" data-eye-card>
+              <h4 id="eye-card-heading" className={capture.eyeHeading}>
+                {c.eyeCardHeading}
+              </h4>
+              <ul className={capture.eyeList}>
+                {eyeRows.map(row => (
+                  <li key={row.field}>
+                    <button type="button" className={`${capture.button} ${capture.eyeRow}`} onClick={() => focusField(row.field)}>
+                      <strong>{row.label}</strong>: {row.reason}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
           <label htmlFor="pending-type">{t.typeLabel}</label>
           <select
             id="pending-type"
             ref={pendingTypeRef}
             value={pending.suggestedType}
-            onChange={e => setPending({ ...pending, suggestedType: e.target.value, typeUnverified: false })}
+            onChange={e => setPending({ ...pending, suggestedType: e.target.value, typeUnverified: false, typeOrigin: 'typed' })}
           >
             {rulePack.rules.map(rule => (
               <option key={rule.id} value={rule.requiredType}>
@@ -658,14 +854,37 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
               </button>
             </div>
           )}
+          <Origin field="type" text={originText(pending.typeOrigin)} />
+          {pending.sources && <SourceNote field="type" line={pending.sources.type} from={c.sourceFrom} none={c.sourceNotLocated} />}
 
           <label htmlFor="pending-date">{t.dateLabel}</label>
+          {pending.date === '' && !pending.dateChoices && (
+            <p className={styles.pendingSubject} id="pending-date-hint" data-date-not-read>
+              {c.dateNotReadHint}
+            </p>
+          )}
+          {pending.date === '' && pending.dateChoices && (
+            <div className={capture.lowNote} role="group" aria-labelledby="pending-date-hint" data-date-choices>
+              <p id="pending-date-hint" className={capture.choicesText}>{c.datesDisagree}</p>
+              {pending.dateChoices.map(d => (
+                <button
+                  key={d}
+                  type="button"
+                  className={capture.button}
+                  onClick={() => setPending({ ...pending, date: d, dateChoices: undefined })}
+                >
+                  {fill(c.useDate, { date: d })}
+                </button>
+              ))}
+            </div>
+          )}
           <input
             id="pending-date"
             type="date"
+            aria-describedby={pending.date === '' ? 'pending-date-hint' : undefined}
             value={pending.date}
             onChange={e =>
-              setPending({ ...pending, date: e.target.value, dateFromPhoto: false, dateUnverified: false })
+              setPending({ ...pending, date: e.target.value, dateFromPhoto: false, dateUnverified: false, dateOrigin: 'typed' })
             }
           />
           {(pending.dateUnverified || pending.dateFromPhoto) && (
@@ -691,6 +910,8 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
               {fill(c.photoDateOffer, { date: pending.exifDate })}
             </button>
           )}
+          {pending.date !== '' && <Origin field="date" text={originText(pending.dateFromPhoto ? 'photo' : pending.dateOrigin)} />}
+          {pending.sources && <SourceNote field="date" line={pending.sources.date} from={c.sourceFrom} none={c.sourceNotLocated} />}
 
           {(pending.subject || pending.subjectUnverified) && (
             <div className={styles.pendingSubject}>
@@ -702,6 +923,7 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
                   <span className={capture.tag}>{c.unverified}</span>{' '}
                   <button
                     type="button"
+                    id="pending-subject-check"
                     className={capture.button}
                     onClick={() => setPending({ ...pending, subjectUnverified: false })}
                   >
@@ -711,6 +933,8 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
               )}
             </div>
           )}
+          {pending.subject !== '' && <Origin field="subject" text={originText(pending.fromOcr ? 'scan' : 'file')} />}
+          {pending.sources && <SourceNote field="subject" line={pending.sources.subject} from={c.sourceFrom} none={c.sourceNotLocated} />}
 
           <div className={styles.pendingActions}>
             <button
@@ -734,7 +958,8 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
           <div key={index} className={styles.evidenceRow}>
             <div className={styles.evidenceInfo}>
               <div className={styles.evidenceType}>{item.type}</div>
-              <div className={styles.evidenceDate}>{item.date}</div>
+              <div className={styles.evidenceDate}>{item.dateNotRead ? c.dateNotRead : item.date}</div>
+              {item.unreadable && <div className={styles.evidenceDate}>{c.couldNotRead}</div>}
               <div className={styles.evidenceSource}>{item.source}</div>
             </div>
             <button

@@ -57,8 +57,12 @@ describe('report from the real FEMA documents', () => {
     expect(text.match(/general guidance, not a case document/g)).toHaveLength(2);
   });
 
-  it('does not present the stand-in date as a fact: neither document has a date, so each says "date not checked"', () => {
-    expect(text.match(/date not checked/g)).toHaveLength(2);
+  it('does not present the stand-in date as a fact: neither document has a date, so each says "date not read"', () => {
+    // Task 10 E2: this used to expect "date not checked" next to the stand-in date. The stand-in
+    // date is now not shown at all: the line says "date not read" instead of "dated <today>".
+    expect(text.match(/date not read/g)).toHaveLength(2);
+    expect(text).not.toMatch(/fema_8_tips_appealing_decision\.pdf, dated/);
+    expect(text).not.toMatch(/fema_ia_decision_appeal_scenario\.pdf, dated/);
   });
 
   it('shows one found requirement and six missing, each in words', () => {

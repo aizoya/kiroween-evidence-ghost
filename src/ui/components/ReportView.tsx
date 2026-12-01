@@ -5,6 +5,7 @@ import { fill } from '../i18n/fill.js';
 import { en } from '../i18n/en.js';
 import { uk } from '../i18n/uk.js';
 import { reportSummarySentence } from '../reportSummary.js';
+import { scanAccuracyLine } from '../../validation/scanAccuracy.js';
 import styles from './Report.module.css';
 
 const i18n = { en, uk };
@@ -58,7 +59,8 @@ export function ReportView({ model, headingRef }: Props) {
   const tagsText = (d: DocumentRef): string[] => {
     const out: string[] = [];
     if (d.guidance) out.push(t.guidanceTag);
-    if (d.unverified.includes('date')) out.push(t.dateNotChecked);
+    // "date not read" is in the line itself; saying "date not checked" too would repeat it.
+    if (d.unverified.includes('date') && !d.dateNotRead) out.push(t.dateNotChecked);
     if (d.unverified.includes('subject')) out.push(t.subjectNotChecked);
     if (d.unverified.includes('type')) out.push(t.typeNotChecked);
     return out;
@@ -68,9 +70,12 @@ export function ReportView({ model, headingRef }: Props) {
     const extra = [...pagesText(d), ...tagsText(d)];
     return (
       <li key={key}>
-        {fill(t.documentLine, { source: d.source, date: d.date, subject: d.subject })}
+        {d.dateNotRead
+          ? fill(t.documentLineNoDate, { source: d.source, subject: d.subject })
+          : fill(t.documentLine, { source: d.source, date: d.date, subject: d.subject })}
         {extra.length > 0 && <span className={styles.tags}> ({extra.join('; ')})</span>}
         {d.unverified.length > 0 && <strong className={styles.needsEye}> {t.needsEye}</strong>}
+        {d.unreadable && <strong className={styles.needsEye}> {t.couldNotRead}</strong>}
       </li>
     );
   };
@@ -85,6 +90,12 @@ export function ReportView({ model, headingRef }: Props) {
       <p className={styles.notOfficial}>
         <strong>{t.notOfficial}</strong>
         {disclaimerRest && <> {disclaimerRest}</>}
+      </p>
+      <p className={styles.note} data-not-advice>
+        {t.notAdvice}
+      </p>
+      <p className={styles.note} data-scan-accuracy>
+        {scanAccuracyLine(t.scanAccuracy)}
       </p>
 
       <dl className={styles.facts}>
@@ -142,6 +153,9 @@ export function ReportView({ model, headingRef }: Props) {
       </ol>
 
       <h3 className={styles.section}>{t.missingHeading}</h3>
+      {model.unreadableCount > 0 && model.missing.length > 0 && (
+        <p className={`${styles.note} ${styles.needsEye}`}>{fill(t.unreadableNote, { n: model.unreadableCount })}</p>
+      )}
       {model.missing.length > 0 ? (
         <ul className={styles.list}>
           {model.missing.map(m => (

@@ -11,13 +11,16 @@ import { copyFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { realDocsSection } from './real-docs-section.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const load = p => JSON.parse(readFileSync(resolve(root, p), 'utf8'));
 const baseline = load('docs/validation-data/task05-baseline.json');
 const noPrep = load('docs/validation-data/task08-no-preprocessing.json');
-const rows = load('.ocr-cache/validation-results.json');
-copyFileSync(resolve(root, '.ocr-cache/validation-results.json'), resolve(root, 'docs/validation-data/task08-final.json'));
+// The Task 08 tables are a fixed record of Task 08 as shipped. Later runs of the letters go in the
+// Task 09 section (docs/validation-data/task09-letters.json), so this part does not change under them.
+const rows = load('docs/validation-data/task08-final.json');
+void copyFileSync;
 
 const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
 const sha = git('rev-parse', 'HEAD');
@@ -83,7 +86,7 @@ L.push('- **Low-quality note** is "Low scan quality: check the date and subject.
 L.push('');
 L.push('## Results (Task 08 as shipped)');
 L.push('');
-L.push(`Measured at commit \`${sha.slice(0, 12)}\` ("${subject}")${dirty.length ? `, with ${dirty.length} uncommitted file(s) in the working tree` : ', clean working tree'}. ${chrome}. Raw rows: \`docs/validation-data/task08-final.json\`.`);
+L.push(`Measured during Task 08 at commit \`8bb60236b935\` (PR #8), clean working tree. ${chrome}. Raw rows: \`docs/validation-data/task08-final.json\`. This file was last written at \`${sha.slice(0, 12)}\` ("${subject}")${dirty.length ? `, with ${dirty.length} uncommitted file(s)` : ''}.`);
 L.push('');
 L.push('| Image | Degradation | Fields read right | Fields wrong | Flagged "Needs your eye" | Low-quality note | Incomplete note | OCR time |');
 L.push('|---|---|---|---|---|---|---|---|');
@@ -141,9 +144,10 @@ L.push('SMOKE_RUNS=6 node scripts/browser-smoke.mjs');
 L.push('node scripts/write-validation-doc.mjs');
 L.push('```');
 L.push('');
+L.push(...realDocsSection());
 L.push('## Still not verified');
 L.push('');
-L.push('- A real phone camera, real lighting, real paper.');
+L.push('- A real phone camera, real lighting, real paper. The real-document numbers above are synthetic damage applied to real pages; `docs/MANUAL_TEST.md` has the real-phone checklist (tests R1 to R8), and its table is empty.');
 L.push('- Native Ukrainian readers checking the Ukrainian text and OCR.');
 L.push('- Real users, and whether "Needs your eye" gets them to check.');
 L.push('');

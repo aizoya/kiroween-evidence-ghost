@@ -163,6 +163,15 @@ export function extractDate(text: string, opts: ExtractDateOptions = {}): string
   return null;
 }
 
+/**
+ * Where a date the app read (an ISO date from extractDate) is written in `text`: the offsets of
+ * its first occurrence in any supported form, or null when it is not there.
+ */
+export function locateDate(text: string, iso: string): { start: number; end: number } | null {
+  const hit = collectCandidates(text).find(c => c.iso === iso);
+  return hit ? { start: hit.start, end: hit.end } : null;
+}
+
 // ---------------------------------------------------------------------------
 // Subject
 // ---------------------------------------------------------------------------

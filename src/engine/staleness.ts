@@ -32,7 +32,8 @@ export function detectStaleness(
       continue;
     }
 
-    const matchingItems = claimFile.evidence.filter(e => e.type === rule.requiredType);
+    // An item whose date was not read has no real date, so it cannot be past (or inside) a window.
+    const matchingItems = claimFile.evidence.filter(e => e.type === rule.requiredType && !e.dateNotRead);
 
     for (const item of matchingItems) {
       const expiryDate = addDays(item.date, rule.maxAgeDays);

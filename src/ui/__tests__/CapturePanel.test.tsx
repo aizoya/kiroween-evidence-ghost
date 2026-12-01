@@ -4,7 +4,7 @@ import { render, screen, fireEvent, waitFor, act, within } from '@testing-librar
 import userEvent from '@testing-library/user-event';
 import { readFileSync } from 'fs';
 import { resolve } from 'path';
-import { DocumentsPanel } from '../components/DocumentsPanel.js';
+import { DocumentsPanel, reconcileDateChoices } from '../components/DocumentsPanel.js';
 import { LangProvider, useLang } from '../context/LangContext.js';
 import { validateRulePack, isValidationError } from '../../engine/validate.js';
 import femaPackRaw from '../../rulepacks/fema-individual-assistance.json' with { type: 'json' };
@@ -500,7 +500,9 @@ describe('scan quality', () => {
     await user.click(screen.getByRole('button', { name: en.capture.useText }));
 
     expect(await screen.findByLabelText(en.documentsPanel.dateLabel)).toHaveValue('2024-03-03');
-    expect(screen.getByText('Test Person')).toBeInTheDocument();
+    // The subject value (a span). Since Task 10 the same words also appear, marked, in the
+    // "From the scan" source line, so the query names the element.
+    expect(screen.getByText('Test Person', { selector: 'span' })).toBeInTheDocument();
     expect(screen.getAllByText(en.capture.unverified)).toHaveLength(3); // type, date and subject (type added in Task 08)
     expect(screen.getByText(en.capture.lowScanNote)).toBeInTheDocument();
   });
@@ -607,6 +609,260 @@ describe('PDF and text intake', () => {
   });
 });
 
+describe('page-added feedback (Task 10 E1)', () => {
+  it('says "Page N added" with a thumbnail in a polite live region, and counts the pages next to the buttons', async () => {
+    const vibrate = vi.fn();
+    Object.defineProperty(navigator, 'vibrate', { value: vibrate, configurable: true });
+    const { input } = renderPanel();
+    addFiles(input, [jpeg('a.jpg')]);
+    await screen.findByRole('heading', { name: 'Pages (1)' });
+    const added = await screen.findByText(fill(en.capture.pageAdded, { n: 1 }));
+    expect(added.closest('[aria-live="polite"]')).not.toBeNull();
+    expect(added.querySelector('img')?.getAttribute('alt')).toBe('');
+    expect(document.querySelector('[data-page-count]')).toHaveTextContent(en.capture.pageCountOne);
+    expect(vibrate).toHaveBeenCalledWith(30);
+    addFiles(input, [jpeg('b.jpg')]);
+    await screen.findByRole('heading', { name: 'Pages (2)' });
+    expect(await screen.findByText(fill(en.capture.pageAdded, { n: 2 }))).toBeInTheDocument();
+    expect(screen.queryByText(fill(en.capture.pageAdded, { n: 1 }))).toBeNull();
+    expect(document.querySelector('[data-page-count]')).toHaveTextContent(fill(en.capture.pageCountMany, { n: 2 }));
+  });
+
+  it('works with no vibration and no audio (nothing fails), and in Ukrainian', async () => {
+    Object.defineProperty(navigator, 'vibrate', { value: undefined, configurable: true });
+    const { input } = renderPanel();
+    await userEvent.click(screen.getByRole('button', { name: 'switch-lang' }));
+    addFiles(input, [jpeg('a.jpg')]);
+    expect(await screen.findByText(fill(uk.capture.pageAdded, { n: 1 }))).toBeInTheDocument();
+    expect(document.querySelector('[data-page-count]')).toHaveTextContent(uk.capture.pageCountOne);
+  });
+
+  it('no message and no counter before any page is added', () => {
+    renderPanel();
+    expect(document.querySelector('[data-page-added]')).toBeNull();
+    expect(document.querySelector('[data-page-count]')).toBeNull();
+  });
+});
+
+describe('phone review (Task 11 A2, A3, B4)', () => {
+  const LETTER = 'Decision letter\nRe: Sample decision letter\nName: Sample Applicant\nDate of decision: February 24, 2026';
+  async function toPending(result: OcrResult) {
+    const user = userEvent.setup();
+    vi.mocked(runOcr).mockResolvedValue(result);
+    const utils = renderPanel();
+    addFiles(utils.input, [jpeg('scan.jpg')]);
+    await screen.findByRole('heading', { name: 'Pages (1)' });
+    await user.click(screen.getByRole('button', { name: en.capture.readText }));
+    await user.click(await screen.findByRole('button', { name: en.capture.useText }));
+    await screen.findByLabelText(en.documentsPanel.dateLabel);
+    return { user, ...utils };
+  }
+  const card = () => document.querySelector('[data-eye-card]') as HTMLElement | null;
+
+  it('lists every field to check; tapping a row moves to the control that fixes it', async () => {
+    const { user } = await toPending(ocrResult(LETTER, 95));
+    expect(screen.getByRole('heading', { name: en.capture.eyeCardHeading })).toBeInTheDocument();
+    const rows = within(card()!).getAllByRole('button');
+    expect(rows.map(b => b.textContent)).toEqual([
+      `${en.documentsPanel.typeLabel}: ${en.capture.eyeFromScan}`,
+      `${en.documentsPanel.dateLabel}: ${en.capture.eyeFromScan}`,
+      `${en.documentsPanel.subjectLabel}: ${en.capture.eyeFromScan}`,
+    ]);
+    await user.click(rows[1]);
+    expect(screen.getByLabelText(en.documentsPanel.dateLabel)).toHaveFocus();
+    expect(screen.getByLabelText(en.documentsPanel.dateLabel)).toHaveAttribute('type', 'date'); // the phone's own date picker
+    await user.click(within(card()!).getAllByRole('button')[2]);
+    expect(screen.getByRole('button', { name: `Mark as checked: ${en.documentsPanel.subjectLabel}` })).toHaveFocus();
+    await user.click(within(card()!).getAllByRole('button')[0]);
+    expect(screen.getByLabelText(en.documentsPanel.typeLabel)).toHaveFocus();
+  });
+
+  it('a field that was not read says "not read, type it"; a low-confidence scan says so; a checked field leaves the card', async () => {
+    const { user } = await toPending(ocrResult('Decision letter\nRe: Sample decision letter', 40));
+    const rows = () => within(card()!).queryAllByRole('button').map(b => b.textContent);
+    expect(rows()).toContain(`${en.documentsPanel.dateLabel}: ${en.capture.eyeNotRead}`);
+    expect(rows()).toContain(`${en.documentsPanel.typeLabel}: ${en.capture.eyeLowConfidence}`);
+    await user.click(screen.getByRole('button', { name: `Mark as checked: ${en.documentsPanel.typeLabel}` }));
+    expect(rows().some(r => r?.startsWith(en.documentsPanel.typeLabel))).toBe(false);
+  });
+
+  it('no card for a typed text file (nothing to check)', async () => {
+    vi.mocked(extractText).mockResolvedValue('utility bill for primary residence\nName: Sample Applicant\nDate of letter: 2026-02-24');
+    const { input } = renderPanel();
+    addFiles(input, [new File(['x'], 'note.txt', { type: 'text/plain' })]);
+    await screen.findByLabelText(en.documentsPanel.typeLabel);
+    expect(card()).toBeNull();
+  });
+
+  it('every value says where it came from, and "You set it" once the person changes it', async () => {
+    const { user } = await toPending(ocrResult(LETTER, 95));
+    const origin = (f: string) => document.querySelector(`[data-origin="${f}"]`)?.textContent;
+    expect([origin('type'), origin('date'), origin('subject')]).toEqual([en.capture.originScan, en.capture.originScan, en.capture.originScan]);
+    await user.selectOptions(screen.getByLabelText(en.documentsPanel.typeLabel), 'proof_of_identity');
+    fireEvent.change(screen.getByLabelText(en.documentsPanel.dateLabel), { target: { value: '2026-02-25' } });
+    expect(origin('type')).toBe(en.capture.originTyped);
+    expect(origin('date')).toBe(en.capture.originTyped);
+    expect(origin('subject')).toBe(en.capture.originScan);
+  });
+
+  it('a low-confidence scan marks each read value "low confidence"; a text file says "Read from the file"', async () => {
+    await toPending(ocrResult(LETTER, 40));
+    expect(document.querySelector('[data-origin="date"]')?.textContent).toBe(en.capture.originScanLow);
+  });
+
+  it('a text file says "Read from the file"', async () => {
+    vi.mocked(extractText).mockResolvedValue('utility bill for primary residence\nName: Sample Applicant\nDate of letter: 2026-02-24');
+    const { input } = renderPanel();
+    addFiles(input, [new File(['x'], 'note.txt', { type: 'text/plain' })]);
+    await screen.findByLabelText(en.documentsPanel.typeLabel);
+    expect(document.querySelector('[data-origin="type"]')?.textContent).toBe(en.capture.originFile);
+    expect(document.querySelector('[data-origin="date"]')?.textContent).toBe(en.capture.originFile);
+  });
+
+  it('while reading, "Reading the pages…" is shown next to the photo buttons, in the live region', async () => {
+    const user = userEvent.setup();
+    let finish: (r: OcrResult) => void = () => undefined;
+    vi.mocked(runOcr).mockImplementation(() => new Promise(r => { finish = r; }));
+    const { input } = renderPanel();
+    addFiles(input, [jpeg('scan.jpg')]);
+    await screen.findByRole('heading', { name: 'Pages (1)' });
+    await user.click(screen.getByRole('button', { name: en.capture.readText }));
+    const status = await screen.findByText(en.capture.readingNow);
+    expect(status.closest('[aria-live="polite"]')).not.toBeNull();
+    await act(async () => finish(ocrResult(LETTER, 95)));
+    expect(screen.queryByText(en.capture.readingNow)).toBeNull();
+  });
+
+  it('a hard scan says "Could not read this scan" next to the photo buttons, with a retake button that clears the pages and opens the camera', async () => {
+    const user = userEvent.setup();
+    vi.mocked(runOcr).mockResolvedValue(ocrResultShort('letter a person', 93));
+    const { input } = renderPanel();
+    addFiles(input, [jpeg('scan.jpg')]);
+    await screen.findByRole('heading', { name: 'Pages (1)' });
+    await user.click(screen.getByRole('button', { name: en.capture.readText }));
+    const status = (await screen.findByText(en.capture.couldNotRead)).closest('[data-capture-status]')!;
+    expect(status.closest('[aria-live="polite"]')).not.toBeNull();
+    await user.click(within(status as HTMLElement).getByRole('button', { name: en.capture.retake }));
+    expect(screen.queryByRole('heading', { name: /Pages \(/ })).toBeNull();
+    // The camera was opened. jsdom has no camera, so it falls back at once to the "choose or take a photo" button.
+    expect(await screen.findByRole('button', { name: en.capture.cameraFallbackButton })).toBeInTheDocument();
+  });
+
+  it('the card and the origins are in Ukrainian too', async () => {
+    const { user } = await toPending(ocrResult(LETTER, 95));
+    await user.click(screen.getByRole('button', { name: 'switch-lang' }));
+    expect(screen.getByRole('heading', { name: uk.capture.eyeCardHeading })).toBeInTheDocument();
+    expect(document.querySelector('[data-origin="date"]')?.textContent).toBe(uk.capture.originScan);
+  });
+});
+
+describe('two readings disagree (Task 10 C)', () => {
+  const page = (date: string) => `Decision letter\nRe: Sample decision letter\nDate of decision: ${date}`;
+  async function scanTwice(first: OcrResult, second: OcrResult) {
+    const user = userEvent.setup();
+    vi.mocked(runOcr).mockResolvedValueOnce(first).mockResolvedValueOnce(second);
+    const utils = renderPanel();
+    addFiles(utils.input, [jpeg('scan.jpg')]);
+    await screen.findByRole('heading', { name: 'Pages (1)' });
+    await user.click(screen.getByRole('button', { name: en.capture.readText }));
+    await user.click(await screen.findByRole('button', { name: en.capture.useText }));
+    await screen.findByLabelText(en.documentsPanel.dateLabel);
+    return { user, ...utils };
+  }
+
+  it('a hard scan is read twice; different dates are both shown and the date stays empty until the person chooses', async () => {
+    const { user, onChange } = await scanTwice(ocrResult(page('February 24, 2026'), 40), ocrResult(page('February 21, 2026'), 45));
+    expect(runOcr).toHaveBeenCalledTimes(2);
+    // the second reading is made without thresholding
+    // (runOcr is mocked, so call the page source it was given for the second reading)
+    const secondSources = vi.mocked(runOcr).mock.calls[1][0] as Array<() => Promise<unknown>>;
+    await secondSources[0]();
+    const renders = vi.mocked(renderPageToBlob).mock.calls;
+    expect(renders[renders.length - 1][1]).toEqual({ preprocess: false });
+    const date = screen.getByLabelText(en.documentsPanel.dateLabel) as HTMLInputElement;
+    expect(date.value).toBe('');
+    expect(screen.getByText(en.capture.datesDisagree)).toBeInTheDocument();
+    expect(screen.queryByText(en.capture.dateNotReadHint)).toBeNull();
+    await user.click(screen.getByRole('button', { name: fill(en.capture.useDate, { date: '2026-02-21' }) }));
+    expect(date.value).toBe('2026-02-21');
+    expect(screen.queryByText(en.capture.datesDisagree)).toBeNull();
+    await user.click(screen.getByRole('button', { name: en.documentsPanel.confirmButton }));
+    const item = (onChange.mock.calls[0][0] as ClaimFile).evidence[0];
+    expect(item.date).toBe('2026-02-21');
+    expect(item.unverified).toContain('date'); // choosing between two machine readings is not checking against the paper
+  });
+
+  it('two readings that agree: no choice, the date is filled in', async () => {
+    await scanTwice(ocrResult(page('February 24, 2026'), 40), ocrResult(page('February 24, 2026'), 45));
+    expect((screen.getByLabelText(en.documentsPanel.dateLabel) as HTMLInputElement).value).toBe('2026-02-24');
+    expect(screen.queryByText(en.capture.datesDisagree)).toBeNull();
+  });
+
+  it('a clear scan is read once (not slowed down)', async () => {
+    const user = userEvent.setup();
+    vi.mocked(runOcr).mockResolvedValue(ocrResult(page('February 24, 2026'), 92));
+    const { input } = renderPanel();
+    addFiles(input, [jpeg('scan.jpg')]);
+    await screen.findByRole('heading', { name: 'Pages (1)' });
+    await user.click(screen.getByRole('button', { name: en.capture.readText }));
+    await screen.findByRole('button', { name: en.capture.useText });
+    expect(runOcr).toHaveBeenCalledTimes(1);
+  });
+
+  async function scanTwiceAndEdit(first: OcrResult, second: OcrResult, edit: (text: string) => string) {
+    const user = userEvent.setup();
+    vi.mocked(runOcr).mockResolvedValueOnce(first).mockResolvedValueOnce(second);
+    const utils = renderPanel();
+    addFiles(utils.input, [jpeg('scan.jpg')]);
+    await screen.findByRole('heading', { name: 'Pages (1)' });
+    await user.click(screen.getByRole('button', { name: en.capture.readText }));
+    await screen.findByRole('button', { name: en.capture.useText });
+    const text = document.getElementById('review-text') as HTMLTextAreaElement;
+    fireEvent.change(text, { target: { value: edit(text.value) } });
+    await user.click(screen.getByRole('button', { name: en.capture.useText }));
+    await screen.findByLabelText(en.documentsPanel.dateLabel);
+    return { user, ...utils };
+  }
+
+  it('regression (Codex, PR #10): a date the person corrected in the review text is kept, not blanked for the old choice', async () => {
+    const { user, onChange } = await scanTwiceAndEdit(
+      ocrResult(page('February 24, 2026'), 40),
+      ocrResult(page('February 21, 2026'), 45),
+      text => text.replace('February 24, 2026', 'March 3, 2026'),
+    );
+    expect((screen.getByLabelText(en.documentsPanel.dateLabel) as HTMLInputElement).value).toBe('2026-03-03');
+    expect(screen.queryByText(en.capture.datesDisagree)).toBeNull();
+    await user.click(screen.getByRole('button', { name: en.documentsPanel.confirmButton }));
+    expect((onChange.mock.calls[0][0] as ClaimFile).evidence[0].date).toBe('2026-03-03');
+  });
+
+  it('an edit that leaves the first reading\'s date alone keeps both choices (neither is picked silently)', async () => {
+    await scanTwiceAndEdit(
+      ocrResult(page('February 24, 2026'), 40),
+      ocrResult(page('February 21, 2026'), 45),
+      text => text.replace('Sample decision letter', 'Sample decision letter about the roof'),
+    );
+    expect((screen.getByLabelText(en.documentsPanel.dateLabel) as HTMLInputElement).value).toBe('');
+    expect(screen.getByText(en.capture.datesDisagree)).toBeInTheDocument();
+  });
+
+  it('reconcileDateChoices: keeps the choice for the first reading\'s date or no date, drops it for any other date', () => {
+    const choices = ['2026-02-24', '2026-02-21'];
+    expect(reconcileDateChoices(undefined, '2026-02-24')).toBeUndefined();
+    expect(reconcileDateChoices(choices, '2026-02-24')).toEqual(choices);
+    expect(reconcileDateChoices(choices, null)).toEqual(choices);
+    expect(reconcileDateChoices(choices, '2026-02-21')).toBeUndefined();
+    expect(reconcileDateChoices(choices, '2026-03-03')).toBeUndefined();
+  });
+
+  it('the choice is in Ukrainian too', async () => {
+    const { user } = await scanTwice(ocrResult(page('February 24, 2026'), 40), ocrResult(page('February 21, 2026'), 45));
+    await user.click(screen.getByRole('button', { name: 'switch-lang' }));
+    expect(screen.getByText(uk.capture.datesDisagree)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: fill(uk.capture.useDate, { date: '2026-02-24' }) })).toBeInTheDocument();
+  });
+});
+
 describe('scan trust (Task 08)', () => {
   const LETTER = 'Decision letter\nRe: Sample decision letter\nName: Sample Applicant\nDate of decision: February 24, 2026';
   async function scan(result: OcrResult) {
@@ -700,6 +956,65 @@ describe('scan trust (Task 08)', () => {
     expect(item.unverified).toEqual(['date']);
   });
 
+  it('Task 10: a scan that returned too little text says "Could not read this scan" and the item is recorded as unreadable', async () => {
+    const { user, onChange } = await scan(ocrResultShort('letter a person', 93));
+    await user.click(await screen.findByRole('button', { name: en.capture.useText }));
+    await screen.findByLabelText(en.documentsPanel.dateLabel);
+    expect(screen.getByText(en.capture.couldNotRead)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: en.documentsPanel.confirmButton }));
+    const item = (onChange.mock.calls[0][0] as ClaimFile).evidence[0];
+    expect(item.unreadable).toBe(true);
+  });
+
+  it('Task 10: a full, confident scan is not "Could not read"', async () => {
+    const { user, onChange } = await scan(ocrResult(LETTER, 95));
+    await user.click(await screen.findByRole('button', { name: en.capture.useText }));
+    await screen.findByLabelText(en.documentsPanel.dateLabel);
+    expect(screen.queryByText(en.capture.couldNotRead)).toBeNull();
+    await user.click(screen.getByRole('button', { name: en.documentsPanel.confirmButton }));
+    expect((onChange.mock.calls[0][0] as ClaimFile).evidence[0].unreadable).toBeUndefined();
+  });
+
+  it('Task 10 E2 regression: with no date read, the date stays empty, says "Could not read the date. Type it." and is recorded as not read', async () => {
+    const { user, onChange } = await scan(ocrResult('Decision letter\nRe: Sample decision letter\nName: Sample Applicant', 95));
+    await user.click(await screen.findByRole('button', { name: en.capture.useText }));
+    const date = (await screen.findByLabelText(en.documentsPanel.dateLabel)) as HTMLInputElement;
+    expect(date.value).toBe('');
+    expect(screen.getByText(en.capture.dateNotReadHint)).toBeInTheDocument();
+    expect(date).toHaveAttribute('aria-describedby', 'pending-date-hint');
+    await user.click(screen.getByRole('button', { name: en.documentsPanel.confirmButton }));
+    const item = (onChange.mock.calls[0][0] as ClaimFile).evidence[0];
+    expect(item.dateNotRead).toBe(true);
+    expect(item.unverified).toContain('date');
+  });
+
+  it('Task 10 E2: typing the date removes the hint', async () => {
+    const { user } = await scan(ocrResult('Decision letter\nRe: Sample decision letter', 95));
+    await user.click(await screen.findByRole('button', { name: en.capture.useText }));
+    fireEvent.change(await screen.findByLabelText(en.documentsPanel.dateLabel), { target: { value: '2026-11-20' } });
+    expect(screen.queryByText(en.capture.dateNotReadHint)).toBeNull();
+  });
+
+  it('Task 10 A: each value read from a scan shows the scanned words it came from, or "Source not located"', async () => {
+    const { user } = await scan(ocrResult(`${LETTER}\nDate of decision: February 24, 2026`, 95));
+    await user.click(await screen.findByRole('button', { name: en.capture.useText }));
+    await screen.findByLabelText(en.documentsPanel.dateLabel);
+    const date = document.querySelector('[data-source="date"]')!;
+    expect(date.textContent).toContain(en.capture.sourceFrom);
+    expect(date.querySelector('mark')?.textContent).toBe('February 24, 2026');
+    const subject = document.querySelector('[data-source="subject"]')!;
+    expect(subject.querySelector('mark')?.textContent).toBe('Sample decision letter');
+    expect(document.querySelector('[data-source="type"] mark')?.textContent?.toLowerCase()).toBe('decision letter');
+  });
+
+  it('Task 10 A: a value that is not in the text says "Source not located", and a text file shows no source lines', async () => {
+    const { user } = await scan(ocrResult('Nothing useful on this page at all', 95));
+    await user.click(await screen.findByRole('button', { name: en.capture.useText }));
+    await screen.findByLabelText(en.documentsPanel.dateLabel);
+    // No type keyword in the text: the suggested type is a fallback, so its source is not located.
+    expect(document.querySelector('[data-source="type"]')!.textContent).toBe(en.capture.sourceNotLocated);
+  });
+
   it('changing the type clears the type tag', async () => {
     const { user } = await scan(ocrResult(LETTER, 97));
     await user.click(await screen.findByRole('button', { name: en.capture.useText }));
@@ -737,6 +1052,8 @@ describe('scan trust (Task 08)', () => {
     expect(screen.queryByText(en.capture.unverified)).not.toBeInTheDocument();
     expect(document.querySelector('[data-scan-incomplete]')).toBeNull();
     expect(screen.queryByRole('button', { name: /Mark as checked/ })).not.toBeInTheDocument();
+    expect(document.querySelector('[data-source]')).toBeNull(); // Task 10: no "From the scan" lines for typed text
+    expect(screen.queryByText(en.capture.couldNotRead)).toBeNull();
   });
 });
 describe('keyboard access', () => {

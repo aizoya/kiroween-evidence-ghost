@@ -7,7 +7,8 @@ import * as pdfjsLib from 'pdfjs-dist';
 // Importing this module runs the code that points pdf.js at its bundled worker.
 import '../intake/extract.js';
 import type { Rotation } from './exif.js';
-import { preprocessRgbaInPlace } from './preprocess.js';
+import { estimateSkewDegrees, preprocessRgbaInPlace, toGrayscale } from './preprocess.js';
+import { ocrConfig } from './ocrConfig.js';
 import {
   OCR_MAX_SIDE,
   fitWithin,
@@ -17,11 +18,6 @@ import {
   type PdfjsLike,
 } from './raster.js';
 
-/**
- * Whether tray pages are thresholded before OCR. Kept only if the validation harness shows it
- * helps (docs/VALIDATION.md has the before and after).
- */
-export const PREPROCESS_BEFORE_OCR = true;
 export const domCanvas: CanvasFactory = (width, height) => {
   const canvas = document.createElement('canvas');
   canvas.width = width;
@@ -63,7 +59,12 @@ async function decode(blob: Blob): Promise<{ source: CanvasImageSource; width: n
 }
 
 /** Draw a tray page rotated clockwise by `rotation`, scaled to at most OCR_MAX_SIDE, as a PNG. */
-export async function renderPageToBlob(page: { blob: Blob; rotation: Rotation }): Promise<Blob> {
+export async function renderPageToBlob(
+  page: { blob: Blob; rotation: Rotation },
+  options: { preprocess?: boolean } = {},
+): Promise<Blob> {
+  // `preprocess: false` gives the plain reading, used as the second reading of a hard scan (Task 10 C).
+  const config = { ...ocrConfig(), ...(options.preprocess === undefined ? {} : { preprocess: options.preprocess }) };
   const image = await decode(page.blob);
   try {
     const scaled = fitWithin(image.width, image.height, OCR_MAX_SIDE);
@@ -78,15 +79,41 @@ export async function renderPageToBlob(page: { blob: Blob; rotation: Rotation })
     ctx.translate(t.tx, t.ty);
     ctx.rotate(t.angle);
     ctx.drawImage(image.source, 0, 0, scaled.width, scaled.height);
-    if (PREPROCESS_BEFORE_OCR) {
-      // Local contrast: a shadow across the page must not wipe out the text under it (preprocess.ts).
+    let target = canvas;
+    if (config.deskew) {
+      // A tilted page is turned back before it is read (preprocess.ts estimates the tilt).
       ctx.setTransform(1, 0, 0, 1, 0, 0);
-      const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
-      preprocessRgbaInPlace(pixels.data, canvas.width, canvas.height);
-      ctx.putImageData(pixels, 0, 0);
+      const tilt = estimateSkewDegrees(
+        toGrayscale(ctx.getImageData(0, 0, canvas.width, canvas.height).data, canvas.width, canvas.height),
+        canvas.width,
+        canvas.height,
+      );
+      if (Math.abs(tilt) >= 0.5) {
+        const straight = document.createElement('canvas');
+        straight.width = canvas.width;
+        straight.height = canvas.height;
+        const sctx = straight.getContext('2d');
+        if (!sctx) throw new Error('Canvas is not available');
+        sctx.fillStyle = '#ffffff';
+        sctx.fillRect(0, 0, straight.width, straight.height);
+        sctx.translate(straight.width / 2, straight.height / 2);
+        sctx.rotate((-tilt * Math.PI) / 180);
+        sctx.translate(-straight.width / 2, -straight.height / 2);
+        sctx.drawImage(canvas, 0, 0);
+        target = straight;
+      }
+    }
+    if (config.preprocess) {
+      // Local contrast: a shadow across the page must not wipe out the text under it (preprocess.ts).
+      const tctx = target.getContext('2d');
+      if (!tctx) throw new Error('Canvas is not available');
+      tctx.setTransform(1, 0, 0, 1, 0, 0);
+      const pixels = tctx.getImageData(0, 0, target.width, target.height);
+      preprocessRgbaInPlace(pixels.data, target.width, target.height);
+      tctx.putImageData(pixels, 0, 0);
     }
     return await new Promise<Blob>((resolve, reject) => {
-      canvas.toBlob(blob => (blob ? resolve(blob) : reject(new Error('Could not encode the page'))), 'image/png');
+      target.toBlob(blob => (blob ? resolve(blob) : reject(new Error('Could not encode the page'))), 'image/png');
     });
   } finally {
     image.close();

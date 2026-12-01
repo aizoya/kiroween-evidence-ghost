@@ -7,6 +7,8 @@ export interface ReviewLabels {
   label: string;
   lowConfidence: string;
   incomplete: string;
+  /** The measured scan accuracy, from docs/validation-data/summary.json. */
+  accuracy?: string;
   empty: string;
   useText: string;
   discard: string;
@@ -39,6 +41,11 @@ export function OcrReview({ text, lowConfidence, incomplete = false, labels, onC
         {labels.heading}
       </h3>
       <p className={styles.warning}>{labels.warning}</p>
+      {labels.accuracy && (
+        <p className={styles.hint} data-scan-accuracy>
+          {labels.accuracy}
+        </p>
+      )}
       {lowConfidence && (
         <p className={styles.lowNote} role="note">
           {labels.lowConfidence}

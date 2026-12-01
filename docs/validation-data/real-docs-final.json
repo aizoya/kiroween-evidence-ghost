@@ -1,0 +1,5546 @@
+[
+ {
+  "page": "fema_8_tips_appealing_decision-p1",
+  "variant": "clean150",
+  "group": "clean",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 4257,
+  "ocrChars": 1421,
+  "type": "appeal_support",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_8_tips_appealing_decision-p1",
+  "variant": "clean200",
+  "group": "clean",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 4654,
+  "ocrChars": 1424,
+  "type": "appeal_support",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_8_tips_appealing_decision-p1",
+  "variant": "rot2",
+  "group": "rotation",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 4231,
+  "ocrChars": 1425,
+  "type": "appeal_support",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_8_tips_appealing_decision-p1",
+  "variant": "rot5",
+  "group": "rotation",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 4156,
+  "ocrChars": 1426,
+  "type": "appeal_support",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_8_tips_appealing_decision-p1",
+  "variant": "skew",
+  "group": "perspective",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 4033,
+  "ocrChars": 1420,
+  "type": "appeal_support",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_8_tips_appealing_decision-p1",
+  "variant": "blur",
+  "group": "blur",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 8609,
+  "ocrChars": 1278,
+  "type": "appeal_support",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": true,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_8_tips_appealing_decision-p1",
+  "variant": "shadow",
+  "group": "shadow",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 4238,
+  "ocrChars": 1421,
+  "type": "appeal_support",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_8_tips_appealing_decision-p1",
+  "variant": "lowlight",
+  "group": "low light + noise",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 17562,
+  "ocrChars": 1898,
+  "type": "insurance_document",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": true,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_8_tips_appealing_decision-p1",
+  "variant": "jpeg40",
+  "group": "JPEG 40",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 4030,
+  "ocrChars": 1421,
+  "type": "appeal_support",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_8_tips_appealing_decision-p1",
+  "variant": "down1280",
+  "group": "downscale 1280",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 4236,
+  "ocrChars": 1422,
+  "type": "appeal_support",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_8_tips_appealing_decision-p1",
+  "variant": "combined",
+  "group": "bad phone photo",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 16989,
+  "ocrChars": 1154,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": true,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_8_tips_appealing_decision-p2",
+  "variant": "clean150",
+  "group": "clean",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "proof_of_ownership",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 5063,
+  "ocrChars": 1550,
+  "type": "proof_of_ownership",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_8_tips_appealing_decision-p2",
+  "variant": "clean200",
+  "group": "clean",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "proof_of_ownership",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 5705,
+  "ocrChars": 1550,
+  "type": "proof_of_ownership",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_8_tips_appealing_decision-p2",
+  "variant": "rot2",
+  "group": "rotation",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "proof_of_ownership",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 4923,
+  "ocrChars": 1551,
+  "type": "proof_of_ownership",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_8_tips_appealing_decision-p2",
+  "variant": "rot5",
+  "group": "rotation",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "proof_of_ownership",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 4674,
+  "ocrChars": 1553,
+  "type": "proof_of_ownership",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_8_tips_appealing_decision-p2",
+  "variant": "skew",
+  "group": "perspective",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "proof_of_ownership",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 4873,
+  "ocrChars": 1554,
+  "type": "proof_of_ownership",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_8_tips_appealing_decision-p2",
+  "variant": "blur",
+  "group": "blur",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "proof_of_ownership",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 9309,
+  "ocrChars": 1372,
+  "type": "proof_of_ownership",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": true,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_8_tips_appealing_decision-p2",
+  "variant": "shadow",
+  "group": "shadow",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "proof_of_ownership",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 4443,
+  "ocrChars": 1550,
+  "type": "proof_of_ownership",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_8_tips_appealing_decision-p2",
+  "variant": "lowlight",
+  "group": "low light + noise",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "proof_of_ownership",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 18757,
+  "ocrChars": 1966,
+  "type": "insurance_document",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": true,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_8_tips_appealing_decision-p2",
+  "variant": "jpeg40",
+  "group": "JPEG 40",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "proof_of_ownership",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 4434,
+  "ocrChars": 1546,
+  "type": "proof_of_ownership",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_8_tips_appealing_decision-p2",
+  "variant": "down1280",
+  "group": "downscale 1280",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "proof_of_ownership",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 4436,
+  "ocrChars": 1547,
+  "type": "proof_of_ownership",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_8_tips_appealing_decision-p2",
+  "variant": "combined",
+  "group": "bad phone photo",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "proof_of_ownership",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 16192,
+  "ocrChars": 914,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": true,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_8_tips_appealing_decision-p3",
+  "variant": "clean150",
+  "group": "clean",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 1622,
+  "ocrChars": 395,
+  "type": "appeal_support",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_8_tips_appealing_decision-p3",
+  "variant": "clean200",
+  "group": "clean",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 2040,
+  "ocrChars": 395,
+  "type": "appeal_support",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_8_tips_appealing_decision-p3",
+  "variant": "rot2",
+  "group": "rotation",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 1643,
+  "ocrChars": 396,
+  "type": "appeal_support",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_8_tips_appealing_decision-p3",
+  "variant": "rot5",
+  "group": "rotation",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 1627,
+  "ocrChars": 395,
+  "type": "appeal_support",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_8_tips_appealing_decision-p3",
+  "variant": "skew",
+  "group": "perspective",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 1616,
+  "ocrChars": 397,
+  "type": "appeal_support",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_8_tips_appealing_decision-p3",
+  "variant": "blur",
+  "group": "blur",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 3463,
+  "ocrChars": 340,
+  "type": "appeal_support",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": true,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_8_tips_appealing_decision-p3",
+  "variant": "shadow",
+  "group": "shadow",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 1616,
+  "ocrChars": 395,
+  "type": "appeal_support",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_8_tips_appealing_decision-p3",
+  "variant": "lowlight",
+  "group": "low light + noise",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 62591,
+  "ocrChars": 3693,
+  "type": "appeal_support",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": true,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_8_tips_appealing_decision-p3",
+  "variant": "jpeg40",
+  "group": "JPEG 40",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 1849,
+  "ocrChars": 391,
+  "type": "appeal_support",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_8_tips_appealing_decision-p3",
+  "variant": "down1280",
+  "group": "downscale 1280",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 1818,
+  "ocrChars": 393,
+  "type": "appeal_support",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_8_tips_appealing_decision-p3",
+  "variant": "combined",
+  "group": "bad phone photo",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 34452,
+  "ocrChars": 2601,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": true,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_how_to_appeal_631239-p1",
+  "variant": "clean150",
+  "group": "clean",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 4732,
+  "ocrChars": 1459,
+  "type": "appeal_support",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_how_to_appeal_631239-p1",
+  "variant": "clean200",
+  "group": "clean",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 5409,
+  "ocrChars": 1460,
+  "type": "appeal_support",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_how_to_appeal_631239-p1",
+  "variant": "rot2",
+  "group": "rotation",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 5617,
+  "ocrChars": 1460,
+  "type": "appeal_support",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_how_to_appeal_631239-p1",
+  "variant": "rot5",
+  "group": "rotation",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 4887,
+  "ocrChars": 1462,
+  "type": "appeal_support",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_how_to_appeal_631239-p1",
+  "variant": "skew",
+  "group": "perspective",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 6217,
+  "ocrChars": 1459,
+  "type": "appeal_support",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_how_to_appeal_631239-p1",
+  "variant": "blur",
+  "group": "blur",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 9005,
+  "ocrChars": 1294,
+  "type": "appeal_support",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": true,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_how_to_appeal_631239-p1",
+  "variant": "shadow",
+  "group": "shadow",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 7906,
+  "ocrChars": 1459,
+  "type": "appeal_support",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_how_to_appeal_631239-p1",
+  "variant": "lowlight",
+  "group": "low light + noise",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 24104,
+  "ocrChars": 2227,
+  "type": "appeal_support",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": true,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_how_to_appeal_631239-p1",
+  "variant": "jpeg40",
+  "group": "JPEG 40",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 4247,
+  "ocrChars": 1458,
+  "type": "appeal_support",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_how_to_appeal_631239-p1",
+  "variant": "down1280",
+  "group": "downscale 1280",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 4347,
+  "ocrChars": 1459,
+  "type": "appeal_support",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_how_to_appeal_631239-p1",
+  "variant": "combined",
+  "group": "bad phone photo",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 23347,
+  "ocrChars": 1317,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": true,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_how_to_appeal_631239-p2",
+  "variant": "clean150",
+  "group": "clean",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 2684,
+  "ocrChars": 650,
+  "type": "appeal_support",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_how_to_appeal_631239-p2",
+  "variant": "clean200",
+  "group": "clean",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 2747,
+  "ocrChars": 650,
+  "type": "appeal_support",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_how_to_appeal_631239-p2",
+  "variant": "rot2",
+  "group": "rotation",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 2526,
+  "ocrChars": 651,
+  "type": "appeal_support",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_how_to_appeal_631239-p2",
+  "variant": "rot5",
+  "group": "rotation",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 2244,
+  "ocrChars": 654,
+  "type": "appeal_support",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_how_to_appeal_631239-p2",
+  "variant": "skew",
+  "group": "perspective",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 2227,
+  "ocrChars": 649,
+  "type": "appeal_support",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_how_to_appeal_631239-p2",
+  "variant": "blur",
+  "group": "blur",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 4450,
+  "ocrChars": 562,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": true,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_how_to_appeal_631239-p2",
+  "variant": "shadow",
+  "group": "shadow",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 2425,
+  "ocrChars": 650,
+  "type": "appeal_support",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_how_to_appeal_631239-p2",
+  "variant": "lowlight",
+  "group": "low light + noise",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 56174,
+  "ocrChars": 3844,
+  "type": "appeal_support",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": true,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_how_to_appeal_631239-p2",
+  "variant": "jpeg40",
+  "group": "JPEG 40",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 2228,
+  "ocrChars": 647,
+  "type": "appeal_support",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_how_to_appeal_631239-p2",
+  "variant": "down1280",
+  "group": "downscale 1280",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 2221,
+  "ocrChars": 649,
+  "type": "appeal_support",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_how_to_appeal_631239-p2",
+  "variant": "combined",
+  "group": "bad phone photo",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 30922,
+  "ocrChars": 2380,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": true,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_ia_decision_appeal_scenario-p1",
+  "variant": "clean150",
+  "group": "clean",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "Malva"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "Malva"
+  },
+  "ms": 4490,
+  "ocrChars": 1463,
+  "type": "proof_of_identity",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "Malva",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_ia_decision_appeal_scenario-p1",
+  "variant": "clean200",
+  "group": "clean",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "Malva"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "Malva"
+  },
+  "ms": 4894,
+  "ocrChars": 1457,
+  "type": "proof_of_identity",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "Malva",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_ia_decision_appeal_scenario-p1",
+  "variant": "rot2",
+  "group": "rotation",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "Malva"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "Malva"
+  },
+  "ms": 4641,
+  "ocrChars": 1469,
+  "type": "proof_of_identity",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "Malva",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_ia_decision_appeal_scenario-p1",
+  "variant": "rot5",
+  "group": "rotation",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "Malva"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "Malva"
+  },
+  "ms": 4442,
+  "ocrChars": 1464,
+  "type": "proof_of_identity",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "Malva",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_ia_decision_appeal_scenario-p1",
+  "variant": "skew",
+  "group": "perspective",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "Malva"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "Malva"
+  },
+  "ms": 4233,
+  "ocrChars": 1462,
+  "type": "proof_of_identity",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "Malva",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_ia_decision_appeal_scenario-p1",
+  "variant": "blur",
+  "group": "blur",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "Malva"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "Malva"
+  },
+  "ms": 10307,
+  "ocrChars": 1177,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": true,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_ia_decision_appeal_scenario-p1",
+  "variant": "shadow",
+  "group": "shadow",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "Malva"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "Malva"
+  },
+  "ms": 4235,
+  "ocrChars": 1466,
+  "type": "proof_of_identity",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "Malva",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_ia_decision_appeal_scenario-p1",
+  "variant": "lowlight",
+  "group": "low light + noise",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "Malva"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "Malva"
+  },
+  "ms": 20875,
+  "ocrChars": 2140,
+  "type": "proof_of_identity",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": true,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_ia_decision_appeal_scenario-p1",
+  "variant": "jpeg40",
+  "group": "JPEG 40",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "Malva"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "Malva"
+  },
+  "ms": 4640,
+  "ocrChars": 1473,
+  "type": "proof_of_identity",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "Malva",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_ia_decision_appeal_scenario-p1",
+  "variant": "down1280",
+  "group": "downscale 1280",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "Malva"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "Malva"
+  },
+  "ms": 3841,
+  "ocrChars": 1464,
+  "type": "proof_of_identity",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "Malva",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_ia_decision_appeal_scenario-p1",
+  "variant": "combined",
+  "group": "bad phone photo",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "Malva"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "Malva"
+  },
+  "ms": 21485,
+  "ocrChars": 847,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": true,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_print_decision_letter_source_696902-p1",
+  "variant": "clean150",
+  "group": "clean",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 3862,
+  "ocrChars": 1200,
+  "type": "appeal_support",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_print_decision_letter_source_696902-p1",
+  "variant": "clean200",
+  "group": "clean",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 4302,
+  "ocrChars": 1198,
+  "type": "appeal_support",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_print_decision_letter_source_696902-p1",
+  "variant": "rot2",
+  "group": "rotation",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 3656,
+  "ocrChars": 1198,
+  "type": "appeal_support",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_print_decision_letter_source_696902-p1",
+  "variant": "rot5",
+  "group": "rotation",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 3457,
+  "ocrChars": 1202,
+  "type": "appeal_support",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_print_decision_letter_source_696902-p1",
+  "variant": "skew",
+  "group": "perspective",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 3436,
+  "ocrChars": 1205,
+  "type": "appeal_support",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_print_decision_letter_source_696902-p1",
+  "variant": "blur",
+  "group": "blur",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 7072,
+  "ocrChars": 1057,
+  "type": "appeal_support",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": true,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_print_decision_letter_source_696902-p1",
+  "variant": "shadow",
+  "group": "shadow",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 3642,
+  "ocrChars": 1201,
+  "type": "appeal_support",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_print_decision_letter_source_696902-p1",
+  "variant": "lowlight",
+  "group": "low light + noise",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 21267,
+  "ocrChars": 2110,
+  "type": "appeal_support",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": true,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_print_decision_letter_source_696902-p1",
+  "variant": "jpeg40",
+  "group": "JPEG 40",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 3633,
+  "ocrChars": 1198,
+  "type": "appeal_support",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_print_decision_letter_source_696902-p1",
+  "variant": "down1280",
+  "group": "downscale 1280",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 3635,
+  "ocrChars": 1197,
+  "type": "appeal_support",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_print_decision_letter_source_696902-p1",
+  "variant": "combined",
+  "group": "bad phone photo",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 12356,
+  "ocrChars": 684,
+  "type": "appeal_support",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": true,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_print_decision_letter_source_696902-p2",
+  "variant": "clean150",
+  "group": "clean",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 3033,
+  "ocrChars": 974,
+  "type": "appeal_support",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_print_decision_letter_source_696902-p2",
+  "variant": "clean200",
+  "group": "clean",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 3465,
+  "ocrChars": 972,
+  "type": "appeal_support",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_print_decision_letter_source_696902-p2",
+  "variant": "rot2",
+  "group": "rotation",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 3057,
+  "ocrChars": 976,
+  "type": "appeal_support",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_print_decision_letter_source_696902-p2",
+  "variant": "rot5",
+  "group": "rotation",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 3277,
+  "ocrChars": 977,
+  "type": "appeal_support",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_print_decision_letter_source_696902-p2",
+  "variant": "skew",
+  "group": "perspective",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 3039,
+  "ocrChars": 971,
+  "type": "appeal_support",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_print_decision_letter_source_696902-p2",
+  "variant": "blur",
+  "group": "blur",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 6084,
+  "ocrChars": 863,
+  "type": "appeal_support",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": true,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_print_decision_letter_source_696902-p2",
+  "variant": "shadow",
+  "group": "shadow",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 3235,
+  "ocrChars": 974,
+  "type": "appeal_support",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_print_decision_letter_source_696902-p2",
+  "variant": "lowlight",
+  "group": "low light + noise",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 28807,
+  "ocrChars": 3029,
+  "type": "appeal_support",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": true,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_print_decision_letter_source_696902-p2",
+  "variant": "jpeg40",
+  "group": "JPEG 40",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 3247,
+  "ocrChars": 972,
+  "type": "appeal_support",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_print_decision_letter_source_696902-p2",
+  "variant": "down1280",
+  "group": "downscale 1280",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 3037,
+  "ocrChars": 971,
+  "type": "appeal_support",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_print_decision_letter_source_696902-p2",
+  "variant": "combined",
+  "group": "bad phone photo",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 24783,
+  "ocrChars": 1741,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": true,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_six_tips_appealing_684801-p1",
+  "variant": "clean150",
+  "group": "clean",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 3649,
+  "ocrChars": 1213,
+  "type": "appeal_support",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_six_tips_appealing_684801-p1",
+  "variant": "clean200",
+  "group": "clean",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 4086,
+  "ocrChars": 1218,
+  "type": "appeal_support",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_six_tips_appealing_684801-p1",
+  "variant": "rot2",
+  "group": "rotation",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 3658,
+  "ocrChars": 1217,
+  "type": "appeal_support",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_six_tips_appealing_684801-p1",
+  "variant": "rot5",
+  "group": "rotation",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 3659,
+  "ocrChars": 1220,
+  "type": "appeal_support",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_six_tips_appealing_684801-p1",
+  "variant": "skew",
+  "group": "perspective",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 3436,
+  "ocrChars": 1218,
+  "type": "appeal_support",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_six_tips_appealing_684801-p1",
+  "variant": "blur",
+  "group": "blur",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 7090,
+  "ocrChars": 1065,
+  "type": "appeal_support",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": true,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_six_tips_appealing_684801-p1",
+  "variant": "shadow",
+  "group": "shadow",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 4052,
+  "ocrChars": 1212,
+  "type": "appeal_support",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_six_tips_appealing_684801-p1",
+  "variant": "lowlight",
+  "group": "low light + noise",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 21168,
+  "ocrChars": 2000,
+  "type": "appeal_support",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": true,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_six_tips_appealing_684801-p1",
+  "variant": "jpeg40",
+  "group": "JPEG 40",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 3875,
+  "ocrChars": 1212,
+  "type": "appeal_support",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_six_tips_appealing_684801-p1",
+  "variant": "down1280",
+  "group": "downscale 1280",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 3846,
+  "ocrChars": 1213,
+  "type": "appeal_support",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_six_tips_appealing_684801-p1",
+  "variant": "combined",
+  "group": "bad phone photo",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 15008,
+  "ocrChars": 747,
+  "type": "appeal_support",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": true,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_six_tips_appealing_684801-p2",
+  "variant": "clean150",
+  "group": "clean",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 4450,
+  "ocrChars": 1429,
+  "type": "appeal_support",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_six_tips_appealing_684801-p2",
+  "variant": "clean200",
+  "group": "clean",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 4890,
+  "ocrChars": 1429,
+  "type": "appeal_support",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_six_tips_appealing_684801-p2",
+  "variant": "rot2",
+  "group": "rotation",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 4057,
+  "ocrChars": 1429,
+  "type": "appeal_support",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_six_tips_appealing_684801-p2",
+  "variant": "rot5",
+  "group": "rotation",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 4053,
+  "ocrChars": 1431,
+  "type": "appeal_support",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_six_tips_appealing_684801-p2",
+  "variant": "skew",
+  "group": "perspective",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 4040,
+  "ocrChars": 1431,
+  "type": "appeal_support",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_six_tips_appealing_684801-p2",
+  "variant": "blur",
+  "group": "blur",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 8088,
+  "ocrChars": 1274,
+  "type": "appeal_support",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": true,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_six_tips_appealing_684801-p2",
+  "variant": "shadow",
+  "group": "shadow",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 4238,
+  "ocrChars": 1429,
+  "type": "appeal_support",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_six_tips_appealing_684801-p2",
+  "variant": "lowlight",
+  "group": "low light + noise",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 18080,
+  "ocrChars": 2049,
+  "type": "appeal_support",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": true,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_six_tips_appealing_684801-p2",
+  "variant": "jpeg40",
+  "group": "JPEG 40",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 4238,
+  "ocrChars": 1429,
+  "type": "appeal_support",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_six_tips_appealing_684801-p2",
+  "variant": "down1280",
+  "group": "downscale 1280",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 4054,
+  "ocrChars": 1428,
+  "type": "appeal_support",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "fema_six_tips_appealing_684801-p2",
+  "variant": "combined",
+  "group": "bad phone photo",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "appeal_support",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 15498,
+  "ocrChars": 1051,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": true,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_claim_form_a3_1_en-p1",
+  "variant": "clean150",
+  "group": "clean",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "proof_of_occupancy",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 1421,
+  "ocrChars": 213,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_claim_form_a3_1_en-p1",
+  "variant": "clean200",
+  "group": "clean",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "proof_of_occupancy",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 1646,
+  "ocrChars": 213,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_claim_form_a3_1_en-p1",
+  "variant": "rot2",
+  "group": "rotation",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "proof_of_occupancy",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 1436,
+  "ocrChars": 215,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_claim_form_a3_1_en-p1",
+  "variant": "rot5",
+  "group": "rotation",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "proof_of_occupancy",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 1435,
+  "ocrChars": 215,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_claim_form_a3_1_en-p1",
+  "variant": "skew",
+  "group": "perspective",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "proof_of_occupancy",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 1519,
+  "ocrChars": 213,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_claim_form_a3_1_en-p1",
+  "variant": "blur",
+  "group": "blur",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "proof_of_occupancy",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 2630,
+  "ocrChars": 198,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": true,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_claim_form_a3_1_en-p1",
+  "variant": "shadow",
+  "group": "shadow",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "proof_of_occupancy",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 1418,
+  "ocrChars": 213,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_claim_form_a3_1_en-p1",
+  "variant": "lowlight",
+  "group": "low light + noise",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "proof_of_occupancy",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 60106,
+  "ocrChars": 3949,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": true,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_claim_form_a3_1_en-p1",
+  "variant": "jpeg40",
+  "group": "JPEG 40",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "proof_of_occupancy",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 1422,
+  "ocrChars": 213,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_claim_form_a3_1_en-p1",
+  "variant": "down1280",
+  "group": "downscale 1280",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "proof_of_occupancy",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 1433,
+  "ocrChars": 213,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_claim_form_a3_1_en-p1",
+  "variant": "combined",
+  "group": "bad phone photo",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "proof_of_occupancy",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 42565,
+  "ocrChars": 3391,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": true,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_claim_form_a3_1_en-p3",
+  "variant": "clean150",
+  "group": "clean",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "proof_of_ownership",
+   "date": "2022-02-24",
+   "subject": "none"
+  },
+  "ms": 6469,
+  "ocrChars": 2551,
+  "type": "proof_of_ownership",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_claim_form_a3_1_en-p3",
+  "variant": "clean200",
+  "group": "clean",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "proof_of_ownership",
+   "date": "2022-02-24",
+   "subject": "none"
+  },
+  "ms": 7307,
+  "ocrChars": 2551,
+  "type": "proof_of_ownership",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_claim_form_a3_1_en-p3",
+  "variant": "rot2",
+  "group": "rotation",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "proof_of_ownership",
+   "date": "2022-02-24",
+   "subject": "none"
+  },
+  "ms": 6476,
+  "ocrChars": 2550,
+  "type": "proof_of_ownership",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_claim_form_a3_1_en-p3",
+  "variant": "rot5",
+  "group": "rotation",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "proof_of_ownership",
+   "date": "2022-02-24",
+   "subject": "none"
+  },
+  "ms": 6280,
+  "ocrChars": 2551,
+  "type": "proof_of_ownership",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_claim_form_a3_1_en-p3",
+  "variant": "skew",
+  "group": "perspective",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "proof_of_ownership",
+   "date": "2022-02-24",
+   "subject": "none"
+  },
+  "ms": 6059,
+  "ocrChars": 2551,
+  "type": "proof_of_ownership",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_claim_form_a3_1_en-p3",
+  "variant": "blur",
+  "group": "blur",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "proof_of_ownership",
+   "date": "2022-02-24",
+   "subject": "none"
+  },
+  "ms": 16815,
+  "ocrChars": 1887,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "2072-02-24",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": true,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_claim_form_a3_1_en-p3",
+  "variant": "shadow",
+  "group": "shadow",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "proof_of_ownership",
+   "date": "2022-02-24",
+   "subject": "none"
+  },
+  "ms": 6478,
+  "ocrChars": 2551,
+  "type": "proof_of_ownership",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_claim_form_a3_1_en-p3",
+  "variant": "lowlight",
+  "group": "low light + noise",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "proof_of_ownership",
+   "date": "2022-02-24",
+   "subject": "none"
+  },
+  "ms": 21754,
+  "ocrChars": 2760,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": true,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_claim_form_a3_1_en-p3",
+  "variant": "jpeg40",
+  "group": "JPEG 40",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "proof_of_ownership",
+   "date": "2022-02-24",
+   "subject": "none"
+  },
+  "ms": 6463,
+  "ocrChars": 2551,
+  "type": "proof_of_ownership",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_claim_form_a3_1_en-p3",
+  "variant": "down1280",
+  "group": "downscale 1280",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "proof_of_ownership",
+   "date": "2022-02-24",
+   "subject": "none"
+  },
+  "ms": 6466,
+  "ocrChars": 2551,
+  "type": "proof_of_ownership",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_claim_form_a3_1_en-p3",
+  "variant": "combined",
+  "group": "bad phone photo",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "proof_of_ownership",
+   "date": "2022-02-24",
+   "subject": "none"
+  },
+  "ms": 19943,
+  "ocrChars": 1705,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": true,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_claim_form_a3_1_en-p5",
+  "variant": "clean150",
+  "group": "clean",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "proof_of_ownership",
+   "date": "2022-02-24",
+   "subject": "none"
+  },
+  "ms": 1218,
+  "ocrChars": 189,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_claim_form_a3_1_en-p5",
+  "variant": "clean200",
+  "group": "clean",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "proof_of_ownership",
+   "date": "2022-02-24",
+   "subject": "none"
+  },
+  "ms": 1662,
+  "ocrChars": 189,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_claim_form_a3_1_en-p5",
+  "variant": "rot2",
+  "group": "rotation",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "proof_of_ownership",
+   "date": "2022-02-24",
+   "subject": "none"
+  },
+  "ms": 1451,
+  "ocrChars": 189,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_claim_form_a3_1_en-p5",
+  "variant": "rot5",
+  "group": "rotation",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "proof_of_ownership",
+   "date": "2022-02-24",
+   "subject": "none"
+  },
+  "ms": 1233,
+  "ocrChars": 189,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_claim_form_a3_1_en-p5",
+  "variant": "skew",
+  "group": "perspective",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "proof_of_ownership",
+   "date": "2022-02-24",
+   "subject": "none"
+  },
+  "ms": 1216,
+  "ocrChars": 189,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_claim_form_a3_1_en-p5",
+  "variant": "blur",
+  "group": "blur",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "proof_of_ownership",
+   "date": "2022-02-24",
+   "subject": "none"
+  },
+  "ms": 15517,
+  "ocrChars": 1591,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "2077-02-24",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": true,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_claim_form_a3_1_en-p5",
+  "variant": "shadow",
+  "group": "shadow",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "proof_of_ownership",
+   "date": "2022-02-24",
+   "subject": "none"
+  },
+  "ms": 1217,
+  "ocrChars": 189,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_claim_form_a3_1_en-p5",
+  "variant": "lowlight",
+  "group": "low light + noise",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "proof_of_ownership",
+   "date": "2022-02-24",
+   "subject": "none"
+  },
+  "ms": 26411,
+  "ocrChars": 2912,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": true,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_claim_form_a3_1_en-p5",
+  "variant": "jpeg40",
+  "group": "JPEG 40",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "proof_of_ownership",
+   "date": "2022-02-24",
+   "subject": "none"
+  },
+  "ms": 1217,
+  "ocrChars": 189,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_claim_form_a3_1_en-p5",
+  "variant": "down1280",
+  "group": "downscale 1280",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "proof_of_ownership",
+   "date": "2022-02-24",
+   "subject": "none"
+  },
+  "ms": 1426,
+  "ocrChars": 189,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_claim_form_a3_1_en-p5",
+  "variant": "combined",
+  "group": "bad phone photo",
+  "ocrLang": "eng",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "proof_of_ownership",
+   "date": "2022-02-24",
+   "subject": "none"
+  },
+  "ms": 31788,
+  "ocrChars": 1836,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": true,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_claim_form_a3_1_uk-p1",
+  "variant": "clean150",
+  "group": "clean",
+  "ocrLang": "ukr",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "proof_of_occupancy",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 1622,
+  "ocrChars": 263,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_claim_form_a3_1_uk-p1",
+  "variant": "clean200",
+  "group": "clean",
+  "ocrLang": "ukr",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "proof_of_occupancy",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 1838,
+  "ocrChars": 264,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_claim_form_a3_1_uk-p1",
+  "variant": "rot2",
+  "group": "rotation",
+  "ocrLang": "ukr",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "proof_of_occupancy",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 1634,
+  "ocrChars": 263,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_claim_form_a3_1_uk-p1",
+  "variant": "rot5",
+  "group": "rotation",
+  "ocrLang": "ukr",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "proof_of_occupancy",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 1632,
+  "ocrChars": 263,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_claim_form_a3_1_uk-p1",
+  "variant": "skew",
+  "group": "perspective",
+  "ocrLang": "ukr",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "proof_of_occupancy",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 1614,
+  "ocrChars": 264,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_claim_form_a3_1_uk-p1",
+  "variant": "blur",
+  "group": "blur",
+  "ocrLang": "ukr",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "proof_of_occupancy",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 3435,
+  "ocrChars": 240,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": true,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_claim_form_a3_1_uk-p1",
+  "variant": "shadow",
+  "group": "shadow",
+  "ocrLang": "ukr",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "proof_of_occupancy",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 1618,
+  "ocrChars": 262,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_claim_form_a3_1_uk-p1",
+  "variant": "lowlight",
+  "group": "low light + noise",
+  "ocrLang": "ukr",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "proof_of_occupancy",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 69496,
+  "ocrChars": 2517,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": true,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_claim_form_a3_1_uk-p1",
+  "variant": "jpeg40",
+  "group": "JPEG 40",
+  "ocrLang": "ukr",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "proof_of_occupancy",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 1619,
+  "ocrChars": 261,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_claim_form_a3_1_uk-p1",
+  "variant": "down1280",
+  "group": "downscale 1280",
+  "ocrLang": "ukr",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "proof_of_occupancy",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 1625,
+  "ocrChars": 263,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_claim_form_a3_1_uk-p1",
+  "variant": "combined",
+  "group": "bad phone photo",
+  "ocrLang": "ukr",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "proof_of_occupancy",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 42034,
+  "ocrChars": 1925,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": true,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_claim_form_a3_1_uk-p3",
+  "variant": "clean150",
+  "group": "clean",
+  "ocrLang": "ukr",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "proof_of_occupancy",
+   "date": "2022-02-24",
+   "subject": "none"
+  },
+  "ms": 8965,
+  "ocrChars": 2560,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "2022-02-24",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_claim_form_a3_1_uk-p3",
+  "variant": "clean200",
+  "group": "clean",
+  "ocrLang": "ukr",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "proof_of_occupancy",
+   "date": "2022-02-24",
+   "subject": "none"
+  },
+  "ms": 9851,
+  "ocrChars": 2563,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "2022-02-24",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_claim_form_a3_1_uk-p3",
+  "variant": "rot2",
+  "group": "rotation",
+  "ocrLang": "ukr",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "proof_of_occupancy",
+   "date": "2022-02-24",
+   "subject": "none"
+  },
+  "ms": 9000,
+  "ocrChars": 2561,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "2022-02-24",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_claim_form_a3_1_uk-p3",
+  "variant": "rot5",
+  "group": "rotation",
+  "ocrLang": "ukr",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "proof_of_occupancy",
+   "date": "2022-02-24",
+   "subject": "none"
+  },
+  "ms": 9198,
+  "ocrChars": 2562,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "2022-02-24",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_claim_form_a3_1_uk-p3",
+  "variant": "skew",
+  "group": "perspective",
+  "ocrLang": "ukr",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "proof_of_occupancy",
+   "date": "2022-02-24",
+   "subject": "none"
+  },
+  "ms": 8765,
+  "ocrChars": 2561,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "2022-02-24",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_claim_form_a3_1_uk-p3",
+  "variant": "blur",
+  "group": "blur",
+  "ocrLang": "ukr",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "proof_of_occupancy",
+   "date": "2022-02-24",
+   "subject": "none"
+  },
+  "ms": 26329,
+  "ocrChars": 2107,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": true,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_claim_form_a3_1_uk-p3",
+  "variant": "shadow",
+  "group": "shadow",
+  "ocrLang": "ukr",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "proof_of_occupancy",
+   "date": "2022-02-24",
+   "subject": "none"
+  },
+  "ms": 8073,
+  "ocrChars": 2562,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "2022-02-24",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_claim_form_a3_1_uk-p3",
+  "variant": "lowlight",
+  "group": "low light + noise",
+  "ocrLang": "ukr",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "proof_of_occupancy",
+   "date": "2022-02-24",
+   "subject": "none"
+  },
+  "ms": 26888,
+  "ocrChars": 2737,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": true,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_claim_form_a3_1_uk-p3",
+  "variant": "jpeg40",
+  "group": "JPEG 40",
+  "ocrLang": "ukr",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "proof_of_occupancy",
+   "date": "2022-02-24",
+   "subject": "none"
+  },
+  "ms": 7885,
+  "ocrChars": 2558,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "2022-02-24",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_claim_form_a3_1_uk-p3",
+  "variant": "down1280",
+  "group": "downscale 1280",
+  "ocrLang": "ukr",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "proof_of_occupancy",
+   "date": "2022-02-24",
+   "subject": "none"
+  },
+  "ms": 8081,
+  "ocrChars": 2562,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "2022-02-24",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_claim_form_a3_1_uk-p3",
+  "variant": "combined",
+  "group": "bad phone photo",
+  "ocrLang": "ukr",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "proof_of_occupancy",
+   "date": "2022-02-24",
+   "subject": "none"
+  },
+  "ms": 20814,
+  "ocrChars": 1705,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": true,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_claim_form_a3_1_uk-p5",
+  "variant": "clean150",
+  "group": "clean",
+  "ocrLang": "ukr",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "proof_of_occupancy",
+   "date": "2022-02-24",
+   "subject": "none"
+  },
+  "ms": 1533,
+  "ocrChars": 158,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "2022-02-24",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_claim_form_a3_1_uk-p5",
+  "variant": "clean200",
+  "group": "clean",
+  "ocrLang": "ukr",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "proof_of_occupancy",
+   "date": "2022-02-24",
+   "subject": "none"
+  },
+  "ms": 1858,
+  "ocrChars": 199,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "2022-02-24",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_claim_form_a3_1_uk-p5",
+  "variant": "rot2",
+  "group": "rotation",
+  "ocrLang": "ukr",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "proof_of_occupancy",
+   "date": "2022-02-24",
+   "subject": "none"
+  },
+  "ms": 1454,
+  "ocrChars": 157,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "2022-02-24",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_claim_form_a3_1_uk-p5",
+  "variant": "rot5",
+  "group": "rotation",
+  "ocrLang": "ukr",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "proof_of_occupancy",
+   "date": "2022-02-24",
+   "subject": "none"
+  },
+  "ms": 1443,
+  "ocrChars": 157,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "2022-02-24",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_claim_form_a3_1_uk-p5",
+  "variant": "skew",
+  "group": "perspective",
+  "ocrLang": "ukr",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "proof_of_occupancy",
+   "date": "2022-02-24",
+   "subject": "none"
+  },
+  "ms": 1424,
+  "ocrChars": 157,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "2022-02-24",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_claim_form_a3_1_uk-p5",
+  "variant": "blur",
+  "group": "blur",
+  "ocrLang": "ukr",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "proof_of_occupancy",
+   "date": "2022-02-24",
+   "subject": "none"
+  },
+  "ms": 20698,
+  "ocrChars": 1787,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": true,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_claim_form_a3_1_uk-p5",
+  "variant": "shadow",
+  "group": "shadow",
+  "ocrLang": "ukr",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "proof_of_occupancy",
+   "date": "2022-02-24",
+   "subject": "none"
+  },
+  "ms": 1215,
+  "ocrChars": 157,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_claim_form_a3_1_uk-p5",
+  "variant": "lowlight",
+  "group": "low light + noise",
+  "ocrLang": "ukr",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "proof_of_occupancy",
+   "date": "2022-02-24",
+   "subject": "none"
+  },
+  "ms": 30457,
+  "ocrChars": 2364,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": true,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_claim_form_a3_1_uk-p5",
+  "variant": "jpeg40",
+  "group": "JPEG 40",
+  "ocrLang": "ukr",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "proof_of_occupancy",
+   "date": "2022-02-24",
+   "subject": "none"
+  },
+  "ms": 1256,
+  "ocrChars": 158,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_claim_form_a3_1_uk-p5",
+  "variant": "down1280",
+  "group": "downscale 1280",
+  "ocrLang": "ukr",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "proof_of_occupancy",
+   "date": "2022-02-24",
+   "subject": "none"
+  },
+  "ms": 1416,
+  "ocrChars": 158,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "2022-02-24",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_claim_form_a3_1_uk-p5",
+  "variant": "combined",
+  "group": "bad phone photo",
+  "ocrLang": "ukr",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "proof_of_occupancy",
+   "date": "2022-02-24",
+   "subject": "none"
+  },
+  "ms": 32183,
+  "ocrChars": 1418,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": true,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_a3_1_faq_page_uk_printed-p1",
+  "variant": "clean150",
+  "group": "clean",
+  "ocrLang": "ukr",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "insurance_document",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 4750,
+  "ocrChars": 1200,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_a3_1_faq_page_uk_printed-p1",
+  "variant": "clean200",
+  "group": "clean",
+  "ocrLang": "ukr",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "insurance_document",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 5017,
+  "ocrChars": 1202,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_a3_1_faq_page_uk_printed-p1",
+  "variant": "rot2",
+  "group": "rotation",
+  "ocrLang": "ukr",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "insurance_document",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 4573,
+  "ocrChars": 1175,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_a3_1_faq_page_uk_printed-p1",
+  "variant": "rot5",
+  "group": "rotation",
+  "ocrLang": "ukr",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "insurance_document",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 4776,
+  "ocrChars": 1160,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_a3_1_faq_page_uk_printed-p1",
+  "variant": "skew",
+  "group": "perspective",
+  "ocrLang": "ukr",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "insurance_document",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 4498,
+  "ocrChars": 1181,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_a3_1_faq_page_uk_printed-p1",
+  "variant": "blur",
+  "group": "blur",
+  "ocrLang": "ukr",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "insurance_document",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 5113,
+  "ocrChars": 875,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": true,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_a3_1_faq_page_uk_printed-p1",
+  "variant": "shadow",
+  "group": "shadow",
+  "ocrLang": "ukr",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "insurance_document",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 4484,
+  "ocrChars": 1191,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_a3_1_faq_page_uk_printed-p1",
+  "variant": "lowlight",
+  "group": "low light + noise",
+  "ocrLang": "ukr",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "insurance_document",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 43175,
+  "ocrChars": 3026,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": true,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_a3_1_faq_page_uk_printed-p1",
+  "variant": "jpeg40",
+  "group": "JPEG 40",
+  "ocrLang": "ukr",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "insurance_document",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 6590,
+  "ocrChars": 1233,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": true,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_a3_1_faq_page_uk_printed-p1",
+  "variant": "down1280",
+  "group": "downscale 1280",
+  "ocrLang": "ukr",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "insurance_document",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 4714,
+  "ocrChars": 1181,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_a3_1_faq_page_uk_printed-p1",
+  "variant": "combined",
+  "group": "bad phone photo",
+  "ocrLang": "ukr",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "insurance_document",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 57871,
+  "ocrChars": 3787,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": true,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_a3_1_faq_page_uk_printed-p2",
+  "variant": "clean150",
+  "group": "clean",
+  "ocrLang": "ukr",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "insurance_document",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 3359,
+  "ocrChars": 665,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_a3_1_faq_page_uk_printed-p2",
+  "variant": "clean200",
+  "group": "clean",
+  "ocrLang": "ukr",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "insurance_document",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 3139,
+  "ocrChars": 664,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_a3_1_faq_page_uk_printed-p2",
+  "variant": "rot2",
+  "group": "rotation",
+  "ocrLang": "ukr",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "insurance_document",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 3440,
+  "ocrChars": 654,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_a3_1_faq_page_uk_printed-p2",
+  "variant": "rot5",
+  "group": "rotation",
+  "ocrLang": "ukr",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "insurance_document",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 3147,
+  "ocrChars": 661,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_a3_1_faq_page_uk_printed-p2",
+  "variant": "skew",
+  "group": "perspective",
+  "ocrLang": "ukr",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "insurance_document",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 2902,
+  "ocrChars": 660,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_a3_1_faq_page_uk_printed-p2",
+  "variant": "blur",
+  "group": "blur",
+  "ocrLang": "ukr",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "insurance_document",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 4419,
+  "ocrChars": 576,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": true,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_a3_1_faq_page_uk_printed-p2",
+  "variant": "shadow",
+  "group": "shadow",
+  "ocrLang": "ukr",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "insurance_document",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 3312,
+  "ocrChars": 661,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_a3_1_faq_page_uk_printed-p2",
+  "variant": "lowlight",
+  "group": "low light + noise",
+  "ocrLang": "ukr",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "insurance_document",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 46463,
+  "ocrChars": 2521,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": true,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_a3_1_faq_page_uk_printed-p2",
+  "variant": "jpeg40",
+  "group": "JPEG 40",
+  "ocrLang": "ukr",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "insurance_document",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 2913,
+  "ocrChars": 668,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_a3_1_faq_page_uk_printed-p2",
+  "variant": "down1280",
+  "group": "downscale 1280",
+  "ocrLang": "ukr",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "insurance_document",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 2678,
+  "ocrChars": 660,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": false,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ },
+ {
+  "page": "rd4u_a3_1_faq_page_uk_printed-p2",
+  "variant": "combined",
+  "group": "bad phone photo",
+  "ocrLang": "ukr",
+  "truth": {
+   "type": "none",
+   "date": "none",
+   "subject": "none"
+  },
+  "textLayerReading": {
+   "type": "insurance_document",
+   "date": "none",
+   "subject": "none"
+  },
+  "ms": 46675,
+  "ocrChars": 3080,
+  "type": "proof_of_occupancy",
+  "typeFlag": true,
+  "date": "",
+  "dateFlag": true,
+  "subject": "",
+  "subjectFlag": true,
+  "lowNote": true,
+  "incomplete": false,
+  "status": "read",
+  "jsErrors": 0
+ }
+]

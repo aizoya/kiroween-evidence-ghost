@@ -26,6 +26,8 @@ No native Ukrainian speaker has reviewed the Ukrainian text in this app. The str
 
 `capture.couldNotRead`, `capture.sourceFrom` ("Зі скану:"), `capture.sourceNotLocated` ("Джерело не знайдено"), `capture.dateNotReadHint`, `capture.dateNotRead`, `capture.datesDisagree`, `capture.useDate`, `capture.pageAdded` ("Сторінку {n} додано"), `capture.pageCountOne`, `capture.pageCountMany` ("Сторінок: {n}"), `report.documentLineNoDate`, `report.couldNotRead`, `report.unreadableNote`.
 
+## Task 11 additions (new Ukrainian strings, none reviewed)
+`capture.readingNow`, `capture.retake`, `capture.eyeCardHeading` ("Потрібна ваша перевірка: торкніться рядка, щоб виправити"), `capture.eyeFromScan`, `capture.eyeLowConfidence`, `capture.eyeNotRead`, `capture.eyeTwoDates`, `capture.eyeFromPhotoData`, `capture.originScan`, `capture.originScanLow`, `capture.originFile`, `capture.originTyped` ("Ви вказали це самі"), `capture.originPhoto`, both `scanAccuracy` lines (long; the machine-made sentence needs a native reader most), `report.exportSummary`, `report.exportSummaryHint`, `report.notAdvice` ("Цей звіт не є порадою щодо вашої справи чи ваших прав."). Also the made-up example pack in `docs/rule-pack-example/`.
 ## Earlier edits (Task 05, 05b)
 
 Necessity headings and "applies when" lines, the "what this pack does not check" lists, "Потрібна ваша перевірка" (needs your eye), the "found but not checked" summary sentence, "Також додано (цей набір правил не вимагає)", and the offline and sample-story strings.

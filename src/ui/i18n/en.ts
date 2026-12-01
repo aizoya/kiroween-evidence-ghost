@@ -63,6 +63,8 @@ export const en = {
     sourceFrom: 'From the scan:',
     sourceNotLocated: 'Source not located',
     dateNotReadHint: 'Could not read the date. Type it.',
+    datesDisagree: 'Two readings of this scan give different dates. Choose the one printed on the page, or type it.',
+    useDate: 'Use {date}',
     dateNotRead: 'date not read',
     scanIncompleteNote: 'This scan may have missed part of the page. Check that nothing is missing, or retake the photo in even light.',
     lowScanNote: 'Low scan quality: check the date and subject.',

@@ -272,6 +272,9 @@
   border-radius: 4px;
   flex: 0 0 auto;
 }
+.choicesText {
+  margin: 0 0 0.5rem;
+}
 /* The scanned words a value was read from */
 .source {
   margin: -0.4rem 0 0.75rem;

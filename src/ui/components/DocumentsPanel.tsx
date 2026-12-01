@@ -18,6 +18,7 @@ import {
   type PageItem,
 } from '../../capture/pageTray.js';
 import { applyOcrQuality, LOW_OCR_CONFIDENCE } from '../../capture/ocrQuality.js';
+import { ocrConfig } from '../../capture/ocrConfig.js';
 import { scanMayBeIncomplete } from '../../capture/scanCompleteness.js';
 import { valueSources, type SourceLine, type ValueSources } from '../../capture/sourceLine.js';
 import { pageAddedFeedback, unlockFeedbackSound } from '../../capture/feedback.js';
@@ -83,6 +84,8 @@ interface PendingItem {
   fromOcr: boolean;
   /** Where in the scanned text each value was read, for OCR only (null: not located). */
   sources: ValueSources | null;
+  /** Two readings gave these different dates; until the person chooses, the date stays empty. */
+  dateChoices?: string[];
   /** Date from photo data (EXIF), offered to the user, never applied on its own. */
   exifDate: string | null;
   dateFromPhoto: boolean;
@@ -91,6 +94,11 @@ interface PendingItem {
   /** Pages in the document and the photo names, for the report and the appeal sheet. */
   pageCount?: number;
   pageNames?: string[];
+}
+
+/** The two dates when two readings of a scan disagree (both found, not equal), otherwise undefined. */
+export function disagreeingDates(first: string | null, second: string | null): string[] | undefined {
+  return first && second && first !== second ? [first, second] : undefined;
 }
 
 /** The scanned words a value was read from, or "Source not located". Never a guessed crop. */
@@ -123,12 +131,15 @@ interface Review {
   pageNames?: string[];
   /** The scan returned very little text for at least one page. */
   incomplete: boolean;
+  /** Two readings of the scan gave these different dates: the person chooses. */
+  dateChoices?: string[];
 }
 
 interface PageInfo {
   pageCount?: number;
   pageNames?: string[];
   incomplete?: boolean;
+  dateChoices?: string[];
 }
 
 interface ScanState {
@@ -275,6 +286,18 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
       const raster = await loadRaster();
       const sources = snapshot.map(page => () => raster.renderPageToBlob(page));
       const result = await runScan(sources, ocrLang, controller);
+      // A hard scan (low confidence) is read a second time without thresholding. If the two
+      // readings give different dates, the person chooses; neither is picked silently (Task 10 C).
+      // A clear scan is read once, so it is not slowed down.
+      let dateChoices: string[] | undefined;
+      if (ocrConfig().preprocess && result.confidence < LOW_OCR_CONFIDENCE) {
+        const plain = snapshot.map(page => () => raster.renderPageToBlob(page, { preprocess: false }));
+        const second = await runScan(plain, ocrLang, controller);
+        dateChoices = disagreeingDates(
+          classifyText(result.text, rulePack).extractedDate,
+          classifyText(second.text, rulePack).extractedDate,
+        );
+      }
       setReview({
         text: result.text,
         confidence: result.confidence,
@@ -284,6 +307,7 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
         pageCount: snapshot.length,
         pageNames: snapshot.map(p => p.name),
         incomplete: scanMayBeIncomplete(result.pages.map(p => p.text)),
+        dateChoices,
       });
     } catch (error) {
       addMessage({ key: isAbort(error) ? 'scanCancelled' : 'scanFailed', kind: isAbort(error) ? 'info' : 'error' });
@@ -304,7 +328,8 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
     setPending({
       sourceName,
       suggestedType: result.suggestedType,
-      date: result.extractedDate ?? '',
+      date: pageInfo.dateChoices ? '' : result.extractedDate ?? '',
+      ...(pageInfo.dateChoices ? { dateChoices: pageInfo.dateChoices } : {}),
       subject: result.extractedSubject ?? '',
       isGuidance: result.isGuidance,
       typeUnverified: result.typeUnverified,
@@ -317,7 +342,7 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
         ocrConfidence !== null
           ? valueSources(text, {
               type: result.suggestedType,
-              date: result.extractedDate ?? '',
+              date: pageInfo.dateChoices ? '' : result.extractedDate ?? '',
               subject: result.extractedSubject ?? '',
             })
           : null,
@@ -670,6 +695,7 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
               pageCount: review.pageCount,
               pageNames: review.pageNames,
               incomplete: review.incomplete,
+              dateChoices: review.dateChoices,
             });
             setReview(null);
           }}
@@ -727,10 +753,25 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
           {pending.sources && <SourceNote field="type" line={pending.sources.type} from={c.sourceFrom} none={c.sourceNotLocated} />}
 
           <label htmlFor="pending-date">{t.dateLabel}</label>
-          {pending.date === '' && (
+          {pending.date === '' && !pending.dateChoices && (
             <p className={styles.pendingSubject} id="pending-date-hint" data-date-not-read>
               {c.dateNotReadHint}
             </p>
+          )}
+          {pending.date === '' && pending.dateChoices && (
+            <div className={capture.lowNote} role="group" aria-labelledby="pending-date-hint" data-date-choices>
+              <p id="pending-date-hint" className={capture.choicesText}>{c.datesDisagree}</p>
+              {pending.dateChoices.map(d => (
+                <button
+                  key={d}
+                  type="button"
+                  className={capture.button}
+                  onClick={() => setPending({ ...pending, date: d, dateChoices: undefined })}
+                >
+                  {fill(c.useDate, { date: d })}
+                </button>
+              ))}
+            </div>
           )}
           <input
             id="pending-date"

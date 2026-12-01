@@ -644,6 +644,67 @@ describe('page-added feedback (Task 10 E1)', () => {
   });
 });
 
+describe('two readings disagree (Task 10 C)', () => {
+  const page = (date: string) => `Decision letter\nRe: Sample decision letter\nDate of decision: ${date}`;
+  async function scanTwice(first: OcrResult, second: OcrResult) {
+    const user = userEvent.setup();
+    vi.mocked(runOcr).mockResolvedValueOnce(first).mockResolvedValueOnce(second);
+    const utils = renderPanel();
+    addFiles(utils.input, [jpeg('scan.jpg')]);
+    await screen.findByRole('heading', { name: 'Pages (1)' });
+    await user.click(screen.getByRole('button', { name: en.capture.readText }));
+    await user.click(await screen.findByRole('button', { name: en.capture.useText }));
+    await screen.findByLabelText(en.documentsPanel.dateLabel);
+    return { user, ...utils };
+  }
+
+  it('a hard scan is read twice; different dates are both shown and the date stays empty until the person chooses', async () => {
+    const { user, onChange } = await scanTwice(ocrResult(page('February 24, 2026'), 40), ocrResult(page('February 21, 2026'), 45));
+    expect(runOcr).toHaveBeenCalledTimes(2);
+    // the second reading is made without thresholding
+    // (runOcr is mocked, so call the page source it was given for the second reading)
+    const secondSources = vi.mocked(runOcr).mock.calls[1][0] as Array<() => Promise<unknown>>;
+    await secondSources[0]();
+    const renders = vi.mocked(renderPageToBlob).mock.calls;
+    expect(renders[renders.length - 1][1]).toEqual({ preprocess: false });
+    const date = screen.getByLabelText(en.documentsPanel.dateLabel) as HTMLInputElement;
+    expect(date.value).toBe('');
+    expect(screen.getByText(en.capture.datesDisagree)).toBeInTheDocument();
+    expect(screen.queryByText(en.capture.dateNotReadHint)).toBeNull();
+    await user.click(screen.getByRole('button', { name: fill(en.capture.useDate, { date: '2026-02-21' }) }));
+    expect(date.value).toBe('2026-02-21');
+    expect(screen.queryByText(en.capture.datesDisagree)).toBeNull();
+    await user.click(screen.getByRole('button', { name: en.documentsPanel.confirmButton }));
+    const item = (onChange.mock.calls[0][0] as ClaimFile).evidence[0];
+    expect(item.date).toBe('2026-02-21');
+    expect(item.unverified).toContain('date'); // choosing between two machine readings is not checking against the paper
+  });
+
+  it('two readings that agree: no choice, the date is filled in', async () => {
+    await scanTwice(ocrResult(page('February 24, 2026'), 40), ocrResult(page('February 24, 2026'), 45));
+    expect((screen.getByLabelText(en.documentsPanel.dateLabel) as HTMLInputElement).value).toBe('2026-02-24');
+    expect(screen.queryByText(en.capture.datesDisagree)).toBeNull();
+  });
+
+  it('a clear scan is read once (not slowed down)', async () => {
+    const user = userEvent.setup();
+    vi.mocked(runOcr).mockResolvedValue(ocrResult(page('February 24, 2026'), 92));
+    const { input } = renderPanel();
+    addFiles(input, [jpeg('scan.jpg')]);
+    await screen.findByRole('heading', { name: 'Pages (1)' });
+    await user.click(screen.getByRole('button', { name: en.capture.readText }));
+    await screen.findByRole('button', { name: en.capture.useText });
+    expect(runOcr).toHaveBeenCalledTimes(1);
+  });
+
+  it('the choice is in Ukrainian too', async () => {
+    const { user } = await scanTwice(ocrResult(page('February 24, 2026'), 40), ocrResult(page('February 21, 2026'), 45));
+    await user.click(screen.getByRole('button', { name: 'switch-lang' }));
+    expect(screen.getByText(uk.capture.datesDisagree)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: fill(uk.capture.useDate, { date: '2026-02-24' }) })).toBeInTheDocument();
+  });
+});
+
 describe('scan trust (Task 08)', () => {
   const LETTER = 'Decision letter\nRe: Sample decision letter\nName: Sample Applicant\nDate of decision: February 24, 2026';
   async function scan(result: OcrResult) {

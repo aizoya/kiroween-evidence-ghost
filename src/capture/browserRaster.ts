@@ -59,8 +59,12 @@ async function decode(blob: Blob): Promise<{ source: CanvasImageSource; width: n
 }
 
 /** Draw a tray page rotated clockwise by `rotation`, scaled to at most OCR_MAX_SIDE, as a PNG. */
-export async function renderPageToBlob(page: { blob: Blob; rotation: Rotation }): Promise<Blob> {
-  const config = ocrConfig();
+export async function renderPageToBlob(
+  page: { blob: Blob; rotation: Rotation },
+  options: { preprocess?: boolean } = {},
+): Promise<Blob> {
+  // `preprocess: false` gives the plain reading, used as the second reading of a hard scan (Task 10 C).
+  const config = { ...ocrConfig(), ...(options.preprocess === undefined ? {} : { preprocess: options.preprocess }) };
   const image = await decode(page.blob);
   try {
     const scaled = fitWithin(image.width, image.height, OCR_MAX_SIDE);

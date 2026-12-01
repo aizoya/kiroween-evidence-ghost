@@ -36,6 +36,22 @@ function kwMatch(text: string, kw: string): boolean {
   return text.includes(kw);
 }
 
+/**
+ * Where in `text` the first keyword for `type` is written (offsets), or null. Used to show the
+ * person which words made the app suggest a type. A type chosen only because nothing else
+ * matched has no keyword, and gets null.
+ */
+export function locateTypeKeyword(text: string, type: string): { start: number; end: number } | null {
+  const lower = text.toLowerCase();
+  let best: { start: number; end: number } | null = null;
+  for (const kw of KEYWORDS[type] ?? []) {
+    const re = kw.includes('\\b') ? new RegExp(kw) : new RegExp(kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+    const m = re.exec(lower);
+    if (m && (best === null || m.index < best.start)) best = { start: m.index, end: m.index + m[0].length };
+  }
+  return best;
+}
+
 /** Phrases that introduce what a guidance document is about. */
 const HEADING_RE = /\b(?:how to|tips for|guide to|what to know about)\b[^.:\n]{0,40}/giu;
 const HEADING_SCAN_CHARS = 600;

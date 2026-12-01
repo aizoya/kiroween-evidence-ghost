@@ -19,6 +19,7 @@ import {
 } from '../../capture/pageTray.js';
 import { applyOcrQuality, LOW_OCR_CONFIDENCE } from '../../capture/ocrQuality.js';
 import { scanMayBeIncomplete } from '../../capture/scanCompleteness.js';
+import { valueSources, type SourceLine, type ValueSources } from '../../capture/sourceLine.js';
 import type { CameraFailure } from '../../capture/camera.js';
 // Types only: tesseract.js and the page renderer are loaded on first use (see loadOcr, loadRaster).
 import type { OcrImageSource, OcrLang, OcrProgress, OcrResult } from '../../ocr/ocr.js';
@@ -79,6 +80,8 @@ interface PendingItem {
   scanIncomplete: boolean;
   /** The text came from OCR (a photo or a scanned PDF), not from a text layer or a typed file. */
   fromOcr: boolean;
+  /** Where in the scanned text each value was read, for OCR only (null: not located). */
+  sources: ValueSources | null;
   /** Date from photo data (EXIF), offered to the user, never applied on its own. */
   exifDate: string | null;
   dateFromPhoto: boolean;
@@ -87,6 +90,26 @@ interface PendingItem {
   /** Pages in the document and the photo names, for the report and the appeal sheet. */
   pageCount?: number;
   pageNames?: string[];
+}
+
+/** The scanned words a value was read from, or "Source not located". Never a guessed crop. */
+function SourceNote({ field, line, from, none }: { field: string; line: SourceLine | null; from: string; none: string }) {
+  return (
+    <p className={capture.source} data-source={field}>
+      {line ? (
+        <>
+          {from}{' '}
+          <q>
+            {line.before}
+            <mark className={capture.sourceMatch}>{line.match}</mark>
+            {line.after}
+          </q>
+        </>
+      ) : (
+        none
+      )}
+    </p>
+  );
 }
 
 interface Review {
@@ -278,6 +301,14 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
       ocrLow: result.ocrLowConfidence,
       scanIncomplete: pageInfo.incomplete ?? false,
       fromOcr: ocrConfidence !== null,
+      sources:
+        ocrConfidence !== null
+          ? valueSources(text, {
+              type: result.suggestedType,
+              date: result.extractedDate ?? '',
+              subject: result.extractedSubject ?? '',
+            })
+          : null,
       exifDate,
       dateFromPhoto: false,
       fromPages,
@@ -667,6 +698,7 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
               </button>
             </div>
           )}
+          {pending.sources && <SourceNote field="type" line={pending.sources.type} from={c.sourceFrom} none={c.sourceNotLocated} />}
 
           <label htmlFor="pending-date">{t.dateLabel}</label>
           {pending.date === '' && (
@@ -706,6 +738,7 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
               {fill(c.photoDateOffer, { date: pending.exifDate })}
             </button>
           )}
+          {pending.sources && <SourceNote field="date" line={pending.sources.date} from={c.sourceFrom} none={c.sourceNotLocated} />}
 
           {(pending.subject || pending.subjectUnverified) && (
             <div className={styles.pendingSubject}>
@@ -726,6 +759,7 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
               )}
             </div>
           )}
+          {pending.sources && <SourceNote field="subject" line={pending.sources.subject} from={c.sourceFrom} none={c.sourceNotLocated} />}
 
           <div className={styles.pendingActions}>
             <button

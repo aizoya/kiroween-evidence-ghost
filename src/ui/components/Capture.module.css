@@ -251,6 +251,20 @@
   border-radius: 4px;
   resize: vertical;
 }
+/* The scanned words a value was read from */
+.source {
+  margin: -0.4rem 0 0.75rem;
+  font-size: 0.85rem;
+  color: #b9c0dc;
+  background: #1c2547;
+  overflow-wrap: anywhere;
+}
+.sourceMatch {
+  padding: 0 0.15rem;
+  border-radius: 3px;
+  color: #2b2410;
+  background: #ffd479;
+}
 /* Tags next to unverified values */
 .tag {
   display: inline-block;

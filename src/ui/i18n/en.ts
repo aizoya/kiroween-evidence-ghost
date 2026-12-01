@@ -57,6 +57,8 @@ export const en = {
     unverified: 'Needs your eye',
     markChecked: 'Mark as checked: {field}',
     couldNotRead: 'Could not read this scan. Retake it or type the values.',
+    sourceFrom: 'From the scan:',
+    sourceNotLocated: 'Source not located',
     dateNotReadHint: 'Could not read the date. Type it.',
     dateNotRead: 'date not read',
     scanIncompleteNote: 'This scan may have missed part of the page. Check that nothing is missing, or retake the photo in even light.',

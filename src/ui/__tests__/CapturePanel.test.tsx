@@ -500,7 +500,9 @@ describe('scan quality', () => {
     await user.click(screen.getByRole('button', { name: en.capture.useText }));
 
     expect(await screen.findByLabelText(en.documentsPanel.dateLabel)).toHaveValue('2024-03-03');
-    expect(screen.getByText('Test Person')).toBeInTheDocument();
+    // The subject value (a span). Since Task 10 the same words also appear, marked, in the
+    // "From the scan" source line, so the query names the element.
+    expect(screen.getByText('Test Person', { selector: 'span' })).toBeInTheDocument();
     expect(screen.getAllByText(en.capture.unverified)).toHaveLength(3); // type, date and subject (type added in Task 08)
     expect(screen.getByText(en.capture.lowScanNote)).toBeInTheDocument();
   });
@@ -739,6 +741,26 @@ describe('scan trust (Task 08)', () => {
     expect(screen.queryByText(en.capture.dateNotReadHint)).toBeNull();
   });
 
+  it('Task 10 A: each value read from a scan shows the scanned words it came from, or "Source not located"', async () => {
+    const { user } = await scan(ocrResult(`${LETTER}\nDate of decision: February 24, 2026`, 95));
+    await user.click(await screen.findByRole('button', { name: en.capture.useText }));
+    await screen.findByLabelText(en.documentsPanel.dateLabel);
+    const date = document.querySelector('[data-source="date"]')!;
+    expect(date.textContent).toContain(en.capture.sourceFrom);
+    expect(date.querySelector('mark')?.textContent).toBe('February 24, 2026');
+    const subject = document.querySelector('[data-source="subject"]')!;
+    expect(subject.querySelector('mark')?.textContent).toBe('Sample decision letter');
+    expect(document.querySelector('[data-source="type"] mark')?.textContent?.toLowerCase()).toBe('decision letter');
+  });
+
+  it('Task 10 A: a value that is not in the text says "Source not located", and a text file shows no source lines', async () => {
+    const { user } = await scan(ocrResult('Nothing useful on this page at all', 95));
+    await user.click(await screen.findByRole('button', { name: en.capture.useText }));
+    await screen.findByLabelText(en.documentsPanel.dateLabel);
+    // No type keyword in the text: the suggested type is a fallback, so its source is not located.
+    expect(document.querySelector('[data-source="type"]')!.textContent).toBe(en.capture.sourceNotLocated);
+  });
+
   it('changing the type clears the type tag', async () => {
     const { user } = await scan(ocrResult(LETTER, 97));
     await user.click(await screen.findByRole('button', { name: en.capture.useText }));
@@ -776,6 +798,8 @@ describe('scan trust (Task 08)', () => {
     expect(screen.queryByText(en.capture.unverified)).not.toBeInTheDocument();
     expect(document.querySelector('[data-scan-incomplete]')).toBeNull();
     expect(screen.queryByRole('button', { name: /Mark as checked/ })).not.toBeInTheDocument();
+    expect(document.querySelector('[data-source]')).toBeNull(); // Task 10: no "From the scan" lines for typed text
+    expect(screen.queryByText(en.capture.couldNotRead)).toBeNull();
   });
 });
 describe('keyboard access', () => {

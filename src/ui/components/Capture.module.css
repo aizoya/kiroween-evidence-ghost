@@ -251,6 +251,27 @@
   border-radius: 4px;
   resize: vertical;
 }
+/* Page added: next to the photo buttons, so it is seen without scrolling */
+.pageCount {
+  align-self: center;
+  font-weight: 600;
+  color: #eceef8;
+  background: #0d1226;
+}
+.pageAdded {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+  border-width: 2px;
+}
+.pageAddedThumb {
+  width: 44px;
+  height: 44px;
+  object-fit: cover;
+  border-radius: 4px;
+  flex: 0 0 auto;
+}
 /* The scanned words a value was read from */
 .source {
   margin: -0.4rem 0 0.75rem;

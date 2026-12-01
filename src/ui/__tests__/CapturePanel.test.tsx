@@ -609,6 +609,41 @@ describe('PDF and text intake', () => {
   });
 });
 
+describe('page-added feedback (Task 10 E1)', () => {
+  it('says "Page N added" with a thumbnail in a polite live region, and counts the pages next to the buttons', async () => {
+    const vibrate = vi.fn();
+    Object.defineProperty(navigator, 'vibrate', { value: vibrate, configurable: true });
+    const { input } = renderPanel();
+    addFiles(input, [jpeg('a.jpg')]);
+    await screen.findByRole('heading', { name: 'Pages (1)' });
+    const added = await screen.findByText(fill(en.capture.pageAdded, { n: 1 }));
+    expect(added.closest('[aria-live="polite"]')).not.toBeNull();
+    expect(added.querySelector('img')?.getAttribute('alt')).toBe('');
+    expect(document.querySelector('[data-page-count]')).toHaveTextContent(en.capture.pageCountOne);
+    expect(vibrate).toHaveBeenCalledWith(30);
+    addFiles(input, [jpeg('b.jpg')]);
+    await screen.findByRole('heading', { name: 'Pages (2)' });
+    expect(await screen.findByText(fill(en.capture.pageAdded, { n: 2 }))).toBeInTheDocument();
+    expect(screen.queryByText(fill(en.capture.pageAdded, { n: 1 }))).toBeNull();
+    expect(document.querySelector('[data-page-count]')).toHaveTextContent(fill(en.capture.pageCountMany, { n: 2 }));
+  });
+
+  it('works with no vibration and no audio (nothing fails), and in Ukrainian', async () => {
+    Object.defineProperty(navigator, 'vibrate', { value: undefined, configurable: true });
+    const { input } = renderPanel();
+    await userEvent.click(screen.getByRole('button', { name: 'switch-lang' }));
+    addFiles(input, [jpeg('a.jpg')]);
+    expect(await screen.findByText(fill(uk.capture.pageAdded, { n: 1 }))).toBeInTheDocument();
+    expect(document.querySelector('[data-page-count]')).toHaveTextContent(uk.capture.pageCountOne);
+  });
+
+  it('no message and no counter before any page is added', () => {
+    renderPanel();
+    expect(document.querySelector('[data-page-added]')).toBeNull();
+    expect(document.querySelector('[data-page-count]')).toBeNull();
+  });
+});
+
 describe('scan trust (Task 08)', () => {
   const LETTER = 'Decision letter\nRe: Sample decision letter\nName: Sample Applicant\nDate of decision: February 24, 2026';
   async function scan(result: OcrResult) {

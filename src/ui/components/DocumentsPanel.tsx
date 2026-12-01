@@ -20,6 +20,7 @@ import {
 import { applyOcrQuality, LOW_OCR_CONFIDENCE } from '../../capture/ocrQuality.js';
 import { scanMayBeIncomplete } from '../../capture/scanCompleteness.js';
 import { valueSources, type SourceLine, type ValueSources } from '../../capture/sourceLine.js';
+import { pageAddedFeedback, unlockFeedbackSound } from '../../capture/feedback.js';
 import type { CameraFailure } from '../../capture/camera.js';
 // Types only: tesseract.js and the page renderer are loaded on first use (see loadOcr, loadRaster).
 import type { OcrImageSource, OcrLang, OcrProgress, OcrResult } from '../../ocr/ocr.js';
@@ -169,6 +170,7 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
   // The ref is the source of truth for the tray: every change goes through updatePages, so
   // several files added in one batch always see the current count (the 30-page limit).
   const pagesRef = useRef<PageItem[]>([]);
+  const [lastAdded, setLastAdded] = useState<{ id: string; n: number } | null>(null);
   const updatePages = (change: (current: PageItem[]) => PageItem[]) => {
     const next = change(pagesRef.current);
     pagesRef.current = next;
@@ -210,6 +212,7 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
     }
     const page: PageItem = { id: newId(), name: file.name, blob, rotation, exifDate };
     updatePages(current => addPage(current, page));
+    pageAdded(page.id);
   };
 
   const handleCaptured = (photo: Blob) => {
@@ -219,6 +222,15 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
     }
     const id = newId();
     updatePages(current => addPage(current, { id, name: `${id}.jpg`, blob: photo, rotation: 0, exifDate: null }));
+    pageAdded(id);
+  };
+
+  // Tell the person a page was added, right where they are: a message with the page's thumbnail
+  // next to the photo buttons (also read out politely), a click and a short buzz where available.
+  const pageAdded = (id: string) => {
+    const n = pagesRef.current.findIndex(p => p.id === id) + 1;
+    if (n > 0) setLastAdded({ id, n });
+    pageAddedFeedback();
   };
 
   const deletePage = (id: string) => {
@@ -509,6 +521,7 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
           ref={takePhotoRef}
           aria-expanded={cameraOpen}
           onClick={() => {
+            unlockFeedbackSound();
             setCameraNote(null);
             setCameraOpen(open => !open);
           }}
@@ -518,6 +531,19 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
         <button type="button" className={capture.button} onClick={handleClick}>
           {c.chooseFile}
         </button>
+        {pages.length > 0 && (
+          <span className={capture.pageCount} data-page-count>
+            {pages.length === 1 ? c.pageCountOne : fill(c.pageCountMany, { n: pages.length })}
+          </span>
+        )}
+      </div>
+      <div aria-live="polite" aria-atomic="true">
+        {lastAdded && pages.some(p => p.id === lastAdded.id) && (
+          <p className={`${capture.notice} ${capture.info} ${capture.pageAdded}`} data-page-added>
+            {urls[lastAdded.id] && <img src={urls[lastAdded.id]} alt="" className={capture.pageAddedThumb} />}
+            {fill(c.pageAdded, { n: lastAdded.n })}
+          </p>
+        )}
       </div>
 
       <div className={capture.langRow}>

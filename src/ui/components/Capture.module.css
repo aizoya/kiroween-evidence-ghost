@@ -9,9 +9,20 @@
 .captureButtons {
   margin-bottom: 0.75rem;
 }
+/* Phones: one column, the primary actions full width (Task 11). */
+@media (max-width: 479px) {
+  .captureButtons > .button {
+    flex: 1 1 100%;
+  }
+  .langRow {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+/* Primary actions are at least 48 px tall and wide (Task 11; the general guard is 44 px). */
 .button {
-  min-height: 44px;
-  min-width: 44px;
+  min-height: 48px;
+  min-width: 48px;
   padding: 0.5rem 1rem;
   border: 1px solid #8a93bd;
   border-radius: 6px;
@@ -32,8 +43,8 @@
   color: #0d1226;
 }
 .iconButton {
-  min-width: 44px;
-  min-height: 44px;
+  min-width: 48px;
+  min-height: 48px;
   padding: 0;
   border: 1px solid #8a93bd;
   border-radius: 6px;
@@ -80,7 +91,7 @@
   margin-bottom: 0.25rem;
 }
 .langSelect {
-  min-height: 44px;
+  min-height: 48px;
   padding: 0.25rem 0.5rem;
   font-size: 1rem;
   max-width: 100%;

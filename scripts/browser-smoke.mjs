@@ -269,6 +269,13 @@ try {
 
   check('375 px: no horizontal scrolling', layout.scrollWidth <= layout.innerWidth, `scrollWidth ${layout.scrollWidth}, width ${layout.innerWidth}`);
   check('375 px: every visible control is at least 44 x 44', layout.small.length === 0, JSON.stringify(layout.small));
+  // Task 11: the primary phone actions are at least 48 x 48.
+  const primary = await page.evaluate(`(() => {
+    const byText = t => [...document.querySelectorAll('button')].find(b => b.textContent.trim() === t);
+    const els = { takePhoto: byText('Take photo'), chooseFile: byText('Choose file'), scanLang: document.querySelector('#scan-lang') };
+    return Object.fromEntries(Object.entries(els).map(([k, e]) => [k, e ? [Math.round(e.getBoundingClientRect().width), Math.round(e.getBoundingClientRect().height)] : null]));
+  })()`);
+  check('375 px: Take photo, Choose file and the scan language are at least 48 x 48', Object.values(primary).every(v => v && v[0] >= 48 && v[1] >= 48), JSON.stringify(primary));
 
   // Photo (PNG of a real FEMA page) -> tray -> OCR in the browser.
   await page.chooseFile(PNG);
@@ -304,6 +311,13 @@ try {
   // Use text -> pending item.
   await page.clickButton('Use this text');
   await page.waitFor('!!document.querySelector("#pending-type")', 'pending item');
+  const fixLayout = await page.evaluate(`(() => {
+    const ids = ['#pending-type', '#pending-date'];
+    const els = [...ids.map(s => document.querySelector(s)), ...[...document.querySelectorAll('button')].filter(b => /^Mark as checked|^Confirm$/.test(b.textContent.trim()))];
+    return { scrollWidth: document.documentElement.scrollWidth, innerWidth: window.innerWidth, small: els.filter(e => e && (e.getBoundingClientRect().height < 48 || e.getBoundingClientRect().width < 48)).map(e => e.id || e.textContent.trim().slice(0, 30)), count: els.length };
+  })()`);
+  check('375 px, a scanned item to fix: no horizontal overflow, and the type, date, Mark as checked and Confirm controls are at least 48 px',
+    fixLayout.scrollWidth <= fixLayout.innerWidth && fixLayout.small.length === 0 && fixLayout.count >= 4, JSON.stringify(fixLayout));
   const guidance = await page.evaluate('document.body.textContent.includes("This looks like general guidance")');
   check('scanned guidance page shows the guidance notice', guidance);
 

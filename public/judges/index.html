@@ -128,12 +128,12 @@ footer p{margin:6px 0}
 <section id="try">
   <div class="wrap">
     <h2>Judge it in 90 seconds</h2>
-    <p class="sub">The app has a built-in sample story: an invented case plus one real public FEMA fact sheet. You need no documents of your own.</p>
+    <p class="sub">The app has a built-in sample story: a fictional homeowner case plus one real public FEMA fact sheet. What it calls missing is what the example checklist still asks for, not a ruling. You need no documents of your own.</p>
     <ol class="steps">
       <li><strong>Open the live app</strong> <span>and press <em>Try the sample story</em>. Four sample documents are added for you.</span></li>
       <li><strong>Press "See the check".</strong> <span>Green outlines are present. The dashed ghost is missing. The right column says what would make the file ready.</span></li>
       <li><strong>Press "Open the report".</strong> <span>A printable evidence readiness report that names the public source for each rule and lists what this rule pack does not check.</span></li>
-      <li><strong>Press "Open the appeal sheet".</strong> <span>Enter a decision-letter date and see the appeal window the rule pack describes, with "check your letter, the date on it controls".</span></li>
+      <li><strong>Press "Open the appeal sheet".</strong> <span>Enter a decision-letter date and see the appeal window the rule pack describes, with a reminder to confirm the deadline on your notice.</span></li>
       <li><strong>Add a photo or a scanned PDF.</strong> <span>Text is read in your browser with OCR. Every value read from a scan says "Needs your eye" until you check it.</span></li>
       <li><strong>Switch to Ukrainian (УК) and the Register of Damage pack.</strong> <span>Same engine, a second rule pack, a second language.</span></li>
     </ol>
@@ -170,7 +170,7 @@ footer p{margin:6px 0}
     <div class="grid g5">
       <div class="card"><span class="k">Potential impact</span><p>One engine, editable JSON rule packs: FEMA Individual Assistance and Ukraine's Register of Damage A3.1 today. A new program is a new pack, not a new app.</p></div>
       <div class="card"><span class="k">Technical implementation</span><p>Pure, deterministic engine; schema-validated packs; PDF text and OCR in the browser; offline service worker; property-based tests and tests on real FEMA PDFs.</p></div>
-      <div class="card"><span class="k">Design</span><p>Ghost outlines for gaps, a paper-white printable report, keyboard and screen-reader support, reduced motion, and a phone-first layout.</p></div>
+      <div class="card"><span class="k">Design</span><p>Ghost outlines for gaps, a paper-white printable report, keyboard use, accessible labels and live announcements (not yet tried with a screen reader), reduced motion, and a phone-first layout.</p></div>
       <div class="card"><span class="k">Innovation</span><p>Local-first evidence readiness with cited rules and an honest "Needs your eye" trust layer for anything read from a scan.</p></div>
       <div class="card"><span class="k">Presentation</span><p>A guided sample story, this page, a short demo video and a README that separates what is verified from what is not.</p></div>
     </div>
@@ -201,7 +201,7 @@ footer p{margin:6px 0}
       <tbody>
         <tr><td>Type check, unit, property-based, real-PDF and UI tests pass</td><td class="yes">Verified on the build machine; run <code>npm test</code> for the current count</td></tr>
         <tr><td>Built app works offline after one online visit, in headless desktop Chrome</td><td class="yes">Verified by <code>npm run smoke:browser</code></td></tr>
-        <tr><td>Scan reading on 16 synthetic degraded images</td><td class="yes">Measured: 28 of 42 fields right, 14 wrong. Every scan value is flagged "Needs your eye" by design, so the 14 wrong ones were never shown as confirmed (<code>docs/VALIDATION.md</code>)</td></tr>
+        <tr><td>Scan reading on 16 synthetic degraded images</td><td class="yes">Measured: 28 of 42 fields matched across 16 generated variants of two invented letters; 14 were incorrect or blank. Every scan-derived suggestion is marked "Needs your eye" for review (<code>docs/VALIDATION.md</code>)</td></tr>
         <tr><td>Real phones, real claimant documents, native Ukrainian review</td><td class="no">Not verified yet</td></tr>
         <tr><td>Rule packs match current official rules</td><td class="no">Not claimed. They are examples with cited public sources</td></tr>
       </tbody>

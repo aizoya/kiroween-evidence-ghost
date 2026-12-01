@@ -1,25 +1,39 @@
-# Demo video script: Evidence Ghost (target 2:30, hard limit under 3:00)
+# Demo video script: Evidence Ghost (target about 2:30, hard limit under 3:00)
 
-Record from the exact build that will be submitted (the live site after Franklyn's deploy, or a local `npm run build && npm run preview`). Use only the built-in sample and invented documents. No real claimant data, no real application numbers.
+Version 2, Dec 1, after four external reviews. Changes from v1: opens on the ghost outline, completes the ghost's signature change (Missing, then Needs your eye, then Present) with an invented ownership record, shows the page stamps instead of claiming them, replaces the Kiro folder tour with one real review-and-fix, drops unsupported "most people" claims, and narrates only what is on screen.
 
-Rules this video must meet: under 3 minutes, public on YouTube, shows the project running on its intended device (a phone-width browser counts; a real phone is better).
+## How it is produced (no live recording needed)
+- **Screens:** captured from the live app (https://ghost.aizoya.com, build `2f9064f`) in a 500 px wide browser, using only the built-in sample and one invented document (`ownership-tax-receipt-INVENTED.jpg`, marked "SAMPLE - INVENTED DOCUMENT" on its face). No real claimant data.
+- **Kiro evidence:** rendered from the repository's own files (`.kiro/specs/engine/tasks.md`, `.kiro/steering/product.md`, `.agents/tasks/features/review.md`, commit `3ca3fc4`), each labelled with its path.
+- **Narration:** an AI avatar (HeyGen), in three clips of under a minute each, shown in a corner. The end card says the narration is an AI avatar.
+- **Assembly:** ffmpeg, 1920x1080, captions burned in.
+- Upload to YouTube as **Public** only after Franklyn's yes.
 
-| Time | On screen | Narration |
-|---|---|---|
-| 0:00–0:12 | Title card: ghost glyph, "Evidence Ghost". Then the empty app on a phone. | "After a disaster, the paperwork decides a lot. Most people find out what was missing only after a denial. Evidence Ghost shows the gap first." |
-| 0:12–0:30 | Press **Try the sample story**. Four sample documents appear. Press **See the check**. | "This is an invented case, plus one real public FEMA fact sheet. Green means present. The dashed ghost is what the file is still missing: here, proof of ownership." |
-| 0:30–0:45 | Point to **What would make this file ready**, then to a "Helpful, not required" and a "Check whether this applies to you" card. | "It tells you what would make the file ready, and it separates what is required from what only helps." |
-| 0:45–1:10 | Press **Take photo** or **Choose file** and add an invented letter photo. Show the scan progress, then a field marked **Needs your eye**. Press **Mark as checked**. | "Photos and scans are read right here in the browser. Nothing is uploaded. Anything read from a scan says 'Needs your eye' until a person checks it, because OCR is sometimes wrong." |
-| 1:10–1:30 | Press **Open the report**. Scroll to a rule's public source and to "What this pack does not check". Press **Print / Save as PDF** and show the print preview. | "The report cites the public source behind every rule, and says what it does not check. Example rules, not official: it never decides eligibility." |
-| 1:30–1:45 | **Appeal helper**: type an invented application number and a decision-letter date. Show the window line. | "The appeal helper puts your number on every page and shows the window the rule pack describes, with a reminder that the date on your letter controls." |
-| 1:45–1:58 | Press **УК**, then switch **Rule pack** to the Register of Damage A3.1. | "Same engine, a second program, a second language: Ukraine's Register of Damage. A new program is a new rule pack, not a new app." |
-| 1:58–2:08 | Airplane mode on, reload, the app still works. | "After one visit it works offline, and your work stays on this device." |
-| 2:08–2:28 | Kiro IDE: the `.kiro/specs` folder (open the engine spec's tasks), `.kiro/steering/product.md`, then `docs/kiro-prompts/`. | "Kiro built it from specs. Steering keeps it on its rules: real public documents, a cited source for every rule, and no eligibility claims. Every round started from a written task prompt." |
-| 2:28–2:35 | End card: ghost.aizoya.com · github.com/aizoya/kiroween-evidence-ghost · "Example rules, not official." | "Evidence Ghost. See what's missing before it matters." |
+## Clip A (about 0:00 to 0:50): the ghost
+| On screen | Narration |
+|---|---|
+| App header with the ghost mark, then the sample's claim view: proof of ownership as a dashed ghost marked MISSING. | "Evidence Ghost shows what a disaster claim file is still missing, before it goes in. Missing items appear as dashed ghost outlines. This is the built-in sample: a fictional homeowner case, plus one real public FEMA fact sheet. The ghost here is proof of ownership, which this example checklist asks for." |
+| The invented tax receipt is added; the scanned text appears. | "So I add an invented property tax receipt. Its text is read right here in the browser. Nothing is uploaded." |
+| Type and date marked "Needs your eye"; then the card shows "Needs your eye". | "Every value read from a scan says Needs your eye until a person checks it, because scans can be read wrong." |
+| After the person marks type and date as checked: the card turns solid. | "I check the type and the date, and the ghost becomes a present item." |
 
-## Recording notes
-- Screen size: phone width (390 to 430 px) for the app; desktop for the Kiro IDE shot.
-- Before recording: delete everything on the device, so the empty state and the sample story start clean.
-- Show only invented numbers on the appeal sheet. Do not show a browser profile name, email or bookmarks bar.
-- Keep the captions on. Upload as **Public** (not Unlisted). Title suggestion: "Evidence Ghost: see what your claim file is missing (Kiroween 2026)".
-- Do not show or describe the Kiro hooks as firing automatically.
+## Clip B (about 0:50 to 1:45): the report and the second program
+| On screen | Narration |
+|---|---|
+| Report: "Example rules, not official", each requirement with its public source. | "The report names the public source for each rule." |
+| Report end: "What this pack does not check". | "It also lists what the pack does not check: whether a document is genuine, whether it names you, and whether your date is right. It never decides eligibility." |
+| Appeal sheet: page stamps "page 1 of 7" to "page 7 of 7". | "The appeal helper makes a page-ID sheet, with one stamp line for each page you send, and an example window counted from the decision-letter date you enter. Your notice controls the deadline." |
+| Ukrainian interface, Register of Damage pack, ghost outline. | "Switch to Ukrainian and to Ukraine's Register of Damage: the same engine, a second rule pack, a second language." |
+| Header line "Ready to work offline". | "After one online visit, the app says Ready to work offline once its files are stored on the device." |
+
+## Clip C (about 1:45 to 2:35): how Kiro built it
+| On screen | Narration |
+|---|---|
+| `.kiro/specs/engine/tasks.md` excerpt. | "Kiro's agent built the app from specs. The engine spec has ten tasks, and Kiro implemented them in order." |
+| `.kiro/steering/product.md` excerpt. | "Steering keeps it on its rules: a cited public source for every rule, and never a claim that anyone qualifies." |
+| `review.md` finding F1, then commit `3ca3fc4`. | "Kiro's feature-pipeline workflow built the intake and interface. Its review loop flagged a hard-coded English label, and its code loop fixed it in both languages." |
+| Hooks and disclosure card. | "Two agent hooks are defined. We ran them by hand, and we don't claim they fire on their own. A few late commits were written by Claude, and the README lists each one." |
+| End card: ghost.aizoya.com, the repo, "Example rules, not official", "Narration: AI avatar (HeyGen)". | "Evidence Ghost. See what's missing before it matters." |
+
+## Rules this video must meet
+Under 3 minutes, public on YouTube, shows the project running. Do not show or describe the Kiro hooks as firing automatically. Show only invented numbers.

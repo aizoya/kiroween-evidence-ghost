@@ -4,7 +4,7 @@ import { render, screen, fireEvent, waitFor, act, within } from '@testing-librar
 import userEvent from '@testing-library/user-event';
 import { readFileSync } from 'fs';
 import { resolve } from 'path';
-import { DocumentsPanel } from '../components/DocumentsPanel.js';
+import { DocumentsPanel, reconcileDateChoices } from '../components/DocumentsPanel.js';
 import { LangProvider, useLang } from '../context/LangContext.js';
 import { validateRulePack, isValidationError } from '../../engine/validate.js';
 import femaPackRaw from '../../rulepacks/fema-individual-assistance.json' with { type: 'json' };
@@ -807,6 +807,52 @@ describe('two readings disagree (Task 10 C)', () => {
     await user.click(screen.getByRole('button', { name: en.capture.readText }));
     await screen.findByRole('button', { name: en.capture.useText });
     expect(runOcr).toHaveBeenCalledTimes(1);
+  });
+
+  async function scanTwiceAndEdit(first: OcrResult, second: OcrResult, edit: (text: string) => string) {
+    const user = userEvent.setup();
+    vi.mocked(runOcr).mockResolvedValueOnce(first).mockResolvedValueOnce(second);
+    const utils = renderPanel();
+    addFiles(utils.input, [jpeg('scan.jpg')]);
+    await screen.findByRole('heading', { name: 'Pages (1)' });
+    await user.click(screen.getByRole('button', { name: en.capture.readText }));
+    await screen.findByRole('button', { name: en.capture.useText });
+    const text = document.getElementById('review-text') as HTMLTextAreaElement;
+    fireEvent.change(text, { target: { value: edit(text.value) } });
+    await user.click(screen.getByRole('button', { name: en.capture.useText }));
+    await screen.findByLabelText(en.documentsPanel.dateLabel);
+    return { user, ...utils };
+  }
+
+  it('regression (Codex, PR #10): a date the person corrected in the review text is kept, not blanked for the old choice', async () => {
+    const { user, onChange } = await scanTwiceAndEdit(
+      ocrResult(page('February 24, 2026'), 40),
+      ocrResult(page('February 21, 2026'), 45),
+      text => text.replace('February 24, 2026', 'March 3, 2026'),
+    );
+    expect((screen.getByLabelText(en.documentsPanel.dateLabel) as HTMLInputElement).value).toBe('2026-03-03');
+    expect(screen.queryByText(en.capture.datesDisagree)).toBeNull();
+    await user.click(screen.getByRole('button', { name: en.documentsPanel.confirmButton }));
+    expect((onChange.mock.calls[0][0] as ClaimFile).evidence[0].date).toBe('2026-03-03');
+  });
+
+  it('an edit that leaves the first reading\'s date alone keeps both choices (neither is picked silently)', async () => {
+    await scanTwiceAndEdit(
+      ocrResult(page('February 24, 2026'), 40),
+      ocrResult(page('February 21, 2026'), 45),
+      text => text.replace('Sample decision letter', 'Sample decision letter about the roof'),
+    );
+    expect((screen.getByLabelText(en.documentsPanel.dateLabel) as HTMLInputElement).value).toBe('');
+    expect(screen.getByText(en.capture.datesDisagree)).toBeInTheDocument();
+  });
+
+  it('reconcileDateChoices: keeps the choice for the first reading\'s date or no date, drops it for any other date', () => {
+    const choices = ['2026-02-24', '2026-02-21'];
+    expect(reconcileDateChoices(undefined, '2026-02-24')).toBeUndefined();
+    expect(reconcileDateChoices(choices, '2026-02-24')).toEqual(choices);
+    expect(reconcileDateChoices(choices, null)).toEqual(choices);
+    expect(reconcileDateChoices(choices, '2026-02-21')).toBeUndefined();
+    expect(reconcileDateChoices(choices, '2026-03-03')).toBeUndefined();
   });
 
   it('the choice is in Ukrainian too', async () => {

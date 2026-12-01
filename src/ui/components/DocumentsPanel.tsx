@@ -116,6 +116,16 @@ export function disagreeingDates(first: string | null, second: string | null): s
   return first && second && first !== second ? [first, second] : undefined;
 }
 
+/**
+ * The two-readings choice still applies only while the reviewed text gives the first reading's
+ * date (choices[0]) or no date. If the person edited the text to a different date, that date is
+ * their correction and is kept, instead of being blanked for a choice it no longer matches.
+ */
+export function reconcileDateChoices(choices: string[] | undefined, textDate: string | null): string[] | undefined {
+  if (!choices) return undefined;
+  return textDate === null || textDate === choices[0] ? choices : undefined;
+}
+
 /** The scanned words a value was read from, or "Source not located". Never a guessed crop. */
 function SourceNote({ field, line, from, none }: { field: string; line: SourceLine | null; from: string; none: string }) {
   return (
@@ -340,11 +350,12 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
     pageInfo: PageInfo = {},
   ) => {
     const result = applyOcrQuality(classifyText(text, rulePack), ocrConfidence);
+    const dateChoices = reconcileDateChoices(pageInfo.dateChoices, result.extractedDate);
     setPending({
       sourceName,
       suggestedType: result.suggestedType,
-      date: pageInfo.dateChoices ? '' : result.extractedDate ?? '',
-      ...(pageInfo.dateChoices ? { dateChoices: pageInfo.dateChoices } : {}),
+      date: dateChoices ? '' : result.extractedDate ?? '',
+      ...(dateChoices ? { dateChoices } : {}),
       subject: result.extractedSubject ?? '',
       isGuidance: result.isGuidance,
       typeUnverified: result.typeUnverified,
@@ -359,7 +370,7 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
         ocrConfidence !== null
           ? valueSources(text, {
               type: result.suggestedType,
-              date: pageInfo.dateChoices ? '' : result.extractedDate ?? '',
+              date: dateChoices ? '' : result.extractedDate ?? '',
               subject: result.extractedSubject ?? '',
             })
           : null,

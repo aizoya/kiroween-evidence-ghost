@@ -50,6 +50,8 @@
         "pageCount": { "type": "integer", "minimum": 1, "maximum": 10000 },
         "pageNames": { "type": "array", "maxItems": 30, "items": { "$ref": "#/$defs/Short" } },
         "guidance": { "type": "boolean" },
+        "dateNotRead": { "type": "boolean" },
+        "unreadable": { "type": "boolean" },
         "unverified": {
           "type": "array",
           "maxItems": 3,

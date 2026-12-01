@@ -17,6 +17,8 @@ export interface ConfirmedDocument {
   typeUnverified?: boolean;
   dateUnverified?: boolean;
   subjectUnverified?: boolean;
+  /** The scan could not be read well: too little text, or the date or subject was not read. */
+  unreadable?: boolean;
 }
 
 /**
@@ -44,5 +46,9 @@ export function makeEvidenceItem(doc: ConfirmedDocument): EvidenceItem {
   if (doc.subjectUnverified) unverified.push('subject');
   if (doc.typeUnverified) unverified.push('type');
   if (unverified.length > 0) item.unverified = unverified;
+  // The stored date is then only the day the item was added; it is shown as "date not read" and
+  // never starts or ends a window (Task 10 E2: it used to look like the document's own date).
+  if (dateWasMissing) item.dateNotRead = true;
+  if (doc.unreadable) item.unreadable = true;
   return item;
 }

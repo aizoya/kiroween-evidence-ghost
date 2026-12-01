@@ -166,9 +166,11 @@ describe('buildReport', () => {
 describe('makeEvidenceItem', () => {
   const base = { sourceName: 'scan.pdf', type: 'proof_of_identity', today: '2026-11-27' };
 
-  it('uses today and the file name when the date and subject are empty, and records that the date was not checked', () => {
+  it('uses today and the file name when the date and subject are empty, and records that the date was not checked and not read', () => {
+    // Task 10 E2 adds dateNotRead: the stored date is only the day the item was added, never the
+    // document's date. (This used to expect the same object without that field.)
     expect(makeEvidenceItem({ ...base, date: '', subject: '' })).toEqual({
-      type: 'proof_of_identity', date: '2026-11-27', source: 'scan.pdf', subject: 'scan.pdf', unverified: ['date'],
+      type: 'proof_of_identity', date: '2026-11-27', source: 'scan.pdf', subject: 'scan.pdf', unverified: ['date'], dateNotRead: true,
     });
   });
 

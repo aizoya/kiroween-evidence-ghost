@@ -26,6 +26,10 @@ export interface DocumentRef {
   unverified: Array<'date' | 'subject' | 'type'>;
   /** This document is past its window, which ended on this date. */
   windowEnds?: string;
+  /** No date was read or typed; `date` is only the day the item was added and is not shown. */
+  dateNotRead?: true;
+  /** The scan could not be read well. Shown as "Could not read this scan", never as missing. */
+  unreadable?: true;
 }
 
 export interface RequirementReport {
@@ -97,6 +101,8 @@ export interface ReportModel {
   };
   /** How many requirements have a document but rest only on unchecked values. Never shown as confirmed. */
   needsEyeCount: number;
+  /** Documents whose scan could not be read well. A missing item may be on one of them. */
+  unreadableCount: number;
   /** Required items only. Their statuses decide `ready` and make up `summary`. */
   requirements: RequirementReport[];
   /** Helpful or conditional items, listed apart from the requirements. */
@@ -123,6 +129,9 @@ function documentRef(item: EvidenceItem, result: EvaluationResult): DocumentRef 
     unverified: item.unverified ? [...item.unverified].sort() : [],
   };
   if (stale) ref.windowEnds = stale.expiryDate;
+  // Only set when true, so documents without them keep the shape older tests expect.
+  if (item.dateNotRead) ref.dateNotRead = true;
+  if (item.unreadable) ref.unreadable = true;
   return ref;
 }
 
@@ -242,6 +251,7 @@ export function buildReport(claim: ClaimFile, pack: RulePack, result: Evaluation
       conflict: count('conflict'),
     },
     needsEyeCount: requirements.filter(r => r.needsEye).length,
+    unreadableCount: claim.evidence.filter(e => e.unreadable).length,
     requirements,
     notRequired,
     missing: requirements

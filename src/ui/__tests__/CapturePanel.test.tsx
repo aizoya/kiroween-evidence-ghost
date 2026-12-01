@@ -700,6 +700,45 @@ describe('scan trust (Task 08)', () => {
     expect(item.unverified).toEqual(['date']);
   });
 
+  it('Task 10: a scan that returned too little text says "Could not read this scan" and the item is recorded as unreadable', async () => {
+    const { user, onChange } = await scan(ocrResultShort('letter a person', 93));
+    await user.click(await screen.findByRole('button', { name: en.capture.useText }));
+    await screen.findByLabelText(en.documentsPanel.dateLabel);
+    expect(screen.getByText(en.capture.couldNotRead)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: en.documentsPanel.confirmButton }));
+    const item = (onChange.mock.calls[0][0] as ClaimFile).evidence[0];
+    expect(item.unreadable).toBe(true);
+  });
+
+  it('Task 10: a full, confident scan is not "Could not read"', async () => {
+    const { user, onChange } = await scan(ocrResult(LETTER, 95));
+    await user.click(await screen.findByRole('button', { name: en.capture.useText }));
+    await screen.findByLabelText(en.documentsPanel.dateLabel);
+    expect(screen.queryByText(en.capture.couldNotRead)).toBeNull();
+    await user.click(screen.getByRole('button', { name: en.documentsPanel.confirmButton }));
+    expect((onChange.mock.calls[0][0] as ClaimFile).evidence[0].unreadable).toBeUndefined();
+  });
+
+  it('Task 10 E2 regression: with no date read, the date stays empty, says "Could not read the date. Type it." and is recorded as not read', async () => {
+    const { user, onChange } = await scan(ocrResult('Decision letter\nRe: Sample decision letter\nName: Sample Applicant', 95));
+    await user.click(await screen.findByRole('button', { name: en.capture.useText }));
+    const date = (await screen.findByLabelText(en.documentsPanel.dateLabel)) as HTMLInputElement;
+    expect(date.value).toBe('');
+    expect(screen.getByText(en.capture.dateNotReadHint)).toBeInTheDocument();
+    expect(date).toHaveAttribute('aria-describedby', 'pending-date-hint');
+    await user.click(screen.getByRole('button', { name: en.documentsPanel.confirmButton }));
+    const item = (onChange.mock.calls[0][0] as ClaimFile).evidence[0];
+    expect(item.dateNotRead).toBe(true);
+    expect(item.unverified).toContain('date');
+  });
+
+  it('Task 10 E2: typing the date removes the hint', async () => {
+    const { user } = await scan(ocrResult('Decision letter\nRe: Sample decision letter', 95));
+    await user.click(await screen.findByRole('button', { name: en.capture.useText }));
+    fireEvent.change(await screen.findByLabelText(en.documentsPanel.dateLabel), { target: { value: '2026-11-20' } });
+    expect(screen.queryByText(en.capture.dateNotReadHint)).toBeNull();
+  });
+
   it('changing the type clears the type tag', async () => {
     const { user } = await scan(ocrResult(LETTER, 97));
     await user.click(await screen.findByRole('button', { name: en.capture.useText }));

@@ -56,8 +56,9 @@ export interface DecisionLetterRef {
 export function decisionLetterFromClaim(claim: ClaimFile, pack: RulePack): DecisionLetterRef | null {
   const rule = anchorRule(pack);
   if (!rule) return null;
+  // A letter whose date was not read is never offered: its stored date is only the day it was added.
   const letters = claim.evidence
-    .filter(e => e.type === rule.requiredType)
+    .filter(e => e.type === rule.requiredType && !e.dateNotRead)
     .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.source < b.source ? -1 : 1));
   return letters.length > 0 ? { date: letters[0].date, source: letters[0].source } : null;
 }

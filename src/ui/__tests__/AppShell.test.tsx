@@ -306,7 +306,9 @@ describe('views, focus and language', () => {
     await addBill(container);
     await user.click(screen.getByRole('button', { name: en.nav.report }));
     const report = screen.getByRole('article');
-    expect(within(report).getByText(/bill\.txt, dated/)).toBeInTheDocument();
+    // The bill has no date in it, so the line says so instead of showing today's date (Task 10 E2;
+    // this used to match "bill.txt, dated").
+    expect(within(report).getByText(/bill\.txt, date not read/)).toBeInTheDocument();
     expect(within(report).getByText(en.report.notOfficial)).toBeInTheDocument();
     expect(report).toHaveAttribute('data-print-area');
   });

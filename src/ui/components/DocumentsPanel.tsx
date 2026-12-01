@@ -77,6 +77,8 @@ interface PendingItem {
   ocrLow: boolean;
   /** The scan returned very little text for a page: part of the page may have been missed. */
   scanIncomplete: boolean;
+  /** The text came from OCR (a photo or a scanned PDF), not from a text layer or a typed file. */
+  fromOcr: boolean;
   /** Date from photo data (EXIF), offered to the user, never applied on its own. */
   exifDate: string | null;
   dateFromPhoto: boolean;
@@ -275,6 +277,7 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
       subjectUnverified: result.subjectUnverified,
       ocrLow: result.ocrLowConfidence,
       scanIncomplete: pageInfo.incomplete ?? false,
+      fromOcr: ocrConfidence !== null,
       exifDate,
       dateFromPhoto: false,
       fromPages,
@@ -397,6 +400,7 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
       pageNames: pending.pageNames,
       guidance: pending.isGuidance,
       typeUnverified: pending.typeUnverified,
+      unreadable: pending.fromOcr && (pending.scanIncomplete || pending.ocrLow),
       dateUnverified: pending.dateUnverified,
       subjectUnverified: pending.subjectUnverified,
     });
@@ -633,6 +637,11 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
               {c.scanIncompleteNote}
             </p>
           )}
+          {pending.fromOcr && (pending.scanIncomplete || pending.ocrLow) && (
+            <p className={capture.lowNote} role="note" data-could-not-read>
+              {c.couldNotRead}
+            </p>
+          )}
           <label htmlFor="pending-type">{t.typeLabel}</label>
           <select
             id="pending-type"
@@ -660,9 +669,15 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
           )}
 
           <label htmlFor="pending-date">{t.dateLabel}</label>
+          {pending.date === '' && (
+            <p className={styles.pendingSubject} id="pending-date-hint" data-date-not-read>
+              {c.dateNotReadHint}
+            </p>
+          )}
           <input
             id="pending-date"
             type="date"
+            aria-describedby={pending.date === '' ? 'pending-date-hint' : undefined}
             value={pending.date}
             onChange={e =>
               setPending({ ...pending, date: e.target.value, dateFromPhoto: false, dateUnverified: false })
@@ -734,7 +749,8 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
           <div key={index} className={styles.evidenceRow}>
             <div className={styles.evidenceInfo}>
               <div className={styles.evidenceType}>{item.type}</div>
-              <div className={styles.evidenceDate}>{item.date}</div>
+              <div className={styles.evidenceDate}>{item.dateNotRead ? c.dateNotRead : item.date}</div>
+              {item.unreadable && <div className={styles.evidenceDate}>{c.couldNotRead}</div>}
               <div className={styles.evidenceSource}>{item.source}</div>
             </div>
             <button

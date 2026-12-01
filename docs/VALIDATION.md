@@ -24,7 +24,7 @@ This file reports what happened when the app read **synthetic, degraded images**
 
 ## Results (Task 08 as shipped)
 
-Measured during Task 08 at commit `8bb60236b935` (PR #8), clean working tree. Google Chrome (headless), as installed on the test Mac. Raw rows: `docs/validation-data/task08-final.json`. This file was last written at `fd24c91269be` ("feat(ocr): switchable scan-preparation ideas (upscale, deskew, second pass, language, PSM) with an experiment hook, scoring and diff scripts (Task 09 C, experiment commit)"), with 13 uncommitted file(s).
+Measured during Task 08 at commit `8bb60236b935` (PR #8), clean working tree. Google Chrome (headless), as installed on the test Mac. Raw rows: `docs/validation-data/task08-final.json`. This file was last written at `7c298703ebc1` ("feat(ocr): straighten tilted photos before OCR; real-document results in VALIDATION.md; experiment hook removed (Task 09 C, D)").
 
 | Image | Degradation | Fields read right | Fields wrong | Flagged "Needs your eye" | Low-quality note | Incomplete note | OCR time |
 |---|---|---|---|---|---|---|---|

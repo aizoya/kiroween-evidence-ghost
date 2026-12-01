@@ -477,7 +477,12 @@ try {
     reportRead.text.split('Example rules, not official.').length - 1 === 1, `${reportRead.text.split('Example rules, not official.').length - 1} time(s)`);
   check('the PDF lists what the pack does not check, and the helpful-not-required section',
     ['What this pack does not check', 'Helpful, not required', 'Check whether this applies to you'].every(s => reportRead.text.includes(s)));
-  check('the PDF has no made-up "last read" date (the FEMA pack has none)', !/last read/.test(reportRead.text));
+  // Task 11: the FEMA sources were read on 2026-12-01, so every rule row now carries that date. This
+  // replaces the Task 05 check that no date appeared (FEMA had none then). It is stricter: the exact
+  // date, once per rule (7), and no other "last read" date.
+  check('the PDF shows the real source date for every FEMA rule (2026-12-01) and no other date',
+    reportRead.text.split('source last read 2026-12-01').length - 1 === 7 && (reportRead.text.match(/last read \d{4}-\d{2}-\d{2}/g) ?? []).every(s => s.endsWith('2026-12-01')),
+    `${reportRead.text.split('source last read 2026-12-01').length - 1} rule rows`);
   check('the PDF holds none of the screen controls', ['Export file', 'Delete everything on this device', 'Print / Save as PDF', 'Back to documents', 'Saved on this device only'].every(s => !reportRead.text.includes(s)));
   await page.send('Emulation.setEmulatedMedia', { media: '' });
 

@@ -3,7 +3,7 @@
 A local-first, deterministic **evidence-readiness checker**. Drop in the documents for a claim file and it shows what is **missing**, **stale** or **contradictory**, and **what would make the file ready**. Rules live in editable JSON rule packs, each rule tied to a cited public source. Kiroween 2026 entry.
 
 - Live demo: https://ghost.aizoya.com
-- For judges: https://ghost.aizoya.com/judges/ (a 90-second guide; live once deployed)
+- For judges: https://ghost.aizoya.com/judges/ (a 90-second guide; live once this page's branch is merged and deployed)
 - Repo: https://github.com/aizoya/kiroween-evidence-ghost
 - License: Apache-2.0
 
@@ -49,7 +49,7 @@ The production build registers a small hand-written service worker (`public/sw.j
 **Proof so far:** the browser smoke test installs the built app in headless desktop Chrome, waits for the ready status, stops the local server, reloads, then makes a report from a text PDF and reads a scanned PDF with OCR. It has not been tried on a real phone, a real "Add to home screen" install, or the live site.
 ## Known limits (honest)
 - Rules are marked required, recommended or conditional. Only required items decide "ready"; the others are listed apart in the report. Those marks are this project's reading of the cited public pages, not an official list. For FEMA, occupancy and ownership are kept required although the fact sheet only gives them as examples.
-- Each rule can carry the date its source was last read. Only the Register of Damage (RD4U) pack has one (2026-11-29). The FEMA pages could not be fetched when this was done, so FEMA shows no date. The report also lists what each pack does not check.
+- Each rule can carry the date its source was last read. Only the Register of Damage (RD4U) pack has one (2026-11-29). The FEMA pages could not be loaded when the packs were last checked, so FEMA rules show no date; check them against fema.gov before relying on them. The report also lists what each pack does not check.
 - The type, date and subject read from any scan or photo (at any confidence) show "Needs your eye" until you edit them or press "Mark as checked", and then in the report and on the appeal sheet. Text read from a PDF's text layer or a typed text file is not flagged.
 - Photos are thresholded before OCR (a local contrast step). PDF pages are not.
 - A page that returns under 100 letters and digits shows "This scan may have missed part of the page". A real page with little text can trigger it.
@@ -75,13 +75,14 @@ The production build registers a small hand-written service worker (`public/sw.j
 - `npm run build` works.
 - `npm run smoke:browser` passes 88 checks (six runs, including offline use, a keyboard-only sample story and the scan validation below) against the built app in headless desktop Chrome 158 at 375 px width, with a fake camera device: OCR runs from the app's own files with every other host blocked, a scanned PDF is read, work is saved and restored, the report and appeal sheet print as black on white with every screen control hidden (Chrome's own PDF of each was read back and checked), export writes a valid file, and "delete everything" leaves no saved key.
 
-- Scan reading was measured on 16 synthetic degraded images of two invented letters (rotation, blur, low contrast, noise, shadow, low resolution). After Task 08, 28 of 42 fields were read right (25 before), 14 were wrong (17 before), and every wrong value carried the "Needs your eye" flag in that run. It still includes failures: blurred and noisy images are read badly, one blurred image gave a date that exists but is wrong, and the preprocessing that fixed the two shadowed images made two other images worse. A scan that returns very little text now says it may be incomplete. Read the tables in [`docs/VALIDATION.md`](docs/VALIDATION.md) before relying on any scan. These are synthetic images in desktop headless Chrome, not real phones and not real claimant documents.
+- Scan reading was measured on 16 synthetic degraded images of two invented letters (rotation, blur, low contrast, noise, shadow, low resolution). After Task 08, 28 of 42 fields were read right (25 before), 14 were wrong (17 before). Every value read from a scan is flagged "Needs your eye" by design, so all 14 wrong values were flagged; this shows the flag does its job, not that the app can tell right values from wrong ones, and the 28 right values need a check too. It still includes failures: blurred and noisy images are read badly, one blurred image gave a date that exists but is wrong, and the preprocessing that fixed the two shadowed images made two other images worse. A scan that returns very little text now says it may be incomplete. Read the tables in [`docs/VALIDATION.md`](docs/VALIDATION.md) before relying on any scan. These are synthetic images in desktop headless Chrome, not real phones and not real claimant documents.
+
+**Checked on the live site** (https://ghost.aizoya.com, Dec 1, 2026): it serves `main` at commit `2f9064f`, and its service-worker build id `68e742273ead` matches a local build of the same code. That check covered the deployed files, not a full run of the app on the live site. Anything merged after `2f9064f` (such as the judges page) changes the build id, so re-check after each deploy.
 
 **Not verified:**
 - Anything on real phones, real claimant documents, native Ukrainian readers or real users. The validation above does not stand in for them.
 - A real phone: the real camera, iPhone Safari, Android Chrome, HEIC, touch use, the phone's print and "Save as PDF" screens. Steps are in `docs/MANUAL_TEST.md`; the results tables are empty.
 - A real printer.
-- **The live site** (https://ghost.aizoya.com). Nothing in this repository has been checked against it, and the recent changes have not been deployed from here.
 - OCR on real Ukrainian or Spanish documents, and on photos taken in poor light.
 - How long a browser keeps saved work on a phone.
 - Whether any rule pack matches the current official rules, and whether any date shown is legally right.

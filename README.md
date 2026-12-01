@@ -27,7 +27,7 @@ Rules cite public sources, for example the 60-day appeal window that starts on t
 ## Run it
 ```
 npm install
-npm test          # vitest: unit, property-based, real-PDF and UI tests (910 passed in 62 files when this line was written; run it for the current number)
+npm test          # vitest: unit, property-based, real-PDF and UI tests (1041 passed in 65 files when this line was written; run it for the current number)
 npm run build
 npm run dev
 npm run smoke:browser   # after a build: checks the built app in a local desktop Chrome (see below)
@@ -48,7 +48,10 @@ The production build registers a small hand-written service worker (`public/sw.j
 ## Known limits (honest)
 - Rules are marked required, recommended or conditional. Only required items decide "ready"; the others are listed apart in the report. Those marks are this project's reading of the cited public pages, not an official list. For FEMA, occupancy and ownership are kept required although the fact sheet only gives them as examples.
 - Each rule can carry the date its source was last read. Only the Register of Damage (RD4U) pack has one (2026-11-29). The FEMA pages could not be fetched when this was done, so FEMA shows no date. The report also lists what each pack does not check.
-- A date or subject that came from a low-confidence scan or a photo shows "Needs your eye" in the report and on the appeal sheet. It is never shown as confirmed: the summary counts such a requirement as "found but not checked", apart from "found with no problem", and it gets a "?" instead of a tick.
+- The type, date and subject read from any scan or photo (at any confidence) show "Needs your eye" until you edit them or press "Mark as checked", and then in the report and on the appeal sheet. Text read from a PDF's text layer or a typed text file is not flagged.
+- Photos are thresholded before OCR (a local contrast step). PDF pages are not.
+- A page that returns under 100 letters and digits shows "This scan may have missed part of the page". A real page with little text can trigger it.
+- Earlier wording, still true: a date or subject that came from a low-confidence scan or a photo shows "Needs your eye" in the report and on the appeal sheet. It is never shown as confirmed: the summary counts such a requirement as "found but not checked", apart from "found with no problem", and it gets a "?" instead of a tick.
 - The appeal cover checklist lists required items, then any recommended or conditional documents you supplied under "Also attached (not required by this pack)". Optional documents you did not supply are not listed.
 - The Ukrainian text added in Task 05 and 05b (necessity headings, "not checked" lists, "Needs your eye", the attached group) has not been reviewed by a native speaker.
 - Intake is keyword-based and can misclassify guidance documents; low-confidence suggestions are flagged and the user confirms.
@@ -66,11 +69,11 @@ The production build registers a small hand-written service worker (`public/sw.j
 
 ## What is verified, and what is not
 **Verified locally, on one Mac, with the code in this repository:**
-- `npx tsc --noEmit` is clean and `npm test` passes (910 tests in 62 files when this section was written), including property tests and tests that read the two real FEMA PDFs in `docs/samples/`.
+- `npx tsc --noEmit` is clean and `npm test` passes (1041 tests in 65 files when this section was written), including property tests and tests that read the two real FEMA PDFs in `docs/samples/`.
 - `npm run build` works.
-- `npm run smoke:browser` passes 83 checks (six runs, including offline use, a keyboard-only sample story and the scan validation below) against the built app in headless desktop Chrome 158 at 375 px width, with a fake camera device: OCR runs from the app's own files with every other host blocked, a scanned PDF is read, work is saved and restored, the report and appeal sheet print as black on white with every screen control hidden (Chrome's own PDF of each was read back and checked), export writes a valid file, and "delete everything" leaves no saved key.
+- `npm run smoke:browser` passes 88 checks (six runs, including offline use, a keyboard-only sample story and the scan validation below) against the built app in headless desktop Chrome 158 at 375 px width, with a fake camera device: OCR runs from the app's own files with every other host blocked, a scanned PDF is read, work is saved and restored, the report and appeal sheet print as black on white with every screen control hidden (Chrome's own PDF of each was read back and checked), export writes a valid file, and "delete everything" leaves no saved key.
 
-- Scan reading was measured on 16 synthetic degraded images of two invented letters (rotation, blur, low contrast, noise, shadow, low resolution). It includes failures: 17 of 42 fields were wrong, and on two shadowed images the app read only part of the page and showed no warning. Read the table in [`docs/VALIDATION.md`](docs/VALIDATION.md) before relying on any scan. These are synthetic images in desktop headless Chrome, not real phones and not real claimant documents.
+- Scan reading was measured on 16 synthetic degraded images of two invented letters (rotation, blur, low contrast, noise, shadow, low resolution). After Task 08, 28 of 42 fields were read right (25 before), 14 were wrong (17 before), and every wrong value carried the "Needs your eye" flag in that run. It still includes failures: blurred and noisy images are read badly, one blurred image gave a date that exists but is wrong, and the preprocessing that fixed the two shadowed images made two other images worse. A scan that returns very little text now says it may be incomplete. Read the tables in [`docs/VALIDATION.md`](docs/VALIDATION.md) before relying on any scan. These are synthetic images in desktop headless Chrome, not real phones and not real claimant documents.
 
 **Not verified:**
 - Anything on real phones, real claimant documents, native Ukrainian readers or real users. The validation above does not stand in for them.

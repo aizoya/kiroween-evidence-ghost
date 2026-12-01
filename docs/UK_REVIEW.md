@@ -13,6 +13,15 @@ No native Ukrainian speaker has reviewed the Ukrainian text in this app. The str
 | `rd4u-a3-1.json` notChecked #4 (uk) | Нічого у самій формі заяви та строків її подання. | Будь-чого у самій формі заяви та строків її подання. (the first word was changed as asked; the sentence reads oddly and needs a native speaker) |
 | `rd4u-a3-1.json` rd4u-01 (uk) | …запис у Держреєстрі прав, правовстановлюючий документ, рішення суду… | …запис у Держреєстрі прав, документи на право власності, рішення суду… |
 
+## Task 08 additions (new Ukrainian strings, none reviewed)
+
+| Where | Text |
+|---|---|
+| `uk.ts` `capture.unverified` (was "не перевірено") | Потрібна ваша перевірка |
+| `uk.ts` `capture.markChecked` | Позначити як перевірене: {field} |
+| `uk.ts` `capture.scanIncompleteNote` | У цьому скані могла бути пропущена частина сторінки. Перевірте, чи нічого не бракує, або зробіть фото ще раз за рівного освітлення. |
+| `uk.ts` `report.typeNotChecked` | тип не перевірено |
+
 ## Earlier edits (Task 05, 05b)
 
 Necessity headings and "applies when" lines, the "what this pack does not check" lists, "Потрібна ваша перевірка" (needs your eye), the "found but not checked" summary sentence, "Також додано (цей набір правил не вимагає)", and the offline and sample-story strings.

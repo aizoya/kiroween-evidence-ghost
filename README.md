@@ -3,7 +3,7 @@
 A local-first, deterministic **evidence-readiness checker**. Drop in the documents for a claim file and it shows what is **missing**, **stale** or **contradictory**, and **what would make the file ready**. Rules live in editable JSON rule packs, each rule tied to a cited public source. Kiroween 2026 entry.
 
 - Live demo: https://ghost.aizoya.com
-- For judges: https://ghost.aizoya.com/judges/ (a 90-second guide; live once this page's branch is merged and deployed)
+- For judges: https://ghost.aizoya.com/judges/ (a 90-second guide)
 - Repo: https://github.com/aizoya/kiroween-evidence-ghost
 - License: Apache-2.0
 
@@ -88,7 +88,7 @@ The production build registers a small hand-written service worker (`public/sw.j
 
 - Scan reading was measured on 16 synthetic degraded images of two invented letters (rotation, blur, low contrast, noise, shadow, low resolution). After Task 08, 28 of 42 fields matched (25 before); the other 14 were incorrect or blank (17 before). Every scan-derived suggestion is marked "Needs your eye" for review by design, so none of the 14 was shown as confirmed. That is a review prompt, not error detection: the 28 that matched need a check too. It still includes failures: blurred and noisy images are read badly, one blurred image gave a date that exists but is wrong, and the preprocessing that fixed the two shadowed images made two other images worse. A scan that returns very little text now says it may be incomplete. Read the tables in [`docs/VALIDATION.md`](docs/VALIDATION.md) before relying on any scan. These are synthetic images in desktop headless Chrome, not real phones and not real claimant documents.
 
-**Checked on the live site** (https://ghost.aizoya.com): re-check after each deploy that the service-worker build id matches a local build of the same commit. Before the judges page and Tasks 09 to 11 were merged, it served `main` at `2f9064f` with build id `68e742273ead`.
+**Checked on the live site** (https://ghost.aizoya.com): re-check after each deploy that the service-worker build id matches a local build of the same commit. On Dec 1, 2026, after the judges page and Tasks 09 to 11 were merged, it served `main` at `63ee8fa` with build id `48ff7172cc83`, the same as a local build of that commit, and `/judges/` loaded while signed out. Before that merge it served `2f9064f` (build id `68e742273ead`).
 
 **Not verified:**
 - Anything on real phones, real claimant documents, native Ukrainian readers or real users. The validation above does not stand in for them.

@@ -46,9 +46,9 @@ h1 .ghostword{color:var(--ghost);text-shadow:0 0 24px rgba(169,183,255,.35)}
 .btn[aria-disabled=true]{opacity:.6;pointer-events:none}
 .fine{font-size:13px;color:var(--muted);margin-top:14px}
 
-.phone{justify-self:center;width:min(300px,78vw);aspect-ratio:750/1300;border-radius:36px;padding:10px;background:linear-gradient(160deg,#2a3566,#11183a);box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 1px #33407a inset}
+.phone{justify-self:center;width:min(300px,78vw);aspect-ratio:750/1060;border-radius:36px;padding:10px;background:linear-gradient(160deg,#2a3566,#11183a);box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 1px #33407a inset}
 .phone .screen{width:100%;height:100%;border-radius:28px;overflow:hidden;background:#0d1226}
-.phone img{width:100%;display:block}
+.phone img{width:100%;height:100%;display:block;object-fit:cover;object-position:center bottom}
 
 section{padding:56px 0;border-top:1px solid var(--line)}
 h2{font-size:clamp(24px,3vw,32px);line-height:1.2;margin:0 0 10px;letter-spacing:-.01em}
@@ -78,7 +78,7 @@ ol.steps li strong{color:var(--text)}
 ol.steps li span{color:var(--muted)}
 
 .shot{border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#fff}
-.shot img{width:100%;display:block}
+.shot img{width:100%;height:auto;display:block}
 figcaption{font-size:13px;color:var(--muted);margin-top:8px}
 
 table{width:100%;border-collapse:collapse;font-size:15px}

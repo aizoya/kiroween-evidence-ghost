@@ -1,0 +1,64 @@
+{
+  "id": "example-generic-checklist-v1",
+  "version": "0.1.0",
+  "label": {
+    "en": "Example checklist (made up to show the format)",
+    "uk": "Приклад переліку (вигаданий, щоб показати формат)"
+  },
+  "sourceUrl": "https://github.com/aizoya/kiroween-evidence-ghost/blob/main/docs/RULE_PACKS.md",
+  "disclaimer": {
+    "en": "Example rules, not official. This pack is made up to show the rule-pack format and belongs to no real program.",
+    "uk": "Приклади правил, не офіційні. Цей набір вигадано, щоб показати формат; він не належить до жодної справжньої програми."
+  },
+  "notChecked": [
+    {
+      "en": "Anything at all about a real program: this pack is only an example.",
+      "uk": "Нічого щодо будь-якої справжньої програми: це лише приклад."
+    }
+  ],
+  "rules": [
+    {
+      "id": "ex-01",
+      "requiredType": "proof_of_identity",
+      "description": {
+        "en": "Example: an identity document",
+        "uk": "Приклад: документ, що посвідчує особу"
+      },
+      "sourceUrl": "https://github.com/aizoya/kiroween-evidence-ghost/blob/main/docs/RULE_PACKS.md"
+    },
+    {
+      "id": "ex-02",
+      "requiredType": "proof_of_occupancy",
+      "maxAgeDays": 90,
+      "description": {
+        "en": "Example: a bill from the last 90 days showing the address",
+        "uk": "Приклад: рахунок за останні 90 днів з адресою"
+      },
+      "sourceUrl": "https://github.com/aizoya/kiroween-evidence-ghost/blob/main/docs/RULE_PACKS.md"
+    },
+    {
+      "id": "ex-03",
+      "requiredType": "insurance_document",
+      "necessity": "recommended",
+      "description": {
+        "en": "Example: an insurance letter, if there is one",
+        "uk": "Приклад: лист від страховика, якщо він є"
+      },
+      "sourceUrl": "https://github.com/aizoya/kiroween-evidence-ghost/blob/main/docs/RULE_PACKS.md"
+    },
+    {
+      "id": "ex-04",
+      "requiredType": "third_party_authorization",
+      "necessity": "conditional",
+      "appliesWhen": {
+        "en": "Someone else sends the documents for the person.",
+        "uk": "Документи за людину надсилає інша особа."
+      },
+      "description": {
+        "en": "Example: a signed authorization",
+        "uk": "Приклад: підписане доручення"
+      },
+      "sourceUrl": "https://github.com/aizoya/kiroween-evidence-ghost/blob/main/docs/RULE_PACKS.md"
+    }
+  ]
+}

@@ -746,9 +746,10 @@ try {
   const { basename } = await import('node:path');
   const { writeFileSync: writeJson8 } = await import('node:fs');
   const all = await makeRealDocImages(resolve(root, '.ocr-cache/real-doc-images'));
-  const filter = process.env.REAL_FILTER;
+  const filters = process.env.REAL_FILTER?.split(',');
   const only = process.env.REAL_VARIANTS?.split(',');
-  const list = all.filter(i => (!filter || `${i.page}__${i.variant}`.includes(filter)) && (!only || only.includes(i.variant)));
+  const experiment = process.env.REAL_EXP; // JSON, for example {"minSide":2200}: overrides src/capture/ocrConfig.ts in the page
+  const list = all.filter(i => (!filters || filters.some(f => `${i.page}__${i.variant}`.includes(f))) && (!only || only.includes(i.variant)));
   const outFile = resolve(root, process.env.REAL_OUT ?? '.ocr-cache/real-docs-results.json');
   const norm8 = s => (s ?? '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
   check('the real-document harness has at least 12 pages and 11 variants of each', new Set(all.map(i => i.page)).size >= 12 && new Set(all.map(i => i.variant)).size >= 11, `${all.length} images, running ${list.length}`);
@@ -759,6 +760,9 @@ try {
     if (!browser8 || n % 40 === 0) {
       if (browser8) await browser8.close();
       browser8 = await launch();
+      if (experiment) {
+        await browser8.send('Page.addScriptToEvaluateOnNewDocument', { source: `window.__OCR_EXP = ${experiment};` });
+      }
     }
     const row = { page: img.page, variant: img.variant, group: img.group, ocrLang: img.ocrLang, truth: img.truth, textLayerReading: img.textLayerReading };
     try {

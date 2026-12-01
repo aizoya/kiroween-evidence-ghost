@@ -160,6 +160,29 @@ Use public documents only, as above. After each step, note what you see.
 | D3 | Enter a date long ago. | The page says the date is already past by this device's calendar and to check your letter. | | |
 | D4 | Switch the rule pack to the Register of Damage pack. | There is no decision letter date field and no window. (That pack has no dated window.) | | |
 
+### Real phone, real public page (scan reading)
+The automated numbers in `docs/VALIDATION.md` use synthetic degradation of real pages, not a phone. This is the check with a real phone. Use public pages only, never a document with personal data.
+
+1. Print (or show on a screen) one of these real public pages from `docs/samples/`: `fema_8_tips_appealing_decision.pdf` page 1, `fema_ia_decision_appeal_scenario.pdf` (page 1), `rd4u_claim_form_a3_1_en.pdf` page 3.
+2. Photograph it the way a person would: on a table, under room light, a little tilted, then once with a shadow across the page, then once in dim light.
+3. Open the app on the phone, add each photo, press "Read text from pages" and "Use this text".
+4. Fill in the table: what the app proposed, whether each value carried "Needs your eye", and whether a scan note appeared.
+
+What is expected for these pages: the FEMA fact sheets are general guidance (the app shows the guidance notice and the type "appeal_support"); the date should stay empty (the only dates are release and print dates); the subject should stay empty, except the scenario page, where "Name: Malva" is the subject. On the RD4U form the date in the text (24 February 2022) is not the document's date, so a date there is a wrong value. Every value the app reads from a photo must say "Needs your eye".
+
+| ID | Page | Photo conditions | Type read | Date read | Subject read | "Needs your eye" on each? | Scan note shown (low quality / may be incomplete) | iPhone Safari | Android Chrome |
+|---|---|---|---|---|---|---|---|---|---|
+| R1 | 8 Tips p.1 | even light, straight | | | | | | | |
+| R2 | 8 Tips p.1 | tilted about 5 degrees | | | | | | | |
+| R3 | 8 Tips p.1 | shadow across the page | | | | | | | |
+| R4 | 8 Tips p.1 | dim light | | | | | | | |
+| R5 | Scenario p.1 | even light, straight | | | | | | | |
+| R6 | Scenario p.1 | shadow across the page | | | | | | | |
+| R7 | RD4U A3.1 form p.3 | even light, straight | | | | | | | |
+| R8 | RD4U A3.1 form p.3 | dim light | | | | | | | |
+
+Record anything that looks wrong, especially a value the app shows without "Needs your eye".
+
 ## Results
 
 | Field | iPhone | Android |

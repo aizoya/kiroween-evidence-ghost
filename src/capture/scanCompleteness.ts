@@ -10,6 +10,16 @@
  */
 export const MIN_PAGE_CHARS = 100;
 
+/**
+ * Of two reads of the same pages, the better one: higher mean OCR confidence, and on a tie the one
+ * with more letters and digits. The first read wins a full tie.
+ */
+export function betterScan<T extends { text: string; confidence: number }>(first: T, second: T): T {
+  if (second.confidence > first.confidence) return second;
+  if (second.confidence < first.confidence) return first;
+  return countLettersAndDigits(second.text) > countLettersAndDigits(first.text) ? second : first;
+}
+
 /** Letters and digits in any script. Spaces, punctuation and stray marks do not count. */
 export function countLettersAndDigits(text: string): number {
   return (text.match(/[\p{L}\p{N}]/gu) ?? []).length;

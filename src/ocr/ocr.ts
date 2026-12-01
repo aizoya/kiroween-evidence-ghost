@@ -5,6 +5,7 @@
  * is used, so the first page load does not include tesseract.js.
  */
 import { localOcrPaths, type OcrPaths } from './paths.js';
+import { ocrConfig } from '../capture/ocrConfig.js';
 
 export type OcrLang = 'eng' | 'ukr' | 'spa';
 export const OCR_LANGS: readonly OcrLang[] = ['eng', 'ukr', 'spa'];
@@ -60,6 +61,7 @@ export class OcrAbortError extends Error {
 }
 
 interface WorkerLike {
+  setParameters?(params: Record<string, string>): Promise<unknown>;
   recognize(image: unknown, options?: object, output?: object): Promise<{ data: { text: string; confidence: number } }>;
   terminate(): Promise<unknown>;
 }
@@ -89,7 +91,10 @@ function toWorkerInput(image: OcrImage): unknown {
 const LSTM_ONLY = 1;
 
 export async function runOcr(images: readonly OcrImageSource[], options: OcrOptions): Promise<OcrResult> {
-  const { lang, onProgress, signal } = options;
+  const { onProgress, signal } = options;
+  const config = ocrConfig();
+  // The language the person chose, unless an experiment replaces it (ocrConfig.ts).
+  const lang = (config.lang ?? options.lang) as OcrLang;
   const pageCount = images.length;
   if (pageCount === 0) return { text: '', confidence: 0, pages: [] };
   if (signal?.aborted) throw new OcrAbortError();
@@ -141,6 +146,7 @@ export async function runOcr(images: readonly OcrImageSource[], options: OcrOpti
       throw err;
     }
 
+    if (config.psm !== null) await worker.setParameters?.({ tessedit_pageseg_mode: String(config.psm) });
     const pages: OcrPageResult[] = [];
     for (let i = 0; i < pageCount; i++) {
       pageIndex = i;

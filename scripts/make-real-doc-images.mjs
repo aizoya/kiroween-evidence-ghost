@@ -20,7 +20,7 @@ import { blur, noise, shadow, rng } from './make-validation-images.mjs';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 pdfjs.GlobalWorkerOptions.workerSrc = resolve(root, 'node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs');
 
-function copyCanvas(src) {
+export function copyCanvas(src) {
   const out = createCanvas(src.width, src.height);
   out.getContext('2d').drawImage(src, 0, 0);
   return out;
@@ -110,6 +110,16 @@ export const VARIANTS = [
   },
 ];
 
+/**
+ * One variant of a page, always made from a fresh copy of the clean render. blur, noise and shadow
+ * change the canvas they are given, so without the copy every later variant of the same page would
+ * also carry the earlier damage (Codex review, PR #10: shadow, lowlight, jpeg40 and combined were
+ * made from an already blurred, shadowed page).
+ */
+export function makeVariant(variant, render, seed) {
+  return variant.make(copyCanvas(render), seed);
+}
+
 export async function makeRealDocImages(outDir, { force = false } = {}) {
   mkdirSync(outDir, { recursive: true });
   const truth = JSON.parse(readFileSync(resolve(root, 'docs/validation-data/real-docs-truth.json'), 'utf8'));
@@ -129,7 +139,7 @@ export async function makeRealDocImages(outDir, { force = false } = {}) {
       const file = resolve(outDir, `${entry.id}__${variant.id}.${ext}`);
       if (force || !existsSync(file)) {
         renders[variant.from] ??= await rasterize(pdf, entry.page, variant.from);
-        const canvas = variant.make(renders[variant.from], hash(`${entry.id}/${variant.id}`));
+        const canvas = makeVariant(variant, renders[variant.from], hash(`${entry.id}/${variant.id}`));
         writeFileSync(file, variant.jpegQuality ? canvas.toBuffer('image/jpeg', variant.jpegQuality) : canvas.toBuffer('image/png'));
       }
       results.push({ page: entry.id, variant: variant.id, group: variant.group, file, ocrLang: entry.ocrLang, truth: entry.truth, textLayerReading: entry.textLayerReading });

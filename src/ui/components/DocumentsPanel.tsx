@@ -18,6 +18,7 @@ import {
   type PageItem,
 } from '../../capture/pageTray.js';
 import { applyOcrQuality, LOW_OCR_CONFIDENCE } from '../../capture/ocrQuality.js';
+import { scanMayBeIncomplete } from '../../capture/scanCompleteness.js';
 import type { CameraFailure } from '../../capture/camera.js';
 // Types only: tesseract.js and the page renderer are loaded on first use (see loadOcr, loadRaster).
 import type { OcrImageSource, OcrLang, OcrProgress, OcrResult } from '../../ocr/ocr.js';
@@ -69,10 +70,13 @@ interface PendingItem {
   date: string;
   subject: string;
   isGuidance: boolean;
-  /** From a scan with low OCR confidence: check the date and subject. */
+  /** Read from a scan: the type, date and subject stay "needs your eye" until edited or marked checked. */
+  typeUnverified: boolean;
   dateUnverified: boolean;
   subjectUnverified: boolean;
   ocrLow: boolean;
+  /** The scan returned very little text for a page: part of the page may have been missed. */
+  scanIncomplete: boolean;
   /** Date from photo data (EXIF), offered to the user, never applied on its own. */
   exifDate: string | null;
   dateFromPhoto: boolean;
@@ -91,11 +95,14 @@ interface Review {
   fromPages: boolean;
   pageCount?: number;
   pageNames?: string[];
+  /** The scan returned very little text for at least one page. */
+  incomplete: boolean;
 }
 
 interface PageInfo {
   pageCount?: number;
   pageNames?: string[];
+  incomplete?: boolean;
 }
 
 interface ScanState {
@@ -239,6 +246,7 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
         fromPages: true,
         pageCount: snapshot.length,
         pageNames: snapshot.map(p => p.name),
+        incomplete: scanMayBeIncomplete(result.pages.map(p => p.text)),
       });
     } catch (error) {
       addMessage({ key: isAbort(error) ? 'scanCancelled' : 'scanFailed', kind: isAbort(error) ? 'info' : 'error' });
@@ -262,9 +270,11 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
       date: result.extractedDate ?? '',
       subject: result.extractedSubject ?? '',
       isGuidance: result.isGuidance,
+      typeUnverified: result.typeUnverified,
       dateUnverified: result.dateUnverified,
       subjectUnverified: result.subjectUnverified,
       ocrLow: result.ocrLowConfidence,
+      scanIncomplete: pageInfo.incomplete ?? false,
       exifDate,
       dateFromPhoto: false,
       fromPages,
@@ -299,6 +309,7 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
           exifDate: null,
           fromPages: false,
           pageCount: result.pages > 0 ? result.pages : undefined,
+          incomplete: scanMayBeIncomplete(result.pageTexts),
         });
       }
     } catch (error) {
@@ -385,6 +396,7 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
       pageCount: pending.pageCount,
       pageNames: pending.pageNames,
       guidance: pending.isGuidance,
+      typeUnverified: pending.typeUnverified,
       dateUnverified: pending.dateUnverified,
       subjectUnverified: pending.subjectUnverified,
     });
@@ -580,7 +592,9 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
         <OcrReview
           text={review.text}
           lowConfidence={review.confidence < LOW_OCR_CONFIDENCE}
+          incomplete={review.incomplete}
           labels={{
+            incomplete: c.scanIncompleteNote,
             heading: c.reviewHeading,
             warning: c.reviewWarning,
             label: c.reviewLabel,
@@ -594,6 +608,7 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
             startPending(review.sourceName, review.text, review.confidence, review.exifDate, review.fromPages, {
               pageCount: review.pageCount,
               pageNames: review.pageNames,
+              incomplete: review.incomplete,
             });
             setReview(null);
           }}
@@ -613,12 +628,17 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
               {c.lowScanNote}
             </p>
           )}
+          {pending.scanIncomplete && (
+            <p className={capture.lowNote} role="note" data-scan-incomplete>
+              {c.scanIncompleteNote}
+            </p>
+          )}
           <label htmlFor="pending-type">{t.typeLabel}</label>
           <select
             id="pending-type"
             ref={pendingTypeRef}
             value={pending.suggestedType}
-            onChange={e => setPending({ ...pending, suggestedType: e.target.value })}
+            onChange={e => setPending({ ...pending, suggestedType: e.target.value, typeUnverified: false })}
           >
             {rulePack.rules.map(rule => (
               <option key={rule.id} value={rule.requiredType}>
@@ -626,6 +646,18 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
               </option>
             ))}
           </select>
+          {pending.typeUnverified && (
+            <div>
+              <span className={capture.tag}>{c.unverified}</span>{' '}
+              <button
+                type="button"
+                className={capture.button}
+                onClick={() => setPending({ ...pending, typeUnverified: false })}
+              >
+                {fill(c.markChecked, { field: t.typeLabel })}
+              </button>
+            </div>
+          )}
 
           <label htmlFor="pending-date">{t.dateLabel}</label>
           <input
@@ -640,6 +672,18 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
             <div>
               {pending.dateUnverified && <span className={capture.tag}>{c.unverified}</span>}
               {pending.dateFromPhoto && <span className={capture.tag}>{c.photoDateTag}</span>}
+              {pending.dateUnverified && (
+                <>
+                  {' '}
+                  <button
+                    type="button"
+                    className={capture.button}
+                    onClick={() => setPending({ ...pending, dateUnverified: false })}
+                  >
+                    {fill(c.markChecked, { field: t.dateLabel })}
+                  </button>
+                </>
+              )}
             </div>
           )}
           {pending.exifDate && pending.date !== pending.exifDate && (
@@ -652,7 +696,18 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
             <div className={styles.pendingSubject}>
               <span>{t.subjectLabel}: </span>
               <span>{pending.subject}</span>
-              {pending.subjectUnverified && <span className={capture.tag}>{c.unverified}</span>}
+              {pending.subjectUnverified && (
+                <>
+                  <span className={capture.tag}>{c.unverified}</span>{' '}
+                  <button
+                    type="button"
+                    className={capture.button}
+                    onClick={() => setPending({ ...pending, subjectUnverified: false })}
+                  >
+                    {fill(c.markChecked, { field: t.subjectLabel })}
+                  </button>
+                </>
+              )}
             </div>
           )}
 

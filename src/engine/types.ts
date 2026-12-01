@@ -21,7 +21,7 @@ export interface EvidenceItem {
   /** The user added a document the app flagged as general guidance. */
   guidance?: boolean;
   /** Which values came from a low-confidence scan or from photo data and were not checked. */
-  unverified?: Array<'date' | 'subject'>;
+  unverified?: Array<'date' | 'subject' | 'type'>;
 }
 
 /**

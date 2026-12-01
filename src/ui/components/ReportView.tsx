@@ -52,6 +52,7 @@ export function ReportView({ model, headingRef }: Props) {
     if (d.guidance) out.push(t.guidanceTag);
     if (d.unverified.includes('date')) out.push(t.dateNotChecked);
     if (d.unverified.includes('subject')) out.push(t.subjectNotChecked);
+    if (d.unverified.includes('type')) out.push(t.typeNotChecked);
     return out;
   };
 

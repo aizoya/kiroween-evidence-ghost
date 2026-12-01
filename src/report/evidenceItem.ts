@@ -13,6 +13,8 @@ export interface ConfirmedDocument {
   pageCount?: number;
   pageNames?: string[];
   guidance?: boolean;
+  /** The document type was suggested from scanned text and not checked by the person. */
+  typeUnverified?: boolean;
   dateUnverified?: boolean;
   subjectUnverified?: boolean;
 }
@@ -35,9 +37,12 @@ export function makeEvidenceItem(doc: ConfirmedDocument): EvidenceItem {
   if (doc.pageCount !== undefined && doc.pageCount >= 1) item.pageCount = Math.floor(doc.pageCount);
   if (doc.pageNames && doc.pageNames.length > 1) item.pageNames = [...doc.pageNames];
   if (doc.guidance) item.guidance = true;
-  const unverified: Array<'date' | 'subject'> = [];
+  // Order is fixed (date, subject, type) so older tests and saved files keep their shape; "type"
+  // is only ever added after the other two.
+  const unverified: Array<'date' | 'subject' | 'type'> = [];
   if (doc.dateUnverified || dateWasMissing) unverified.push('date');
   if (doc.subjectUnverified) unverified.push('subject');
+  if (doc.typeUnverified) unverified.push('type');
   if (unverified.length > 0) item.unverified = unverified;
   return item;
 }

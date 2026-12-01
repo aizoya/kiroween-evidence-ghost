@@ -27,11 +27,16 @@ describe('applyOcrQuality', () => {
     expect(r.suggestedType).toBe('proof_of_occupancy');
   });
 
-  it('leaves confidence alone at or above the threshold', () => {
+  it('leaves the confidence alone at or above the threshold, but still flags everything read from a scan', () => {
+    // Task 08: this used to expect the date and subject NOT to be flagged at high confidence. A
+    // confident scan can still be wrong or missing a part (docs/VALIDATION.md), so every value read
+    // from a scan, the type included, needs the person's eye until it is edited or marked checked.
     const r = applyOcrQuality(high, LOW_OCR_CONFIDENCE);
     expect(r.confidence).toBe('high');
-    expect(r.dateUnverified).toBe(false);
-    expect(r.subjectUnverified).toBe(false);
+    expect(r.ocrLowConfidence).toBe(false);
+    expect(r.typeUnverified).toBe(true);
+    expect(r.dateUnverified).toBe(true);
+    expect(r.subjectUnverified).toBe(true);
   });
 
   it('does nothing for text that was not scanned', () => {

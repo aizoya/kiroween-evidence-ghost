@@ -1,0 +1,23 @@
+{
+  "claimType": "fema-individual-assistance",
+  "evidence": [
+    {
+      "type": "proof_of_occupancy",
+      "date": "2026-08-10",
+      "source": "synthetic-utility-bill.pdf",
+      "subject": "SYNTHETIC test person (invented, not a real claim)"
+    },
+    {
+      "type": "proof_of_ownership",
+      "date": "2026-03-05",
+      "source": "synthetic-deed.pdf",
+      "subject": "SYNTHETIC test person (invented, not a real claim)"
+    },
+    {
+      "type": "decision_letter",
+      "date": "2026-10-02",
+      "source": "synthetic-decision-letter.pdf",
+      "subject": "SYNTHETIC test person (invented, not a real claim)"
+    }
+  ]
+}

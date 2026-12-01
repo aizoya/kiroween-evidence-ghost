@@ -692,11 +692,14 @@ try {
       await page.clickButton('Use this text');
       await page.waitFor('!!document.querySelector("#pending-type")', 'pending item', 30000);
       const read = await page.evaluate(`(() => {
-        const tagAfter = el => !!el && [...el.querySelectorAll('span')].some(s => s.textContent.trim() === 'unverified');
+        const tagAfter = el => !!el && [...el.querySelectorAll('span')].some(s => s.textContent.trim() === 'Needs your eye');
         const dateEl = document.querySelector('#pending-date');
+        const typeEl = document.querySelector('#pending-type');
         const label = [...document.querySelectorAll('span')].find(s => s.textContent === 'Subject: ');
         return {
-          type: document.querySelector('#pending-type').value,
+          type: typeEl.value,
+          typeFlag: tagAfter(typeEl.nextElementSibling),
+          incomplete: !!document.querySelector('[data-scan-incomplete]'),
           date: dateEl.value,
           dateFlag: tagAfter(dateEl.nextElementSibling),
           subject: label ? label.nextElementSibling.textContent : '',
@@ -720,8 +723,8 @@ try {
     fields.push(['subject', norm(row.subject) === norm(want.subject), row.subject || '(empty)']);
     row.right = fields.filter(f => f[1]).map(f => f[0]);
     row.wrong = fields.filter(f => !f[1]).map(f => ({ field: f[0], read: f[2] }));
-    row.flagged = [row.dateFlag ? 'date' : null, row.subjectFlag ? 'subject' : null].filter(Boolean);
-    row.silentWrong = row.wrong.filter(w => !row.flagged.includes(w.field) && w.field !== 'type').map(w => w.field);
+    row.flagged = [row.typeFlag ? 'type' : null, row.dateFlag ? 'date' : null, row.subjectFlag ? 'subject' : null].filter(Boolean);
+    row.silentWrong = row.wrong.filter(w => !row.flagged.includes(w.field)).map(w => w.field);
     console.log(`     ${img.id}: right [${row.right}] wrong [${row.wrong.map(w => `${w.field}=${w.read}`)}] flagged [${row.flagged}] ${row.ms ?? '-'} ms`);
     await page.close();
   }

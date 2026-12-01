@@ -1,0 +1,464 @@
+[
+  {
+    "id": "en-clean",
+    "letter": "en",
+    "degradation": "none (baseline)",
+    "size": "1300x900",
+    "ms": 1236,
+    "ocrText": "SAMPLE - invented for the demo. Not a real person, case or letter.\nDecision letter\n\nRe: Sample decision letter\n\nName: Sample Applicant\n\nDate of decision: February 24, 2026\n\nThis invented letter stands in for the letter a person\n\nwould receive. It is used only to test scanning.",
+    "type": "decision_letter",
+    "date": "2026-02-24",
+    "dateFlag": false,
+    "subject": "Sample decision letter",
+    "subjectFlag": false,
+    "lowNote": false,
+    "status": "read",
+    "jsErrors": 0,
+    "right": [
+      "type",
+      "date",
+      "subject"
+    ],
+    "wrong": [],
+    "flagged": [],
+    "silentWrong": []
+  },
+  {
+    "id": "en-rot3",
+    "letter": "en",
+    "degradation": "rotated 3 degrees",
+    "size": "1300x900",
+    "ms": 1012,
+    "ocrText": "SAMPLE - invented for the demo. Not a real person, case or letter.\nDecision letter\n\nRe: Sample decision letter\n\nName: Sample Applicant\n\nDate of decision: February 24, 2026\n\nThis invented letter stands in for the letter a person\n\nwould receive, It is used only to test scanning.",
+    "type": "decision_letter",
+    "date": "2026-02-24",
+    "dateFlag": false,
+    "subject": "Sample decision letter",
+    "subjectFlag": false,
+    "lowNote": false,
+    "status": "read",
+    "jsErrors": 0,
+    "right": [
+      "type",
+      "date",
+      "subject"
+    ],
+    "wrong": [],
+    "flagged": [],
+    "silentWrong": []
+  },
+  {
+    "id": "en-rot8",
+    "letter": "en",
+    "degradation": "rotated 8 degrees",
+    "size": "1300x900",
+    "ms": 1011,
+    "ocrText": "SAMPLE - inventeg for the demo. Not a real Person, Case or letter.\nDecision letter\nRe: Sample decision letter\nName: Sample Applicant\nDate of decision: February 24, 2026\nThis inventeg letter Stands in for the letter g Person\nWould receive, | iS useq Only to test Scanning,",
+    "type": "decision_letter",
+    "date": "2026-02-24",
+    "dateFlag": false,
+    "subject": "Sample decision letter",
+    "subjectFlag": false,
+    "lowNote": false,
+    "status": "read",
+    "jsErrors": 0,
+    "right": [
+      "type",
+      "date",
+      "subject"
+    ],
+    "wrong": [],
+    "flagged": [],
+    "silentWrong": []
+  },
+  {
+    "id": "en-blur",
+    "letter": "en",
+    "degradation": "blur (box, radius 3, three passes)",
+    "size": "1300x900",
+    "ms": 1011,
+    "ocrText": "SAMPLE . vented for the demo Not a reat person case or letter\nOcocmmon letter\n\nRe Sanpete decmon efter\n\nNarne Samgee Appecant\n\nOate of decmmon February 24 2026\n\nThes invented lefter stands in for the iefier s person\n\nwon ad recenve Ms used onty to test scanmwng",
+    "type": "proof_of_occupancy",
+    "date": "2026-02-24",
+    "dateFlag": true,
+    "subject": "",
+    "subjectFlag": false,
+    "lowNote": true,
+    "status": "read",
+    "jsErrors": 0,
+    "right": [
+      "date"
+    ],
+    "wrong": [
+      {
+        "field": "type",
+        "read": "proof_of_occupancy"
+      },
+      {
+        "field": "subject",
+        "read": "(empty)"
+      }
+    ],
+    "flagged": [
+      "date"
+    ],
+    "silentWrong": [
+      "subject"
+    ]
+  },
+  {
+    "id": "en-blur-heavy",
+    "letter": "en",
+    "degradation": "heavy blur (radius 6)",
+    "size": "1300x900",
+    "ms": 1429,
+    "ocrText": "i\n_——\n\nEl\n\n_——\n\nese ew te\nee we em ee\nee me me ree",
+    "type": "proof_of_occupancy",
+    "date": "",
+    "dateFlag": true,
+    "subject": "",
+    "subjectFlag": false,
+    "lowNote": true,
+    "status": "read",
+    "jsErrors": 0,
+    "right": [],
+    "wrong": [
+      {
+        "field": "type",
+        "read": "proof_of_occupancy"
+      },
+      {
+        "field": "date",
+        "read": "(empty)"
+      },
+      {
+        "field": "subject",
+        "read": "(empty)"
+      }
+    ],
+    "flagged": [
+      "date"
+    ],
+    "silentWrong": [
+      "subject"
+    ]
+  },
+  {
+    "id": "en-lowcontrast",
+    "letter": "en",
+    "degradation": "low contrast (grey ink #b0b0b0 on #e6e6e6)",
+    "size": "1300x900",
+    "ms": 1215,
+    "ocrText": "SAMPLE - invented for the demo. Not a real person, case or letter.\nDecision letter\n\nRe: Sample decision letter\n\nName: Sample Applicant\n\nDate of decision: February 24, 2026\n\nThis invented letter stands in for the letter a person\n\nwould receive. It is used only to test scanning.",
+    "type": "decision_letter",
+    "date": "2026-02-24",
+    "dateFlag": false,
+    "subject": "Sample decision letter",
+    "subjectFlag": false,
+    "lowNote": false,
+    "status": "read",
+    "jsErrors": 0,
+    "right": [
+      "type",
+      "date",
+      "subject"
+    ],
+    "wrong": [],
+    "flagged": [],
+    "silentWrong": []
+  },
+  {
+    "id": "en-noise",
+    "letter": "en",
+    "degradation": "noise (grain plus 4% speckle)",
+    "size": "1300x900",
+    "ms": 1625,
+    "ocrText": "- : ‘SAMPLE : invented for ihe demo: Not areal BEFSOR. case or letter - : =\nDesens - — A\nDe Simple decision letter oo ; oe eS\n. Naina: Satnp Applbant Pe ae\n; ‘Date of decision: February 24, 2026 . Cee : a ee :\n“This invented letter stands in for the letter a Gerson : : x : cS : :\n: would receive: Itis used only 6 test seanning.. 2 : : : : Be =",
+    "type": "decision_letter",
+    "date": "2026-02-24",
+    "dateFlag": true,
+    "subject": "",
+    "subjectFlag": false,
+    "lowNote": true,
+    "status": "read",
+    "jsErrors": 0,
+    "right": [
+      "type",
+      "date"
+    ],
+    "wrong": [
+      {
+        "field": "subject",
+        "read": "(empty)"
+      }
+    ],
+    "flagged": [
+      "date"
+    ],
+    "silentWrong": [
+      "subject"
+    ]
+  },
+  {
+    "id": "en-shadow",
+    "letter": "en",
+    "degradation": "shadow gradient across the page",
+    "size": "1300x900",
+    "ms": 609,
+    "ocrText": "Not a real person, case or letter.\n6\n\ne letter a person\nst scanning.",
+    "type": "proof_of_occupancy",
+    "date": "",
+    "dateFlag": false,
+    "subject": "",
+    "subjectFlag": false,
+    "lowNote": false,
+    "status": "read",
+    "jsErrors": 0,
+    "right": [],
+    "wrong": [
+      {
+        "field": "type",
+        "read": "proof_of_occupancy"
+      },
+      {
+        "field": "date",
+        "read": "(empty)"
+      },
+      {
+        "field": "subject",
+        "read": "(empty)"
+      }
+    ],
+    "flagged": [],
+    "silentWrong": [
+      "date",
+      "subject"
+    ]
+  },
+  {
+    "id": "en-small",
+    "letter": "en",
+    "degradation": "low resolution (45% size)",
+    "size": "585x405",
+    "ms": 815,
+    "ocrText": "SAMPLE - invented for the demo. Not a real person, case or letter.\nDecision letter\n\nRe: Sample decision letter\n\nName: Sample Applicant\n\nDate of decision: February 24, 2026\n\nThis invented letter stands in for the letter a person\n\nwould receive. It is used only to test scanning",
+    "type": "decision_letter",
+    "date": "2026-02-24",
+    "dateFlag": false,
+    "subject": "Sample decision letter",
+    "subjectFlag": false,
+    "lowNote": false,
+    "status": "read",
+    "jsErrors": 0,
+    "right": [
+      "type",
+      "date",
+      "subject"
+    ],
+    "wrong": [],
+    "flagged": [],
+    "silentWrong": []
+  },
+  {
+    "id": "en-combo",
+    "letter": "en",
+    "degradation": "rotated 3 degrees + blur + noise + shadow",
+    "size": "1300x900",
+    "ms": 1447,
+    "ocrText": "2S io ae * ws: fay\nee :\n\n- Not\n. :\n— :\nee\nee a ee : 2\nSe ee\nee z : z\nee : : : ;\nee Sue : :\nPc\nee oo\nae : : ;\noe eS :",
+    "type": "proof_of_occupancy",
+    "date": "",
+    "dateFlag": true,
+    "subject": "",
+    "subjectFlag": false,
+    "lowNote": true,
+    "status": "read",
+    "jsErrors": 0,
+    "right": [],
+    "wrong": [
+      {
+        "field": "type",
+        "read": "proof_of_occupancy"
+      },
+      {
+        "field": "date",
+        "read": "(empty)"
+      },
+      {
+        "field": "subject",
+        "read": "(empty)"
+      }
+    ],
+    "flagged": [
+      "date"
+    ],
+    "silentWrong": [
+      "subject"
+    ]
+  },
+  {
+    "id": "uk-clean",
+    "letter": "uk",
+    "degradation": "none (baseline)",
+    "size": "1300x900",
+    "ms": 1215,
+    "ocrText": "ЗРАЗОК - вигадано для демонстрації. Не справжня людина чи лист.\nЛист-рішення\n\nТема: Зразок листа-рішення\n\nЗаявник: Зразок Заявник\n\nДата рішення: 24 лютого 2026\n\nЦей вигаданий лист лише імітує лист, який отримує людина.\n\nЙого використано тільки для перевірки сканування.",
+    "type": "proof_of_occupancy",
+    "date": "2026-02-24",
+    "dateFlag": false,
+    "subject": "Зразок листа-рішення",
+    "subjectFlag": false,
+    "lowNote": false,
+    "status": "read",
+    "jsErrors": 0,
+    "right": [
+      "date",
+      "subject"
+    ],
+    "wrong": [],
+    "flagged": [],
+    "silentWrong": []
+  },
+  {
+    "id": "uk-rot3",
+    "letter": "uk",
+    "degradation": "rotated 3 degrees",
+    "size": "1300x900",
+    "ms": 1215,
+    "ocrText": "ЗРАЗОК - вигадано для демонстрації. Не справжня людина чи лист.\nЛист-рішення\n\nТема: Зразок листа-рішення\n\nЗаявник: Зразок Заявник\n\nДата рішення: 24 лютого 2026\n\nЦей вигаданий лист лише імітує лист, який отримує людина.\n\nЙого використано тільки для перевірки сканування.",
+    "type": "proof_of_occupancy",
+    "date": "2026-02-24",
+    "dateFlag": false,
+    "subject": "Зразок листа-рішення",
+    "subjectFlag": false,
+    "lowNote": false,
+    "status": "read",
+    "jsErrors": 0,
+    "right": [
+      "date",
+      "subject"
+    ],
+    "wrong": [],
+    "flagged": [],
+    "silentWrong": []
+  },
+  {
+    "id": "uk-blur",
+    "letter": "uk",
+    "degradation": "blur (box, radius 3, three passes)",
+    "size": "1300x900",
+    "ms": 1618,
+    "ocrText": "ЗРАЗОЖО вигадяьо для демонстрації Ме спраюнтьою годуй че гак\"\nПк риджеси\n\nТема раю пиктарацюноси\n\nЗмочити\n\nДата рештносю 24 пютого 2026\n\nЦю вик ад ги\" питаю вату го який Орг подана\n\nтого вижоржст во Тьни для перевержи сильсутьньнои",
+    "type": "proof_of_occupancy",
+    "date": "",
+    "dateFlag": true,
+    "subject": "",
+    "subjectFlag": false,
+    "lowNote": true,
+    "status": "read",
+    "jsErrors": 0,
+    "right": [],
+    "wrong": [
+      {
+        "field": "date",
+        "read": "(empty)"
+      },
+      {
+        "field": "subject",
+        "read": "(empty)"
+      }
+    ],
+    "flagged": [
+      "date"
+    ],
+    "silentWrong": [
+      "subject"
+    ]
+  },
+  {
+    "id": "uk-noise",
+    "letter": "uk",
+    "degradation": "noise (grain plus 4% speckle)",
+    "size": "1300x900",
+    "ms": 1821,
+    "ocrText": "З (ЗРАЗОК - витадано для демонстрації. не справжня поінне чи лист 1 -\nопистрішення і У і о о : 1 З - і\n| - Тема: Зразок пистагрішення - : 1 1 - г - -\n1 Заявник: Зразок заявник | б б - о о б г\n1 Дата рішення: 24 лютого 2026 і 1 і 1 . 1\n. Цей вигаданий лист лише імітує лист. який отримує людина. і -\nі Його використано тільки для перевірки сканування, 1 її 0 з",
+    "type": "proof_of_occupancy",
+    "date": "2026-02-24",
+    "dateFlag": true,
+    "subject": "",
+    "subjectFlag": false,
+    "lowNote": true,
+    "status": "read",
+    "jsErrors": 0,
+    "right": [
+      "date"
+    ],
+    "wrong": [
+      {
+        "field": "subject",
+        "read": "(empty)"
+      }
+    ],
+    "flagged": [
+      "date"
+    ],
+    "silentWrong": [
+      "subject"
+    ]
+  },
+  {
+    "id": "uk-lowcontrast",
+    "letter": "uk",
+    "degradation": "low contrast (grey ink #b0b0b0 on #e6e6e6)",
+    "size": "1300x900",
+    "ms": 1210,
+    "ocrText": "ЗРАЗОК - вигадано для демонстрації. Не справжня людина чи лист.\nЛист-рішення\n\nТема: Зразок листа-рішення\n\nЗаявник: Зразок Заявник\n\nДата рішення: 24 лютого 2026\n\nЦей вигаданий лист лише імітує лист, який отримує людина.\n\nЙого використано тільки для перевірки сканування.",
+    "type": "proof_of_occupancy",
+    "date": "2026-02-24",
+    "dateFlag": false,
+    "subject": "Зразок листа-рішення",
+    "subjectFlag": false,
+    "lowNote": false,
+    "status": "read",
+    "jsErrors": 0,
+    "right": [
+      "date",
+      "subject"
+    ],
+    "wrong": [],
+    "flagged": [],
+    "silentWrong": []
+  },
+  {
+    "id": "uk-shadow",
+    "letter": "uk",
+    "degradation": "shadow gradient across the page",
+    "size": "1300x900",
+    "ms": 826,
+    "ocrText": "рації. Не справжня людина чи лист.\nлист, який отримує людина.\nревірки сканування.",
+    "type": "proof_of_occupancy",
+    "date": "",
+    "dateFlag": false,
+    "subject": "",
+    "subjectFlag": false,
+    "lowNote": false,
+    "status": "read",
+    "jsErrors": 0,
+    "right": [],
+    "wrong": [
+      {
+        "field": "date",
+        "read": "(empty)"
+      },
+      {
+        "field": "subject",
+        "read": "(empty)"
+      }
+    ],
+    "flagged": [],
+    "silentWrong": [
+      "date",
+      "subject"
+    ]
+  }
+]

@@ -855,7 +855,7 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
             </div>
           )}
           <Origin field="type" text={originText(pending.typeOrigin)} />
-          {pending.sources && <SourceNote field="type" line={pending.sources.type} from={c.sourceFrom} none={c.sourceNotLocated} />}
+          {pending.sources && pending.typeOrigin !== 'typed' && <SourceNote field="type" line={pending.sources.type} from={c.sourceFrom} none={c.sourceNotLocated} />}
 
           <label htmlFor="pending-date">{t.dateLabel}</label>
           {pending.date === '' && !pending.dateChoices && (
@@ -911,7 +911,7 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
             </button>
           )}
           {pending.date !== '' && <Origin field="date" text={originText(pending.dateFromPhoto ? 'photo' : pending.dateOrigin)} />}
-          {pending.sources && <SourceNote field="date" line={pending.sources.date} from={c.sourceFrom} none={c.sourceNotLocated} />}
+          {pending.sources && pending.dateOrigin !== 'typed' && !pending.dateFromPhoto && <SourceNote field="date" line={pending.sources.date} from={c.sourceFrom} none={c.sourceNotLocated} />}
 
           {(pending.subject || pending.subjectUnverified) && (
             <div className={styles.pendingSubject}>

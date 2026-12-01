@@ -72,7 +72,7 @@ Mark each cell **P** (pass), **F** (fail, add a note), or **N/A**. "Expected" is
 | O5 | Take 3 photos of 3 pages. Reorder them, then read the text. | The text follows the tray order. | | |
 | O6 | Choose `fema_8_tips_page1_scanned.pdf` (scanned PDF). | OCR starts on its own, the text box shows the page text including "appeal". | | |
 | O7 | Choose the real `fema_8_tips_appealing_decision.pdf`. | No OCR progress. The type and date fields appear straight away, with the general guidance notice. | | |
-| O8 | Scan a page once so OCR files are loaded. Turn on airplane mode. Scan again. | The second scan works. (The first scan needs the connection to the app's own server: the OCR files are downloaded then, about 6 MB. There is no offline install yet.) | | |
+| O8 | On a clean browser profile, open the app online and wait for **Ready to work offline**. Turn on airplane mode before any scan. Add a fresh JPEG and open the report. | The scan and the report work offline. (Since the offline install, the first visit downloads the OCR files with the rest of the app, about 11 MB in all; see README "Offline".) | | |
 | O9 | Switch the app to Ukrainian. Check the **Scan language** box. | It says Українська. Change it to English and back. Scanning a printed Ukrainian page returns Ukrainian text with some mistakes. | | |
 | O10 | Add 10 photos from the library and read them all. | Progress moves page by page. The page does not reload or crash. Note the time: ____ | | |
 

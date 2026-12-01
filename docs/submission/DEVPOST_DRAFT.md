@@ -55,7 +55,7 @@ Who wrote what: Kiro's agent wrote the application. A few follow-up commits afte
 
 ### Accomplishments
 - One engine, two very different programs, two languages, with no server and no account.
-- A scan trust layer that doesn't hide failure. 28 of 42 fields matched across 16 generated variants of two invented letters; the other 14 were incorrect or blank. Every scan-derived suggestion is marked "Needs your eye" for review, so none is shown as confirmed until a person checks it, and the correct ones need that check too. `docs/VALIDATION.md` keeps the failures in.
+- A scan trust layer that doesn't hide failure. 28 of 42 fields matched across 16 generated variants of two invented letters; the other 14 were incorrect or blank. Every scan-derived suggestion is marked "Needs your eye" for review, so none is shown as confirmed until a person checks it, and the correct ones need that check too. On 198 phone-like images made by code from 18 pages of real public FEMA and Register of Damage documents, 457 of 506 fields were read right, and no wrong value was shown without that flag. That run changed both the test images and the app, so it does not say how much straightening alone added. `docs/VALIDATION.md` keeps the failures in.
 - Works offline after one visit, checked in headless Chrome with the server stopped.
 
 ### What we learned

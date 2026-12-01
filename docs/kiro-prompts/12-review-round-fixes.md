@@ -1,6 +1,6 @@
-# Task 09: fixes from the external review round (Dec 1, 2026)
+# Task 12: fixes from the external review round (Dec 1, 2026)
 
-Branch: create `claude/09-review-fixes` from `main` (check `git log --oneline -1` first). Supervised mode. No push, no deploy. Commit on the branch at the end.
+Branch: create `claude/12-review-fixes` from `main` (check `git log --oneline -1` first). Supervised mode. No push, no deploy. Commit on the branch at the end.
 
 Four external reviewers (Gemini, Grok, Perplexity, Codex/ChatGPT) scored the entry about 6.4/10 on average. The items below are the app-side fixes they asked for. Do not change rule-pack content, the engine, or the validation harness.
 

@@ -17,6 +17,7 @@ import { GhostGlyph } from './components/GhostGlyph.js';
 import { hasSample } from '../sample/marker.js';
 import { fill } from './i18n/fill.js';
 import { reportSummarySentence } from './reportSummary.js';
+import { readinessSummary } from '../report/readinessSummary.js';
 import { AppealHelper } from './components/AppealHelper.js';
 import { buildReport } from '../report/buildReport.js';
 import { localToday } from '../report/dates.js';
@@ -166,6 +167,12 @@ function AppInner() {
     downloadText(`evidence-ghost-${hasSample(claimFile) ? 'sample-' : ''}${today}.json`, text);
   };
 
+  /** The readiness summary: statuses only, no document text or personal values (Task 11 C7). */
+  const exportSummary = () => {
+    if (!result) return;
+    downloadText(`evidence-ghost-readiness-${today}.json`, readinessSummary(claimFile, activePack, result));
+  };
+
   // --- views and focus -----------------------------------------------------
 
   const workRef = useRef<HTMLElement>(null);
@@ -302,7 +309,11 @@ function AppInner() {
             <button type="button" className={`${shell.button} ${shell.primary}`} onClick={() => window.print()}>
               {t.report.print}
             </button>
+            <button type="button" className={shell.button} onClick={exportSummary}>
+              {t.report.exportSummary}
+            </button>
             <p className={shell.hint}>{t.report.printHint}</p>
+            <p className={shell.hint}>{t.report.exportSummaryHint}</p>
           </div>
           <Announcer message={reportSummaryText} />
           <ReportView model={reportModel} headingRef={reportHeadingRef} />

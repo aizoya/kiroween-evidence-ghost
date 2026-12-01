@@ -204,6 +204,8 @@ export const en = {
     typeNotChecked: 'type not checked',
     documentLineNoDate: '{source}, date not read, subject: {subject}',
     couldNotRead: 'Could not read this scan. Retake it or type the values.',
+    exportSummary: 'Export readiness summary',
+    exportSummaryHint: 'The summary lists the status of each requirement and the rule pack version. It has no file names, dates from your documents, names or numbers.',
     scanAccuracy: 'How well scans are read, as measured: {right} of {total} fields right ({pct}%) on {images} images of {pages} real public pages with phone-like damage, in a desktop browser, not on a phone. Typed values and PDF text are not scans.',
     notAdvice: 'This report is not advice about your case or your rights.',
     unreadableNote: 'Scans that could not be read well: {n}. An item listed as missing may be on one of them. Check those scans before treating anything as missing.',

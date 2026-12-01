@@ -1007,6 +1007,21 @@ describe('scan trust (Task 08)', () => {
     expect(document.querySelector('[data-source="type"] mark')?.textContent?.toLowerCase()).toBe('decision letter');
   });
 
+  it('Codex P2 on PR #11: a date or type the person corrects no longer shows the scanned words of the old value', async () => {
+    const { user } = await scan(ocrResult(`${LETTER}\nDate of decision: February 24, 2026`, 95));
+    await user.click(await screen.findByRole('button', { name: en.capture.useText }));
+    const date = await screen.findByLabelText(en.documentsPanel.dateLabel);
+    expect(document.querySelector('[data-source="date"] mark')?.textContent).toBe('February 24, 2026');
+    fireEvent.change(date, { target: { value: '2026-03-02' } });
+    expect(document.querySelector('[data-source="date"]')).toBeNull();
+    expect(document.querySelector('[data-source="type"] mark')).not.toBeNull();
+    const type = screen.getByLabelText(en.documentsPanel.typeLabel) as HTMLSelectElement;
+    const other = Array.from(type.options).find(o => o.value && o.value !== type.value)!;
+    fireEvent.change(type, { target: { value: other.value } });
+    expect(document.querySelector('[data-source="type"]')).toBeNull();
+    expect(document.querySelector('[data-source="subject"] mark')?.textContent).toBe('Sample decision letter');
+  });
+
   it('Task 10 A: a value that is not in the text says "Source not located", and a text file shows no source lines', async () => {
     const { user } = await scan(ocrResult('Nothing useful on this page at all', 95));
     await user.click(await screen.findByRole('button', { name: en.capture.useText }));

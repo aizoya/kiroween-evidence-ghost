@@ -86,6 +86,9 @@ interface PendingItem {
   sources: ValueSources | null;
   /** Two readings gave these different dates; until the person chooses, the date stays empty. */
   dateChoices?: string[];
+  /** Where the type and the date came from, shown next to each value. */
+  typeOrigin: ValueOrigin;
+  dateOrigin: ValueOrigin;
   /** Date from photo data (EXIF), offered to the user, never applied on its own. */
   exifDate: string | null;
   dateFromPhoto: boolean;
@@ -94,6 +97,17 @@ interface PendingItem {
   /** Pages in the document and the photo names, for the report and the appeal sheet. */
   pageCount?: number;
   pageNames?: string[];
+}
+
+/** Where a value came from: read from a scan or a photo, read from a file's text, set by the person, or the photo's own data. */
+type ValueOrigin = 'scan' | 'file' | 'typed' | 'photo';
+
+function Origin({ field, text }: { field: string; text: string }) {
+  return (
+    <p className={capture.origin} data-origin={field}>
+      {text}
+    </p>
+  );
 }
 
 /** The two dates when two readings of a scan disagree (both found, not equal), otherwise undefined. */
@@ -338,6 +352,8 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
       ocrLow: result.ocrLowConfidence,
       scanIncomplete: pageInfo.incomplete ?? false,
       fromOcr: ocrConfidence !== null,
+      typeOrigin: ocrConfidence !== null ? 'scan' : 'file',
+      dateOrigin: ocrConfidence !== null ? 'scan' : 'file',
       sources:
         ocrConfidence !== null
           ? valueSources(text, {
@@ -485,6 +501,49 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
     onChange({ ...claimFile, evidence: updated });
   };
 
+  // --- "Needs your eye" card, value origins, retake (Task 11) ---------------
+
+  const originText = (o: ValueOrigin): string =>
+    o === 'scan' ? (pending?.ocrLow ? c.originScanLow : c.originScan) : o === 'file' ? c.originFile : o === 'photo' ? c.originPhoto : c.originTyped;
+
+  const scanReason = () => (pending?.ocrLow ? c.eyeLowConfidence : c.eyeFromScan);
+  const eyeRows: Array<{ field: 'type' | 'date' | 'subject'; label: string; reason: string }> = [];
+  if (pending) {
+    if (pending.typeUnverified) eyeRows.push({ field: 'type', label: t.typeLabel, reason: scanReason() });
+    if (pending.date === '') eyeRows.push({ field: 'date', label: t.dateLabel, reason: pending.dateChoices ? c.eyeTwoDates : c.eyeNotRead });
+    else if (pending.dateUnverified) eyeRows.push({ field: 'date', label: t.dateLabel, reason: pending.dateFromPhoto ? c.eyeFromPhotoData : scanReason() });
+    if (pending.subjectUnverified) eyeRows.push({ field: 'subject', label: t.subjectLabel, reason: pending.subject === '' ? c.eyeNotRead : scanReason() });
+  }
+
+  /** Move to the control that fixes a field. The date opens the phone's own date picker where it can. */
+  const focusField = (field: 'type' | 'date' | 'subject') => {
+    if (field === 'type') {
+      pendingTypeRef.current?.focus();
+      return;
+    }
+    const el = document.getElementById(field === 'date' ? 'pending-date' : 'pending-subject-check');
+    if (!el) return;
+    el.focus();
+    if (field === 'date') {
+      try {
+        (el as HTMLInputElement & { showPicker?: () => void }).showPicker?.();
+      } catch {
+        /* not allowed here; the field has focus, which is enough */
+      }
+    }
+  };
+
+  /** Drop what was read and the pages, and open the camera again. */
+  const retake = () => {
+    setReview(null);
+    setPending(null);
+    updatePages(() => []);
+    setLastAdded(null);
+    setCameraNote(null);
+    unlockFeedbackSound();
+    setCameraOpen(true);
+  };
+
   const usePhotoDate = () => {
     if (!pending?.exifDate) return;
     setPending({ ...pending, date: pending.exifDate, dateFromPhoto: true, dateUnverified: true });
@@ -563,7 +622,20 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
         )}
       </div>
       <div aria-live="polite" aria-atomic="true">
-        {lastAdded && pages.some(p => p.id === lastAdded.id) && (
+        {scan && (
+          <p className={`${capture.notice} ${capture.info} ${capture.pageAdded}`} data-capture-status="reading">
+            {c.readingNow}
+          </p>
+        )}
+        {!scan && review && (review.incomplete || review.confidence < LOW_OCR_CONFIDENCE) && (
+          <div className={`${capture.notice} ${capture.error}`} data-capture-status="could-not-read">
+            <p className={capture.choicesText}>{c.couldNotRead}</p>
+            <button type="button" className={capture.button} onClick={retake}>
+              {c.retake}
+            </button>
+          </div>
+        )}
+        {!scan && !review && lastAdded && pages.some(p => p.id === lastAdded.id) && (
           <p className={`${capture.notice} ${capture.info} ${capture.pageAdded}`} data-page-added>
             {urls[lastAdded.id] && <img src={urls[lastAdded.id]} alt="" className={capture.pageAddedThumb} />}
             {fill(c.pageAdded, { n: lastAdded.n })}
@@ -721,16 +793,35 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
             </p>
           )}
           {pending.fromOcr && (pending.scanIncomplete || pending.ocrLow) && (
-            <p className={capture.lowNote} role="note" data-could-not-read>
-              {c.couldNotRead}
-            </p>
+            <div className={capture.lowNote} role="note" data-could-not-read>
+              <p className={capture.choicesText}>{c.couldNotRead}</p>
+              <button type="button" className={capture.button} onClick={retake}>
+                {c.retake}
+              </button>
+            </div>
+          )}
+          {eyeRows.length > 0 && (
+            <section className={capture.eyeCard} aria-labelledby="eye-card-heading" data-eye-card>
+              <h4 id="eye-card-heading" className={capture.eyeHeading}>
+                {c.eyeCardHeading}
+              </h4>
+              <ul className={capture.eyeList}>
+                {eyeRows.map(row => (
+                  <li key={row.field}>
+                    <button type="button" className={`${capture.button} ${capture.eyeRow}`} onClick={() => focusField(row.field)}>
+                      <strong>{row.label}</strong>: {row.reason}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
           )}
           <label htmlFor="pending-type">{t.typeLabel}</label>
           <select
             id="pending-type"
             ref={pendingTypeRef}
             value={pending.suggestedType}
-            onChange={e => setPending({ ...pending, suggestedType: e.target.value, typeUnverified: false })}
+            onChange={e => setPending({ ...pending, suggestedType: e.target.value, typeUnverified: false, typeOrigin: 'typed' })}
           >
             {rulePack.rules.map(rule => (
               <option key={rule.id} value={rule.requiredType}>
@@ -750,6 +841,7 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
               </button>
             </div>
           )}
+          <Origin field="type" text={originText(pending.typeOrigin)} />
           {pending.sources && <SourceNote field="type" line={pending.sources.type} from={c.sourceFrom} none={c.sourceNotLocated} />}
 
           <label htmlFor="pending-date">{t.dateLabel}</label>
@@ -779,7 +871,7 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
             aria-describedby={pending.date === '' ? 'pending-date-hint' : undefined}
             value={pending.date}
             onChange={e =>
-              setPending({ ...pending, date: e.target.value, dateFromPhoto: false, dateUnverified: false })
+              setPending({ ...pending, date: e.target.value, dateFromPhoto: false, dateUnverified: false, dateOrigin: 'typed' })
             }
           />
           {(pending.dateUnverified || pending.dateFromPhoto) && (
@@ -805,6 +897,7 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
               {fill(c.photoDateOffer, { date: pending.exifDate })}
             </button>
           )}
+          {pending.date !== '' && <Origin field="date" text={originText(pending.dateFromPhoto ? 'photo' : pending.dateOrigin)} />}
           {pending.sources && <SourceNote field="date" line={pending.sources.date} from={c.sourceFrom} none={c.sourceNotLocated} />}
 
           {(pending.subject || pending.subjectUnverified) && (
@@ -817,6 +910,7 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
                   <span className={capture.tag}>{c.unverified}</span>{' '}
                   <button
                     type="button"
+                    id="pending-subject-check"
                     className={capture.button}
                     onClick={() => setPending({ ...pending, subjectUnverified: false })}
                   >
@@ -826,6 +920,7 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
               )}
             </div>
           )}
+          {pending.subject !== '' && <Origin field="subject" text={originText(pending.fromOcr ? 'scan' : 'file')} />}
           {pending.sources && <SourceNote field="subject" line={pending.sources.subject} from={c.sourceFrom} none={c.sourceNotLocated} />}
 
           <div className={styles.pendingActions}>

@@ -286,6 +286,39 @@
 .choicesText {
   margin: 0 0 0.5rem;
 }
+/* "Needs your eye" card: one tap per field to fix */
+.eyeCard {
+  margin: 0 0 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 2px solid #ffd479;
+  border-radius: 6px;
+  color: #eceef8;
+  background: #2b2410;
+}
+.eyeHeading {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+  color: #ffd479;
+  background: #2b2410;
+}
+.eyeList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+.eyeRow {
+  width: 100%;
+  text-align: left;
+}
+.origin {
+  margin: -0.5rem 0 0.5rem;
+  font-size: 0.8rem;
+  color: #b9c0dc;
+  background: #1c2547;
+}
 /* The scanned words a value was read from */
 .source {
   margin: -0.4rem 0 0.75rem;

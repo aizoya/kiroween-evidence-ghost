@@ -27,7 +27,7 @@ Rules cite public sources, for example the 60-day appeal window that starts on t
 ## Run it
 ```
 npm install
-npm test          # vitest: unit, property-based, real-PDF and UI tests (1055 passed in 67 files when this line was written; run it for the current number)
+npm test          # vitest: unit, property-based, real-PDF and UI tests (1112 passed in 70 files when this line was written; run it for the current number)
 npm run build
 npm run dev
 npm run smoke:browser   # after a build: checks the built app in a local desktop Chrome (see below)
@@ -50,6 +50,11 @@ The production build registers a small hand-written service worker (`public/sw.j
 - Each rule can carry the date its source was last read. Only the Register of Damage (RD4U) pack has one (2026-11-29). The FEMA pages could not be fetched when this was done, so FEMA shows no date. The report also lists what each pack does not check.
 - The type, date and subject read from any scan or photo (at any confidence) show "Needs your eye" until you edit them or press "Mark as checked", and then in the report and on the appeal sheet. Text read from a PDF's text layer or a typed text file is not flagged.
 - Photos are thresholded (a local contrast step) and straightened when tilted before OCR. PDF pages are not.
+- A date that was not read stays empty ("Could not read the date. Type it.") and, if left empty, is recorded as "date not read": it never shows as the document's date and never starts a window. (Before Task 10 the day the item was added stood in for it.)
+- Each value read from a scan shows the scanned words it came from, marked in the recognised line, or "Source not located". This is the OCR text, not a crop of the photo: the app does not ask the OCR engine for word positions.
+- A scan with too little text or low confidence says "Could not read this scan. Retake it or type the values." on the item and in the report, and the report warns that a missing item may be on such a scan. "No document added" still means nothing was added.
+- A hard photo (confidence under 70) is read a second time without thresholding. If the two readings give different dates, both are offered and the date stays empty until you choose. On the desktop test images this added 0.8 to 2.8 seconds per hard page; on a phone it is not measured.
+- After a photo is added the app says "Page N added" with a thumbnail next to the photo buttons, shows the page count, and clicks and buzzes where the phone allows it. Tested in jsdom and desktop Chrome only; the sound and vibration have not been checked on a real phone.
 - On 18 pages of real public documents in 11 synthetic phone-like variants (198 images), 449 of 506 scored fields were read right (Task 09, `docs/VALIDATION.md`). Low light and a combined bad photo were the worst. The document type is the weakest field (72 of 110), and some misses happen on the clean text too: a FEMA fact sheet page is typed as proof of ownership, and the invasion date in the RD4U form's text is read as the form's date. These are synthetic degradations on a desktop, not phone photos.
 - A page that returns under 100 letters and digits shows "This scan may have missed part of the page". A real page with little text can trigger it.
 - Earlier wording, still true: a date or subject that came from a low-confidence scan or a photo shows "Needs your eye" in the report and on the appeal sheet. It is never shown as confirmed: the summary counts such a requirement as "found but not checked", apart from "found with no problem", and it gets a "?" instead of a tick.
@@ -70,7 +75,7 @@ The production build registers a small hand-written service worker (`public/sw.j
 
 ## What is verified, and what is not
 **Verified locally, on one Mac, with the code in this repository:**
-- `npx tsc --noEmit` is clean and `npm test` passes (1055 tests in 67 files when this section was written, plus 1 skipped helper), including property tests and tests that read the two real FEMA PDFs in `docs/samples/`.
+- `npx tsc --noEmit` is clean and `npm test` passes (1112 tests in 70 files when this section was written, plus 1 skipped helper), including property tests and tests that read the two real FEMA PDFs in `docs/samples/`.
 - `npm run build` works.
 - `npm run smoke:browser` passes 88 checks (six runs, including offline use, a keyboard-only sample story and the scan validation below) against the built app in headless desktop Chrome 158 at 375 px width, with a fake camera device: OCR runs from the app's own files with every other host blocked, a scanned PDF is read, work is saved and restored, the report and appeal sheet print as black on white with every screen control hidden (Chrome's own PDF of each was read back and checked), export writes a valid file, and "delete everything" leaves no saved key.
 

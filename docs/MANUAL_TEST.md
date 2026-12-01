@@ -183,6 +183,15 @@ What is expected for these pages: the FEMA fact sheets are general guidance (the
 
 Record anything that looks wrong, especially a value the app shows without "Needs your eye".
 
+Also check, on the same phone (Task 10):
+
+| ID | Steps | Expected | iPhone Safari | Android Chrome |
+|---|---|---|---|---|
+| R9 | Tap Take photo, capture a page. | "Page 1 added" with a small thumbnail appears next to the photo buttons without scrolling; the page count says "1 page"; a short click is heard (sound on) and a short buzz is felt where the phone vibrates. | | |
+| R10 | Photograph a page that has no date printed on it, read it, add it. | The date box stays empty with "Could not read the date. Type it."; in the documents list and the report the item says "date not read", never today's date. | | |
+| R11 | Read any photo. | Under the type, date and subject, "From the scan:" quotes the words each value came from, or says "Source not located". | | |
+| R12 | Photograph a page in very dim light. | "Could not read this scan. Retake it or type the values." on the item and in the report. If two dates are offered, the date box stays empty until one is chosen. | | |
+
 ## Results
 
 | Field | iPhone | Android |

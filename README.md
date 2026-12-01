@@ -3,6 +3,7 @@
 A local-first, deterministic **evidence-readiness checker**. Drop in the documents for a claim file and it shows what is **missing**, **stale** or **contradictory**, and **what would make the file ready**. Rules live in editable JSON rule packs, each rule tied to a cited public source. Kiroween 2026 entry.
 
 - Live demo: https://ghost.aizoya.com
+- For judges: https://ghost.aizoya.com/judges/ (a 90-second guide; live once this page's branch is merged and deployed)
 - Repo: https://github.com/aizoya/kiroween-evidence-ghost
 - License: Apache-2.0
 
@@ -25,6 +26,7 @@ The demo uses real public documents (`docs/samples/`, source URLs in `docs/rulep
 Rules cite public sources, for example the 60-day appeal window that starts on the **decision letter date** (https://www.fema.gov/print/pdf/node/696902). Supporting documents do not expire; only the decision letter anchors the deadline.
 
 ## Run it
+Needs Node 24 or later. On Node 22, 3 PDF tests fail because pdf.js uses `Promise.try`.
 ```
 npm install
 npm test          # vitest: unit, property-based, real-PDF and UI tests (1112 passed in 70 files when this line was written; run it for the current number)
@@ -84,13 +86,14 @@ The production build registers a small hand-written service worker (`public/sw.j
 - `npm run build` works.
 - `npm run smoke:browser` passes 90 checks (six runs, including offline use, a keyboard-only sample story and the scan validation below) against the built app in headless desktop Chrome 158 at 375 px width, with a fake camera device: OCR runs from the app's own files with every other host blocked, a scanned PDF is read, work is saved and restored, the report and appeal sheet print as black on white with every screen control hidden (Chrome's own PDF of each was read back and checked), export writes a valid file, and "delete everything" leaves no saved key.
 
-- Scan reading was measured on 16 synthetic degraded images of two invented letters (rotation, blur, low contrast, noise, shadow, low resolution). After Task 08, 28 of 42 fields were read right (25 before), 14 were wrong (17 before), and every wrong value carried the "Needs your eye" flag in that run. It still includes failures: blurred and noisy images are read badly, one blurred image gave a date that exists but is wrong, and the preprocessing that fixed the two shadowed images made two other images worse. A scan that returns very little text now says it may be incomplete. Read the tables in [`docs/VALIDATION.md`](docs/VALIDATION.md) before relying on any scan. These are synthetic images in desktop headless Chrome, not real phones and not real claimant documents.
+- Scan reading was measured on 16 synthetic degraded images of two invented letters (rotation, blur, low contrast, noise, shadow, low resolution). After Task 08, 28 of 42 fields matched (25 before); the other 14 were incorrect or blank (17 before). Every scan-derived suggestion is marked "Needs your eye" for review by design, so none of the 14 was shown as confirmed. That is a review prompt, not error detection: the 28 that matched need a check too. It still includes failures: blurred and noisy images are read badly, one blurred image gave a date that exists but is wrong, and the preprocessing that fixed the two shadowed images made two other images worse. A scan that returns very little text now says it may be incomplete. Read the tables in [`docs/VALIDATION.md`](docs/VALIDATION.md) before relying on any scan. These are synthetic images in desktop headless Chrome, not real phones and not real claimant documents.
+
+**Checked on the live site** (https://ghost.aizoya.com, Dec 1, 2026): it serves `main` at commit `2f9064f`, and its service-worker build id `68e742273ead` matches a local build of the same code. That check covered the deployed files, not a full run of the app on the live site. Anything merged after `2f9064f` (such as the judges page) changes the build id, so re-check after each deploy.
 
 **Not verified:**
 - Anything on real phones, real claimant documents, native Ukrainian readers or real users. The validation above does not stand in for them.
 - A real phone: the real camera, iPhone Safari, Android Chrome, HEIC, touch use, the phone's print and "Save as PDF" screens. Steps are in `docs/MANUAL_TEST.md`; the results tables are empty.
 - A real printer.
-- **The live site** (https://ghost.aizoya.com). Nothing in this repository has been checked against it, and the recent changes have not been deployed from here.
 - OCR on real Ukrainian or Spanish documents, and on photos taken in poor light.
 - How long a browser keeps saved work on a phone.
 - Whether any rule pack matches the current official rules, and whether any date shown is legally right.
@@ -103,4 +106,5 @@ Concept selection, global prior-art research, rules review and external reviews 
 - After Kiro's free credits ran out, **Claude (Anthropic) directly authored** a small set of follow-up changes through git commits (each carries a `Co-Authored-By: Claude` trailer): the FEMA decision-letter rule and rule-pack correction and one classifier keyword line (`1315d25`); a CSS fix making the "missing" cards readable and the header wrap on phones (`b654fb2`); a fallback that uses the file name when no subject can be extracted, with one UI test and the drop-zone hint text (`8d433cf`); the `package.json` license and description (`001a74e`); one regression test (`femaDeadline.test.ts`) and documentation. All other code is Kiro-generated.
 - Later changes after `8408a61` (intake fixes, photo capture and OCR, report and save) were written by the Kiro agent (Kiro IDE, model set to "Auto", so the exact model is not recorded) working from the specs in `/.kiro/specs/intake-fixes`, `capture-and-scan` and `report-and-save`, in a supervised mode where commands and file edits needed a person's approval. The git history is the authoritative record.
 - Later rounds (offline install and accessibility, the sample story, required/recommended/conditional rules, trust metadata, the validation harness, review fixes and the visual theme) were also written by the Kiro agent under the same approval mode. Claude wrote the task prompts in `docs/kiro-prompts/` and reviewed the results; Claude's own commits are the ones carrying the trailer above.
+- The judges page (`public/judges/`, served at `/judges/`) and the submission notes in `docs/submission/` (Devpost draft, video script, checklist) were written by Claude, not Kiro. They contain no application code.
 - Kiro agent hooks: two definitions exist in `/.kiro/hooks/` (rule-pack validation and forbidden wording on save). Their commands were run by hand; they have not been seen firing on their own. Details in `docs/KIRO_USE.md`. Not used: MCP servers, custom agents and powers.

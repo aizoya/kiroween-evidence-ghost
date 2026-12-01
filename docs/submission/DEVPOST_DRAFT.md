@@ -31,7 +31,7 @@ Evidence Ghost is a local-first evidence-readiness checker.
 - Confirm the suggested document type and date for each file. Anything read from a scan says "Needs your eye" until you check it.
 - The claim view draws each requirement: present in green, missing as a dashed ghost outline, plus stale and contradictory items, and a "What would make this file ready" list.
 - Print an evidence readiness report that names the public source for each rule, shows when that source was last read where we have that date, and lists what the pack does not check.
-- The appeal helper prints a sheet with your application number on every page and shows an example window calculated from the decision-letter date you enter, with a reminder to confirm the deadline on your notice.
+- The appeal helper prints a page-ID sheet with one stamp line per page you send (application number, disaster number, page X of N) and shows an example window calculated from the decision-letter date you enter, with a reminder to confirm the deadline on your notice.
 - Works offline after one visit, in English and Ukrainian. Work is saved only on the device, with export, import and "delete everything".
 
 It never says anyone qualifies. Its limits are in one Scope note at the end.

@@ -1,7 +1,7 @@
 /**
  * The "Real public documents" section of docs/VALIDATION.md, written from the rows of smoke run 8:
  *   docs/validation-data/real-docs-baseline.json     the app as it was at the start of Task 09
- *   docs/validation-data/real-docs-final.json        the app as shipped in Task 09
+ *   docs/validation-data/real-docs-final.json        the app as shipped (Task 11 build, variants remade after the Codex fix)
  *   docs/validation-data/real-docs-experiments.json  every idea tried on a subset, kept or dropped
  *   docs/validation-data/real-docs-truth.json        the expected values per page
  * Returns an array of markdown lines, or [] when the baseline is missing.
@@ -40,7 +40,9 @@ export function realDocsSection() {
   L.push('');
   L.push('### Totals');
   L.push('');
-  L.push('| | App at the start of Task 09 | App as shipped in Task 09 |');
+  L.push('"Start" is the app at the start of Task 09, measured on the faulty variants (see the correction under "What these real pages show"). "Shipped" is the Task 11 build on the remade variants. The two columns differ in the images as well as the app.');
+  L.push('');
+  L.push('| | App at the start of Task 09 (faulty variants) | App as shipped (Task 11 build, remade variants) |');
   L.push('|---|---|---|');
   const line = (label, g) => L.push(`| ${label} | ${g(b)} | ${g(f)} |`);
   line('Images run', s => `${s.images}`);

@@ -692,10 +692,11 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
             </button>
           )}
 
-          {pending.subject && (
+          {(pending.subject || pending.subjectUnverified) && (
             <div className={styles.pendingSubject}>
               <span>{t.subjectLabel}: </span>
-              <span>{pending.subject}</span>
+              {/* With no subject read, the file name is what gets recorded, so that is what is shown. */}
+              <span>{pending.subject || pending.sourceName}</span>
               {pending.subjectUnverified && (
                 <>
                   <span className={capture.tag}>{c.unverified}</span>{' '}

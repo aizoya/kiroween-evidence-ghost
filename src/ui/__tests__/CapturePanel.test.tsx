@@ -679,6 +679,27 @@ describe('scan trust (Task 08)', () => {
     expect(screen.queryByText(en.capture.unverified)).not.toBeInTheDocument();
   });
 
+  it('regression (Codex P2): when no subject was read, the subject still shows "Needs your eye" and can be marked checked', async () => {
+    // No Re/Subject/Name label, so no subject is extracted and the file name stands in.
+    const noSubject = 'utility bill for primary residence\nDate of letter: 2026-02-24';
+    const { user, onChange } = await scan(ocrResult(noSubject, 97));
+    await user.click(await screen.findByRole('button', { name: en.capture.useText }));
+    await screen.findByLabelText(en.documentsPanel.dateLabel);
+    // all three tags are there, including the subject's
+    expect(screen.getAllByText(en.capture.unverified)).toHaveLength(3);
+    const subjectButton = screen.getByRole('button', { name: `Mark as checked: ${en.documentsPanel.subjectLabel}` });
+    // the value shown is the one that will be recorded: the file name
+    expect(subjectButton.parentElement).toHaveTextContent(`${en.documentsPanel.subjectLabel}: scan.jpg`);
+    await user.click(subjectButton);
+    expect(screen.getAllByText(en.capture.unverified)).toHaveLength(2);
+    await user.click(screen.getByRole('button', { name: `Mark as checked: ${en.documentsPanel.typeLabel}` }));
+    await user.click(screen.getByRole('button', { name: en.documentsPanel.confirmButton }));
+    const item = (onChange.mock.calls[0][0] as ClaimFile).evidence[0];
+    expect(item.subject).toBe('scan.jpg');
+    // subject and type were marked checked; the date was read from the scan and is still unchecked
+    expect(item.unverified).toEqual(['date']);
+  });
+
   it('changing the type clears the type tag', async () => {
     const { user } = await scan(ocrResult(LETTER, 97));
     await user.click(await screen.findByRole('button', { name: en.capture.useText }));

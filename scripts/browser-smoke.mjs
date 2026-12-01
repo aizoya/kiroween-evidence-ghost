@@ -708,6 +708,8 @@ try {
         };
       })()`);
       Object.assign(row, read);
+      // With no subject read, the panel shows the file name that will be recorded. That is "not read".
+      if (row.subject === `${img.id}.png`) row.subject = '';
       row.status = 'read';
     } catch (e) {
       row.status = 'no result';

@@ -17,7 +17,7 @@ const H = 900;
 const FONT = '34px Arial, Helvetica, sans-serif';
 
 /** Small seeded generator (mulberry32). */
-function rng(seed) {
+export function rng(seed) {
   let a = seed >>> 0;
   return () => {
     a = (a + 0x6d2b79f5) >>> 0;
@@ -51,7 +51,7 @@ function pixels(canvas) {
 }
 
 /** Box blur, three passes, which approximates a Gaussian. */
-function blur(canvas, radius) {
+export function blur(canvas, radius) {
   const { ctx, img } = pixels(canvas);
   const { width: w, height: h, data } = img;
   const tmp = new Uint8ClampedArray(data.length);
@@ -80,7 +80,7 @@ function blur(canvas, radius) {
   return canvas;
 }
 
-function noise(canvas, seed, amount = 70, speckle = 0.04) {
+export function noise(canvas, seed, amount = 70, speckle = 0.04) {
   const rand = rng(seed);
   const { ctx, img } = pixels(canvas);
   const d = img.data;
@@ -94,7 +94,7 @@ function noise(canvas, seed, amount = 70, speckle = 0.04) {
 }
 
 /** A dark band that grows from the left edge across the page, like a hand or a lamp shadow. */
-function shadow(canvas) {
+export function shadow(canvas) {
   const { ctx, img } = pixels(canvas);
   const d = img.data;
   const w = canvas.width;
@@ -107,7 +107,7 @@ function shadow(canvas) {
   return canvas;
 }
 
-function scale(canvas, factor) {
+export function scale(canvas, factor) {
   const out = createCanvas(Math.round(canvas.width * factor), Math.round(canvas.height * factor));
   const ctx = out.getContext('2d');
   ctx.drawImage(canvas, 0, 0, out.width, out.height);

@@ -11,13 +11,13 @@ Owner key: **F** = Franklyn, **C** = Claudia (Claude), **G** = Grace (Codex).
 | Public GitHub repo with all source, assets, setup instructions | Public; README has Run it | done |
 | Open-source license visible in the repo's About section | Apache-2.0 detected by GitHub | done |
 | `/.kiro` at repo root and not in `.gitignore` | Present; `.gitignore` does not list it | done |
-| Working app URL | ghost.aizoya.com; production was last seen at `bd914e3`, without PR #8 | F deploys the final candidate; G checks signed out |
+| Working app URL | ghost.aizoya.com serves main `2f9064f` (sw.js build `68e742273ead`, checked signed out Dec 1, 17:20 UTC). Merging this branch adds the judges page and its two images to the offline precache, so the build id will change. Recheck after the merge. | F merges; C/G check signed out |
 | Text description | `DEVPOST_DRAFT.md` | C drafted, F approves |
 | Kiro usage write-up | `docs/KIRO_USE.md` and the draft's "How we built it" | C drafted, F approves |
 | Demo video under 3 min, public on YouTube, running on intended device | Script in `VIDEO_SCRIPT.md` | F records and uploads |
 | Category chosen | Costume Contest | F confirms |
 | Best Startup Project: founder confirmation, LinkedIn, startup website | aizoya.com; LinkedIn needed | F |
-| Exact candidate SHA with clean-checkout `npm ci`, `npm test`, `npm run build` | Pending | C (needs F's OK to install packages), G rechecks |
+| Exact candidate SHA with clean-checkout `npm ci`, `npm test`, `npm run build` | PR #7 head `613bb0f`: tsc 0, vitest 1046/1046, build OK on Node 24 (evidence in PR #7). The final SHA is main after both merges; rerun there. Node 22 fails 3 tests (no `Promise.try`). | F merges; G reruns on final main |
 | Judges page | `public/judges/index.html` on branch `claude/kiroween-judges-page` | F merges and deploys |
 | Submission receipt (Devpost confirmation email) | Not yet | F |
 

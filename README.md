@@ -26,6 +26,7 @@ The demo uses real public documents (`docs/samples/`, source URLs in `docs/rulep
 Rules cite public sources, for example the 60-day appeal window that starts on the **decision letter date** (https://www.fema.gov/print/pdf/node/696902). Supporting documents do not expire; only the decision letter anchors the deadline.
 
 ## Run it
+Needs Node 24 or later. On Node 22, 3 PDF tests fail because pdf.js uses `Promise.try`.
 ```
 npm install
 npm test          # vitest: unit, property-based, real-PDF and UI tests (1042 passed in 65 files when this line was written; run it for the current number)

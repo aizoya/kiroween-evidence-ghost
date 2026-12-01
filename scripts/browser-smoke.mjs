@@ -732,7 +732,7 @@ try {
     await page.close();
   }
   const { writeFileSync: writeJson } = await import('node:fs');
-  writeJson(resolve(root, '.ocr-cache/validation-results.json'), JSON.stringify(rows, null, 2));
+  writeJson(resolve(root, process.env.VALIDATION_OUT ?? '.ocr-cache/validation-results.json'), JSON.stringify(rows, null, 2));
   check('every image went through the app\'s own OCR path and produced a result or a recorded failure', rows.length === images.length && rows.every(r => r.status));
   check('no JavaScript errors while reading the images', rows.every(r => r.jsErrors === 0), rows.filter(r => r.jsErrors).map(r => r.id).join(', '));
   const base = rows.filter(r => /-clean$/.test(r.id));
@@ -748,7 +748,6 @@ try {
   const all = await makeRealDocImages(resolve(root, '.ocr-cache/real-doc-images'));
   const filters = process.env.REAL_FILTER?.split(',');
   const only = process.env.REAL_VARIANTS?.split(',');
-  const experiment = process.env.REAL_EXP; // JSON, for example {"minSide":2200}: overrides src/capture/ocrConfig.ts in the page
   const list = all.filter(i => (!filters || filters.some(f => `${i.page}__${i.variant}`.includes(f))) && (!only || only.includes(i.variant)));
   const outFile = resolve(root, process.env.REAL_OUT ?? '.ocr-cache/real-docs-results.json');
   const norm8 = s => (s ?? '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
@@ -760,9 +759,6 @@ try {
     if (!browser8 || n % 40 === 0) {
       if (browser8) await browser8.close();
       browser8 = await launch();
-      if (experiment) {
-        await browser8.send('Page.addScriptToEvaluateOnNewDocument', { source: `window.__OCR_EXP = ${experiment};` });
-      }
     }
     const row = { page: img.page, variant: img.variant, group: img.group, ocrLang: img.ocrLang, truth: img.truth, textLayerReading: img.textLayerReading };
     try {

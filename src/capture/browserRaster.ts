@@ -59,21 +59,11 @@ async function decode(blob: Blob): Promise<{ source: CanvasImageSource; width: n
 }
 
 /** Draw a tray page rotated clockwise by `rotation`, scaled to at most OCR_MAX_SIDE, as a PNG. */
-export async function renderPageToBlob(
-  page: { blob: Blob; rotation: Rotation },
-  override: { preprocess?: boolean } = {},
-): Promise<Blob> {
+export async function renderPageToBlob(page: { blob: Blob; rotation: Rotation }): Promise<Blob> {
   const config = ocrConfig();
-  const preprocess = override.preprocess ?? config.preprocess;
   const image = await decode(page.blob);
   try {
-    let scaled = fitWithin(image.width, image.height, OCR_MAX_SIDE);
-    // A small image is enlarged so the letters are big enough for the reader (never past OCR_MAX_SIDE).
-    const longSide = Math.max(scaled.width, scaled.height);
-    if (config.minSide > 0 && longSide < config.minSide) {
-      const factor = Math.min(config.minSide, OCR_MAX_SIDE) / longSide;
-      scaled = { width: Math.round(scaled.width * factor), height: Math.round(scaled.height * factor) };
-    }
+    const scaled = fitWithin(image.width, image.height, OCR_MAX_SIDE);
     const t = rotationTransform(scaled.width, scaled.height, page.rotation);
     const canvas = document.createElement('canvas');
     canvas.width = t.width;
@@ -109,7 +99,7 @@ export async function renderPageToBlob(
         target = straight;
       }
     }
-    if (preprocess) {
+    if (config.preprocess) {
       // Local contrast: a shadow across the page must not wipe out the text under it (preprocess.ts).
       const tctx = target.getContext('2d');
       if (!tctx) throw new Error('Canvas is not available');

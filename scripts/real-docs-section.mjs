@@ -114,6 +114,13 @@ export function realDocsSection() {
       L.push('');
     }
   }
+  const letters = maybe('docs/validation-data/task09-letters.json');
+  if (letters) {
+    const right = letters.reduce((n, r) => n + r.right.length, 0);
+    const total = letters.reduce((n, r) => n + r.right.length + r.wrong.length, 0);
+    L.push(`**Task 09 letters line:** the 16 invented-letter images from Task 08, re-run on the final Task 09 build in the release gate: ${right} of ${total} fields right (Task 08: 28 of 42). Raw rows: \`docs/validation-data/task09-letters.json\`.`);
+    L.push('');
+  }
   L.push('### What these real pages show');
   L.push('');
   L.push(...(experiments?.findings ?? []).map(s => `- ${s}`));

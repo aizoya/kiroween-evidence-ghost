@@ -18,8 +18,7 @@ import {
   type PageItem,
 } from '../../capture/pageTray.js';
 import { applyOcrQuality, LOW_OCR_CONFIDENCE } from '../../capture/ocrQuality.js';
-import { betterScan, scanMayBeIncomplete } from '../../capture/scanCompleteness.js';
-import { ocrConfig } from '../../capture/ocrConfig.js';
+import { scanMayBeIncomplete } from '../../capture/scanCompleteness.js';
 import type { CameraFailure } from '../../capture/camera.js';
 // Types only: tesseract.js and the page renderer are loaded on first use (see loadOcr, loadRaster).
 import type { OcrImageSource, OcrLang, OcrProgress, OcrResult } from '../../ocr/ocr.js';
@@ -238,13 +237,7 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
     try {
       const raster = await loadRaster();
       const sources = snapshot.map(page => () => raster.renderPageToBlob(page));
-      let result = await runScan(sources, ocrLang, controller);
-      const config = ocrConfig();
-      if (config.secondPass && result.confidence < LOW_OCR_CONFIDENCE) {
-        // Read once more the other way (thresholded or not) and keep the better read.
-        const again = snapshot.map(page => () => raster.renderPageToBlob(page, { preprocess: !config.preprocess }));
-        result = betterScan(result, await runScan(again, ocrLang, controller));
-      }
+      const result = await runScan(sources, ocrLang, controller);
       setReview({
         text: result.text,
         confidence: result.confidence,

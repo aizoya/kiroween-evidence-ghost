@@ -1,19 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect } from 'vitest';
-import { MIN_PAGE_CHARS, betterScan, countLettersAndDigits, scanMayBeIncomplete } from '../scanCompleteness.js';
-
-describe('betterScan', () => {
-  const read = (text: string, confidence: number) => ({ text, confidence });
-  it('keeps the read with the higher confidence', () => {
-    expect(betterScan(read('aaa', 50), read('bbb', 80)).text).toBe('bbb');
-    expect(betterScan(read('aaa', 80), read('bbb', 50)).text).toBe('aaa');
-  });
-  it('on equal confidence keeps the one with more letters and digits, and the first on a full tie', () => {
-    expect(betterScan(read('ab', 60), read('abcd', 60)).text).toBe('abcd');
-    expect(betterScan(read('abcd', 60), read('ab', 60)).text).toBe('abcd');
-    expect(betterScan(read('ab', 60), read('cd', 60)).text).toBe('ab');
-  });
-});
+import { MIN_PAGE_CHARS, countLettersAndDigits, scanMayBeIncomplete } from '../scanCompleteness.js';
 
 const text = (n: number) => 'a'.repeat(n);
 

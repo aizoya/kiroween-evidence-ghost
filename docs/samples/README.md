@@ -12,6 +12,22 @@ Everything here is real public material (a public document, a public-domain phot
 
 The FEMA documents are not official copies for any purpose. Evidence Ghost does not decide eligibility.
 
+## Added in Task 09 (fetched 2026-12-01 with curl from the official sites)
+These are used only to measure scan reading (`docs/VALIDATION.md`, "Real public documents"). Each is a public page or form from the issuing body. The terms of use were not read in full for every site; none of this is redistributed as an official copy, and the files are kept here for testing only. If a site's terms do not allow that, remove the file.
+
+| File | What it is | Source (exact URL) | Date fetched | Terms note |
+|---|---|---|---|---|
+| `fema_how_to_appeal_631239.pdf` | FEMA page "How to Appeal FEMA's Decision", release date Jan 7, 2022 (FEMA's own print-to-PDF view) | https://www.fema.gov/print/pdf/node/631239 | 2026-12-01 | US federal agency publication, not subject to copyright in the US (17 U.S.C. 105). Third-party content on the live page was not checked. |
+| `fema_print_decision_letter_source_696902.pdf` | FEMA page "How to Appeal a FEMA Decision", release date Jun 20, 2025 (print view; the page the FEMA pack cites for the decision letter rule) | https://www.fema.gov/print/pdf/node/696902 | 2026-12-01 | Same as above. |
+| `fema_six_tips_appealing_684801.pdf` | FEMA fact sheet "Six Tips for Appealing FEMA's Decision", release date Sep 17, 2024 (print view) | https://www.fema.gov/print/pdf/node/684801 | 2026-12-01 | Same as above. |
+| `rd4u_claim_form_a3_1_en.pdf` | Register of Damage for Ukraine, "Claim Form and Rules", category A3.1, English (RD4U-Board(2024)08-Rev1-EN) | link on https://rd4u.coe.int/en/documents ("Claim Form A3.1 Damage or Destruction of Residential Immovable Property"), file under `/documents/358068/424321/` | 2026-12-01 | Council of Europe public document. No licence statement was read; kept for testing only. |
+| `rd4u_claim_form_a3_1_uk.pdf` | The same form in Ukrainian, a translation (RD4U-Board(2024)08-Rev1-UA); it says "official text in English and French" | link on https://rd4u.coe.int/uk/documents, file under `/documents/358068/424503/` | 2026-12-01 | Same as above. |
+| `rd4u_a3_1_faq_page_uk_printed.pdf` | The Ukrainian FAQ page for category A3.1, printed to PDF by headless Chrome (2 pages) | https://rd4u.coe.int/uk/a3.1-damage-or-destruction-of-residential-immovable-property | 2026-12-01 | Public web page of the Register. Same note. |
+
+Checked, not downloaded: the FEMA fact-sheet HTML pages return HTTP 403 to some clients; the `print/pdf` views above downloaded normally with curl. The RD4U `ua` address returned 404; the `uk` address is the working Ukrainian one. Nothing was replaced or invented where a download failed (none failed).
+
+Sizes: 32 KB, 32 KB, 34 KB, 150 KB, 226 KB, 281 KB.
+
 ## Derived copies
 
 These are made by `scripts/make-capture-fixtures.mjs` from `fema_8_tips_appealing_decision.pdf`. They are rasterized copies of page 1 of that real FEMA document, not new documents. They live in `src/capture/__tests__/fixtures/`.

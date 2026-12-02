@@ -367,7 +367,7 @@ footer a{color:var(--text)}
         <tbody>
           <tr><td>Type check, unit, property-based, real-PDF and UI tests pass</td><td class="yes">Verified on the build machine; run <code>npm test</code> for the current count</td></tr>
           <tr><td>Built app works offline after one online visit, in headless desktop Chrome</td><td class="yes">Verified by <code>npm run smoke:browser</code></td></tr>
-          <tr><td>Scan reading on 16 synthetic degraded images</td><td class="yes">Measured: 28 of 42 fields matched across 16 generated variants of two invented letters; 14 were incorrect or blank. Every scan-derived suggestion is marked "Needs your eye" for review (<code>docs/VALIDATION.md</code>)</td></tr>
+          <tr><td>Scan reading on 16 synthetic degraded images</td><td class="yes">Measured on the final build: 29 of 42 fields matched across 16 generated variants of two invented letters; 13 were incorrect or blank (Task 08: 28 of 42). Every scan-derived suggestion is marked "Needs your eye" for review (<code>docs/VALIDATION.md</code>)</td></tr>
           <tr><td>Scan reading on 198 phone-like images of 18 real public pages</td><td class="yes">Measured: 457 of 506 fields right; no wrong value was shown without "Needs your eye". The damage is made by code on a desktop, not real phone photos, and this run changed both the test images and the app, so how much straightening alone added is not separated (<code>docs/VALIDATION.md</code>)</td></tr>
           <tr><td>Real phones, real claimant documents, native Ukrainian review</td><td class="no">Not verified yet</td></tr>
           <tr><td>Rule packs match current official rules</td><td class="no">Not claimed. They are examples with cited public sources</td></tr>

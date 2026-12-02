@@ -13,11 +13,11 @@ Fields marked **[Franklyn]** need something only he can supply or confirm.
   - Startup website: https://aizoya.com
 - **Built with:** kiro, typescript, react, vite, pdf.js, tesseract.js, ajv, json-schema, fast-check, vitest, service-worker, pwa, vercel
 - **Public GitHub repo:** https://github.com/aizoya/kiroween-evidence-ghost (Apache-2.0, `/.kiro` at root)
-- **Working app URL:** https://ghost.aizoya.com (no sign-in, no credentials needed)
-- **Judges page:** https://ghost.aizoya.com/judges/
+- **Working app URL:** https://ghost.aizoya.com/app/ (no sign-in, no credentials needed)
+- **Landing page with the judges guide:** https://ghost.aizoya.com/#judges (https://ghost.aizoya.com/judges/ redirects there)
 - **Demo video (public YouTube, 1:56):** https://www.youtube.com/watch?v=6qv0A_3ac48
 - **Instructions for judges (private field):**
-  > No account needed. Open https://ghost.aizoya.com and press "Try the sample story". Then press "See the check", "Open the report" and "Open the appeal sheet". To try scanning, add any photo or PDF; text is read in your browser and nothing is uploaded. Switch to Ukrainian with the УК button and to the Register of Damage pack with the Rule pack menu. A 90-second guide is at https://ghost.aizoya.com/judges/.
+  > No account needed. Open https://ghost.aizoya.com/app/ and press "Try the sample story". Then press "See the check", "Open the report" and "Open the appeal sheet". To try scanning, add any photo or PDF; text is read in your browser and nothing is uploaded. Switch to Ukrainian with the УК button and to the Register of Damage pack with the Rule pack menu. A 90-second guide is on the landing page at https://ghost.aizoya.com/#judges.
 
 ## Project story
 
@@ -46,7 +46,7 @@ Kiro's agent wrote the application, working from specs in supervised mode, with 
 - **Hooks:** two definitions in `/.kiro/hooks` (rule-pack validation and a forbidden-wording guard). We ran their commands by hand and saw the guard catch a planted word; we have not seen them fire on save, so we don't claim that.
 - **Not used:** MCP servers, custom agents and Kiro powers.
 
-Who wrote what: Kiro's agent wrote the application. A few follow-up commits after Kiro's free credits ran out, plus the judges page and these submission notes, were written by Claude; each such commit carries a `Co-Authored-By: Claude` trailer and the README lists them.
+Who wrote what: Kiro's agent wrote the application. A few follow-up commits after Kiro's free credits ran out, plus the landing page (with its judges section) and these submission notes, were written by Claude; each such commit carries a `Co-Authored-By: Claude` trailer and the README lists them.
 
 ### Challenges we ran into
 - Real documents broke things the tests had missed: "Release Date" matched "lease", printed dates like "Jul 23, 2024" did not parse, and pdf.js failed silently in the browser with no worker configured. Kiro fixed each from the failing output.

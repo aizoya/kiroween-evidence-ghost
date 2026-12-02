@@ -1,4 +1,4 @@
-// Post-build step: lists every file in dist/ and writes the list and a content hash into dist/sw.js.
+// Post-build step: lists every file in the app build (dist/app/) and writes the list and a content hash into its sw.js.
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
@@ -41,7 +41,7 @@ export function buildSw(dist) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const dist = fileURLToPath(new URL('../dist', import.meta.url));
+  const dist = fileURLToPath(new URL('../dist/app', import.meta.url));
   const { buildId, count } = buildSw(dist);
   console.log(`precache: ${count} files, build ${buildId}`);
 }

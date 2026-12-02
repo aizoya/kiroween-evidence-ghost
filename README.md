@@ -2,8 +2,9 @@
 
 A local-first, deterministic **evidence-readiness checker**. Drop in the documents for a claim file and it shows what is **missing**, **stale** or **contradictory**, and **what would make the file ready**. Rules live in editable JSON rule packs, each rule tied to a cited public source. Kiroween 2026 entry.
 
-- Live demo: https://ghost.aizoya.com
-- For judges: https://ghost.aizoya.com/judges/ (a 90-second guide)
+- Landing page: https://ghost.aizoya.com
+- Live app: https://ghost.aizoya.com/app/
+- For judges: https://ghost.aizoya.com/#judges (a 90-second guide; https://ghost.aizoya.com/judges/ redirects there)
 - Demo video (1:56): https://www.youtube.com/watch?v=6qv0A_3ac48
 - Repo: https://github.com/aizoya/kiroween-evidence-ghost
 - License: Apache-2.0
@@ -32,7 +33,7 @@ Needs Node 24 or later. On Node 22, 3 PDF tests fail because pdf.js uses `Promis
 npm install
 npm test          # vitest: unit, property-based, real-PDF and UI tests (1112 passed in 70 files when this line was written; run it for the current number)
 npm run build
-npm run dev
+npm run dev       # the app opens at /app/; the landing page (site/) is plain HTML
 npm run smoke:browser   # after a build: checks the built app in a local desktop Chrome (see below)
 ```
 Manual steps for a real phone and a real printer are in `docs/MANUAL_TEST.md`.
@@ -42,8 +43,18 @@ Manual steps for a real phone and a real printer are in `docs/MANUAL_TEST.md`.
 - Pure engine (`src/engine`), keyword intake (`src/intake`), photo capture and scanning (`src/capture`, `src/ocr`), report, export and appeal helper (`src/report`), save on this device (`src/persist`), rule packs (`src/rulepacks`), UI (`src/ui`).
 - Kiro specs, steering and workflow notes are in `/.kiro` and `/.agents`.
 
+## Landing page
+`https://ghost.aizoya.com/` is a static landing page; the app is at `/app/`.
+- Source: `site/` (one hand-written `index.html`, its images, the AIZOYA logo files, the video poster and `sw.js`). It is not under `public/`, so Vite does not copy it into the app.
+- Build: Vite builds the app into `dist/app/` (`base: '/app/'`), `scripts/precache.mjs` fills in `dist/app/sw.js`, then `scripts/build-site.mjs` copies `site/` to the root of `dist/`.
+- `site/sw.js` is a cleanup worker served at `/sw.js`. Browsers that installed the app when it lived at `/` pick it up on their next visit and it unregisters itself; the `/app/` worker then removes the old cache.
+- `vercel.json` redirects `/app` to `/app/` and `/judges/` to `/#judges`.
+- The demo video id is set on the `.video` element in `site/index.html` (`data-video-id` and the fallback link next to it). Nothing loads from YouTube until someone presses play.
+
+**After the contest:** the judges content is one block between `<!-- CONTEST:START ... -->` and `<!-- CONTEST:END -->`. A few small items elsewhere (the hero's "Kiroween 2026" label and "Judge guide" button, the "For judges" header link, "Kiroween 2026 entry" in the footer) each carry `data-contest` and a `<!-- CONTEST -->` comment just before them. Delete the block and those elements (`grep -n CONTEST site/index.html` finds them all), the CSS marked "contest block", and the two `/judges` redirects in `vercel.json`. The page reads as complete without them.
+
 ## Offline
-The production build registers a small hand-written service worker (`public/sw.js`). After `npm run build`, `scripts/precache.mjs` writes the list of files into it. On the first visit it downloads the whole app (about 11 MB: the app, the OCR program and English, Ukrainian and Spanish language data, and the PDF reader) into a versioned cache. The page says **"Ready to work offline"** only after the worker reports that every one of those files is cached. Until then it says **"Offline use not ready yet"**.
+The production build registers a small hand-written service worker (`public/sw.js`, served at `/app/sw.js` with scope `/app/`). After `npm run build`, `scripts/precache.mjs` writes the list of files into it. On the first visit it downloads the whole app (about 11 MB: the app, the OCR program and English, Ukrainian and Spanish language data, and the PDF reader) into a versioned cache. The page says **"Ready to work offline"** only after the worker reports that every one of those files is cached. Until then it says **"Offline use not ready yet"**.
 **Works offline, once the status says ready:** opening the app, adding PDFs and photos, reading text from PDFs, OCR on scans, the check, the report, the appeal sheet, saving on this device, export and import. Nothing you add ever leaves the device, online or offline.
 **Does not work offline:** the first visit; getting a new version of the app (the old one keeps running until you reload while online); anything the app links to, such as the public FEMA pages in the report's source list. The camera needs a secure page (https or localhost) and a device camera, not the network.
 **Not available at all:** the dev server (`npm run dev`) never registers the worker. Some browsers do not support service workers, and private windows may not keep the cache. The page says so instead of claiming it is ready.
@@ -108,6 +119,6 @@ Concept selection, global prior-art research, rules review and external reviews 
 - After Kiro's free credits ran out, **Claude (Anthropic) directly authored** a small set of follow-up changes through git commits (each carries a `Co-Authored-By: Claude` trailer): the FEMA decision-letter rule and rule-pack correction and one classifier keyword line (`1315d25`); a CSS fix making the "missing" cards readable and the header wrap on phones (`b654fb2`); a fallback that uses the file name when no subject can be extracted, with one UI test and the drop-zone hint text (`8d433cf`); the `package.json` license and description (`001a74e`); one regression test (`femaDeadline.test.ts`) and documentation. All other code is Kiro-generated.
 - Later changes after `8408a61` (intake fixes, photo capture and OCR, report and save) were written by the Kiro agent (Kiro IDE, model set to "Auto", so the exact model is not recorded) working from the specs in `/.kiro/specs/intake-fixes`, `capture-and-scan` and `report-and-save`, in a supervised mode where commands and file edits needed a person's approval. The git history is the authoritative record.
 - Later rounds (offline install and accessibility, the sample story, required/recommended/conditional rules, trust metadata, the validation harness, review fixes and the visual theme) were also written by the Kiro agent under the same approval mode. Claude wrote the task prompts in `docs/kiro-prompts/` and reviewed the results; Claude's own commits are the ones carrying the trailer above.
-- The judges page (`public/judges/`, served at `/judges/`) and the submission notes in `docs/submission/` (Devpost draft, video script, checklist) were written by Claude, not Kiro. They contain no application code.
+- The judges page (first `public/judges/`, now the judges section of the landing page), the landing page itself (`site/`, served at `/`, plus `scripts/build-site.mjs` and the root cleanup worker `site/sw.js`) and the submission notes in `docs/submission/` (Devpost draft, video script, checklist) were written by Claude, not Kiro. They contain no application code. Moving the app to `/app/` was also Claude's change and touched only build and test setup: `vite.config.ts` (`base`, `outDir`), the default path in `scripts/precache.mjs`, the paths in `scripts/browser-smoke.mjs`, `vercel.json` and `package.json`'s build script.
 - One later app fix was also written by Claude, after a Codex review of the judges-page pull request: a date or document type the person changes no longer shows the scanned words of the old value (`78f7e06`, `src/ui/components/DocumentsPanel.tsx` and one UI test).
 - Kiro agent hooks: two definitions exist in `/.kiro/hooks/` (rule-pack validation and forbidden wording on save). Their commands were run by hand; they have not been seen firing on their own. Details in `docs/KIRO_USE.md`. Not used: MCP servers, custom agents and powers.

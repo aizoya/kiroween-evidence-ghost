@@ -38,7 +38,7 @@ function rules(): Rule[] {
 const all = rules();
 
 // Focus rings sit on the page background (white or the light greys) unless the rule is in the dark header.
-const DARK_HEADER_SELECTORS = ['.langButton:focus-visible', '.headerControls select:focus-visible'];
+const DARK_HEADER_SELECTORS = ['.langButton:focus-visible', '.headerControls select:focus-visible', '.homeLink:focus-visible'];
 
 describe('visible focus ring', () => {
   const rings = all.filter(r => /:focus-visible/.test(r.selector) && /outline:\s*\d+px solid (#[0-9a-f]{3,6})/i.test(r.body));

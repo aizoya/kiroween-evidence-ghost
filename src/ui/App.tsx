@@ -248,6 +248,17 @@ function AppInner() {
           <button className={styles.langButton} onClick={toggle}>
             {t.langToggleLabel}
           </button>
+          <a
+            className={styles.homeLink}
+            href="/"
+            onClick={e => {
+              const workIsSaved = saveOn && !saveBlocked && !hasSample(claimFile);
+              if (hasWork && !workIsSaved && !window.confirm(t.homeLeaveConfirm)) e.preventDefault();
+            }}
+          >
+            <span aria-hidden="true">←</span>
+            {t.homeLink}
+          </a>
         </div>
       </header>
 

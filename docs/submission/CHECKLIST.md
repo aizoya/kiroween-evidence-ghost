@@ -18,7 +18,8 @@ Owner key: **F** = Franklyn, **C** = Claudia (Claude), **G** = Grace (Codex).
 | Category chosen | Costume Contest | F confirms |
 | Best Startup Project: founder confirmation, LinkedIn, startup website | aizoya.com; LinkedIn needed | F |
 | Exact candidate SHA with clean-checkout `npm ci`, `npm test`, `npm run build` | PR #7 head `613bb0f`: tsc 0, vitest 1046/1046, build OK on Node 24 (evidence in PR #7). The final SHA is main after both merges; rerun there. Node 22 fails 3 tests (no `Promise.try`). | F merges; G reruns on final main |
-| Judges page | `public/judges/index.html` on branch `claude/kiroween-judges-page` | F merges and deploys |
+| Judges page | Merged earlier as `public/judges/`; now part of the landing page below (`/judges/` redirects to `/#judges`) | done |
+| Landing page | `site/index.html` on branch `claude/landing-page`: landing page at `/`, app moved to `/app/`, judges section in one marked block (`CONTEST:START`/`CONTEST:END`). After the merge and deploy, check signed out: `/`, `/app/`, `/app/sw.js` build id, `/judges/` redirect, and that an old install of the app at `/` drops its root worker. | F merges and deploys; C/G check signed out |
 | Submission receipt (Devpost confirmation email) | Not yet | F |
 
 ## Optional, needs Franklyn's yes (public posts)

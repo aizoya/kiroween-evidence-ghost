@@ -5,7 +5,7 @@
  *   npm run build && node scripts/browser-smoke.mjs
  *   CHROME_PATH="/path/to/chrome" node scripts/browser-smoke.mjs
  *
- * It serves dist/ from a small local server, drives headless Chrome through the DevTools
+ * It serves dist/ from a small local server (the landing page at /, the app at /app/), drives headless Chrome through the DevTools
  * protocol (no dependencies; Node's built-in WebSocket), and checks:
  *   - every request stays on the local server (no CDN)
  *   - a photo and a scanned PDF are read with OCR in the browser
@@ -53,12 +53,17 @@ async function readPdf(bytes) {
 }
 // DIST_DIR points the server at another build, for the before/after screenshots (run 7 only).
 const dist = process.env.DIST_DIR ? resolve(process.env.DIST_DIR) : resolve(root, 'dist');
+// The landing page is at the root of dist/ and the app is at /app/. APP_PATH=/ points the script at an
+// older build that still had the app at the root (for example with DIST_DIR for run 7).
+const APP = process.env.APP_PATH ?? '/app/';
+/** A path inside the app, for example at('/sw.js') is '/app/sw.js'. */
+const at = p => APP.replace(/\/$/, '') + p;
 const CHROME = process.env.CHROME_PATH ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const PNG = resolve(root, 'src/capture/__tests__/fixtures/fema_8_tips_page1.png');
 const SCANNED_PDF = resolve(root, 'src/capture/__tests__/fixtures/fema_8_tips_page1_scanned.pdf');
 const TEXT_PDF = resolve(root, 'docs/samples/fema_8_tips_appealing_decision.pdf');
 
-if (!existsSync(resolve(dist, 'index.html'))) throw new Error('dist/ is missing. Run npm run build first.');
+if (!existsSync(resolve(dist, '.' + at('/index.html')))) throw new Error(`dist${APP}index.html is missing. Run npm run build first.`);
 if (!existsSync(CHROME)) throw new Error(`Chrome not found at ${CHROME}. Set CHROME_PATH.`);
 
 // --- tiny static server -------------------------------------------------------------------
@@ -230,7 +235,7 @@ try {
   // === Run 1: no camera device ===========================================================
   if (RUNS.includes('1')) {
   page = await launch();
-  await page.goto(origin + '/');
+  await page.goto(origin + APP);
 
   // Layout at 375 px.
   const layout = await page.evaluate(`(() => {
@@ -300,7 +305,7 @@ try {
   check('focus moves to the scanned text', warned);
 
   // The server's log covers the page and the OCR web worker.
-  check('the local server delivered the OCR worker, core and English data', ['/tesseract/worker.min.js', '/tesseract/tesseract-core-lstm.wasm.js', '/tessdata/eng.traineddata.gz'].every(p => served.includes(p)), served.filter(p => /tess/.test(p)).join(', '));
+  check('the local server delivered the OCR worker, core and English data', [at('/tesseract/worker.min.js'), at('/tesseract/tesseract-core-lstm.wasm.js'), at('/tessdata/eng.traineddata.gz')].every(p => served.includes(p)), served.filter(p => /tess/.test(p)).join(', '));
   check('no request seen by the page left the local server', external(page.requests).length === 0, external(page.requests).join(', '));
   // Control, run after the check above because it makes one deliberate external request:
   // prove the block is real, so the OCR result means something.
@@ -322,31 +327,31 @@ try {
   check('scanned guidance page shows the guidance notice', guidance);
 
   // Scanned PDF -> OCR.
-  await page.goto(origin + '/');
+  await page.goto(origin + APP);
   await page.chooseFile(SCANNED_PDF);
   const t1 = Date.now();
   await page.waitFor('!!document.querySelector("#review-text")', 'scanned PDF OCR', 180000);
   const pdfText = await page.evaluate('document.querySelector("#review-text").value');
   check('scanned PDF (no text layer) is read with OCR', /appeal/i.test(pdfText), `${Date.now() - t1} ms`);
-  check('scanned PDF: the OCR files came from the local server', ['/tesseract/worker.min.js', '/tessdata/eng.traineddata.gz'].every(p => served.includes(p)), served.filter(p => /tess/.test(p)).join(', '));
+  check('scanned PDF: the OCR files came from the local server', [at('/tesseract/worker.min.js'), at('/tessdata/eng.traineddata.gz')].every(p => served.includes(p)), served.filter(p => /tess/.test(p)).join(', '));
 
   // PDF with a text layer -> no OCR.
-  await page.goto(origin + '/');
+  await page.goto(origin + APP);
   await page.chooseFile(TEXT_PDF);
   await page.waitFor('!!document.querySelector("#pending-type")', 'text-layer PDF');
   check('PDF with a text layer skips OCR (no OCR file was requested)', !served.some(p => /tessdata|tesseract/.test(p)), served.filter(p => /tess/.test(p)).join(', '));
 
   // Ukrainian OCR language loads from local data.
-  await page.goto(origin + '/');
+  await page.goto(origin + APP);
   await page.evaluate(`(() => { const s = document.querySelector('#scan-lang'); const set = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set; set.call(s, 'ukr'); s.dispatchEvent(new Event('change', { bubbles: true })); })()`);
   await page.chooseFile(PNG);
   await page.waitFor(`!!([...document.querySelectorAll('h3')].find(h => /^Pages \\(1\\)/.test(h.textContent)))`, 'tray');
   await page.clickButton('Read text from pages');
   await page.waitFor('!!document.querySelector("#review-text")', 'Ukrainian OCR', 180000);
-  check('Ukrainian language data is served locally, and English data is not loaded', served.includes('/tessdata/ukr.traineddata.gz') && !served.includes('/tessdata/eng.traineddata.gz'), served.filter(p => /tessdata/.test(p)).join(', '));
+  check('Ukrainian language data is served locally, and English data is not loaded', served.includes(at('/tessdata/ukr.traineddata.gz')) && !served.includes(at('/tessdata/eng.traineddata.gz')), served.filter(p => /tessdata/.test(p)).join(', '));
 
   // Camera with no device: fallback line.
-  await page.goto(origin + '/');
+  await page.goto(origin + APP);
   await page.clickButton('Take photo');
   await page.waitFor('!!document.querySelector("section[aria-label=Camera]") === false && /camera/i.test(document.body.textContent) && !!([...document.querySelectorAll("button")].find(b => b.textContent.trim() === "Choose or take a photo"))', 'camera fallback', 15000);
   check('no camera: the one-line explanation and a fallback button appear', true);
@@ -359,7 +364,7 @@ try {
   if (RUNS.includes('2')) {
   page = await launch(['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream']);
   await send0(page);
-  await page.goto(origin + '/');
+  await page.goto(origin + APP);
   // Probe the browser itself first, so a browser problem is told apart from an app problem.
   const probe = await page.evaluate(`navigator.mediaDevices.getUserMedia({ video: true }).then(
     s => { const n = s.getTracks().length; s.getTracks().forEach(t => t.stop()); return 'ok, ' + n + ' track(s)'; },
@@ -408,7 +413,7 @@ try {
     })()`);
   const STATE_KEY = 'evidence-ghost:v1:state';
 
-  await page.goto(origin + '/');
+  await page.goto(origin + APP);
   check('first visit writes nothing to the device', (await page.evaluate(`localStorage.getItem('${STATE_KEY}')`)) === null);
 
   // Add the real FEMA fact sheet (it has a text layer, so no OCR).
@@ -426,7 +431,7 @@ try {
   check('the page says it is saved on this device only', await page.evaluate('document.body.textContent.includes("Saved on this device only")'));
 
   // Reload: restored.
-  await page.goto(origin + '/');
+  await page.goto(origin + APP);
   await page.waitFor('document.body.textContent.includes("Your saved work was restored.")', 'restore');
   check('saved work is restored after a reload', await page.evaluate('document.body.textContent.includes("fema_8_tips_appealing_decision.pdf")'));
 
@@ -531,7 +536,7 @@ try {
   await page.waitFor('document.body.textContent.includes("Everything was deleted from this device.")', 'deleted');
   const left = await page.evaluate(`Object.keys(localStorage).filter(k => k.startsWith('evidence-ghost:')).length`);
   check('delete removes everything the app saved', left === 0, `${left} keys left`);
-  await page.goto(origin + '/');
+  await page.goto(origin + APP);
   check('after a reload there is nothing to restore', await page.evaluate('!document.body.textContent.includes("Your saved work was restored.") && !document.body.textContent.includes("fema_8_tips_appealing_decision.pdf")'));
 
   check('no JavaScript errors in the page (run 3)', page.errors.length === 0, page.errors.slice(0, 3).join(' | '));
@@ -543,7 +548,7 @@ try {
   const own = await startServer();
   try {
     page = await launch([], { serviceWorker: true });
-    await page.goto(own.origin + '/');
+    await page.goto(own.origin + APP);
     const state = () => page.evaluate(`document.querySelector('[data-offline-state]')?.dataset.offlineState ?? 'missing'`);
     check('the page registers a service worker', await page.evaluate(`navigator.serviceWorker.getRegistration().then(r => !!r || navigator.serviceWorker.ready.then(() => true))`));
     await page.waitFor(`document.querySelector('[data-offline-state]')?.dataset.offlineState === 'ready'`, 'ready to work offline', 120000);
@@ -555,18 +560,18 @@ try {
       return { names, urls: keys.map(r => new URL(r.url).pathname) };
     })()`);
     check('there is one versioned cache holding the app, the OCR files and the PDF worker',
-      cacheInfo.names.length === 1 && ['/index.html', '/tesseract/worker.min.js', '/tesseract/tesseract-core-lstm.wasm.js', '/tessdata/eng.traineddata.gz', '/tessdata/ukr.traineddata.gz']
+      cacheInfo.names.length === 1 && [at('/index.html'), at('/tesseract/worker.min.js'), at('/tesseract/tesseract-core-lstm.wasm.js'), at('/tessdata/eng.traineddata.gz'), at('/tessdata/ukr.traineddata.gz')]
         .every(p => cacheInfo.urls.includes(p)) && cacheInfo.urls.some(p => /pdf\.worker/.test(p)),
       `${cacheInfo.names.join(',')}, ${cacheInfo.urls.length} files`);
-    check('the service worker, manifest and icons are served', ['/sw.js', '/manifest.webmanifest', '/icons/icon-192.png'].every(p => served.includes(p)));
+    check('the service worker, manifest and icons are served', [at('/sw.js'), at('/manifest.webmanifest'), at('/icons/icon-192.png')].every(p => served.includes(p)));
 
     // Switch the server off. From here on any request to the network fails.
     own.server.closeAllConnections();
     await new Promise(ok => own.server.close(ok));
-    const networkGone = await fetch(own.origin + '/index.html').then(() => false, () => true);
+    const networkGone = await fetch(own.origin + at('/index.html')).then(() => false, () => true);
     check('the local server is really off', networkGone);
 
-    await page.goto(own.origin + '/');
+    await page.goto(own.origin + APP);
     check('the app opens again with the server off (served by the service worker)',
       await page.evaluate('!!document.querySelector("h2")'));
     await page.waitFor(`document.querySelector('[data-offline-state]')?.dataset.offlineState === 'ready'`, 'ready again offline', 30000);
@@ -624,7 +629,7 @@ try {
   };
   const STATE_KEY = 'evidence-ghost:v1:state';
 
-  await page.goto(origin + '/');
+  await page.goto(origin + APP);
   await page.evaluate('document.body.focus()');
   check('keyboard: Tab reaches "Try the sample story"', await tabTo('Try the sample story'));
   const t0 = Date.now();
@@ -700,7 +705,7 @@ try {
     page = await launch();
     const row = { id: img.id, letter: img.letter, degradation: img.degradation, size: `${img.width}x${img.height}` };
     try {
-      await page.goto(origin + '/');
+      await page.goto(origin + APP);
       await page.evaluate(`(() => { const s = document.querySelector('#scan-lang'); const set = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set; set.call(s, ${JSON.stringify(letter.ocrLang)}); s.dispatchEvent(new Event('change', { bubbles: true })); })()`);
       await page.chooseFile(img.file);
       await page.waitFor(`!!([...document.querySelectorAll('h3')].find(h => /^Pages \\(1\\)/.test(h.textContent)))`, 'page tray', 30000);
@@ -781,7 +786,7 @@ try {
     }
     const row = { page: img.page, variant: img.variant, group: img.group, ocrLang: img.ocrLang, truth: img.truth, textLayerReading: img.textLayerReading };
     try {
-      await browser8.goto(origin + '/');
+      await browser8.goto(origin + APP);
       await browser8.evaluate(`(() => { const s = document.querySelector('#scan-lang'); const set = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set; set.call(s, ${JSON.stringify(img.ocrLang)}); s.dispatchEvent(new Event('change', { bubbles: true })); })()`);
       await browser8.chooseFile(img.file);
       await browser8.waitFor(`!!([...document.querySelectorAll('h3')].find(h => /^Pages \\(1\\)/.test(h.textContent)))`, 'page tray', 30000);
@@ -839,7 +844,7 @@ try {
     console.log(`     wrote docs/screens/${prefix}-${name}.png`);
   };
   await page.send('Emulation.setDeviceMetricsOverride', { width: 1100, height: 900, deviceScaleFactor: 1, mobile: false });
-  await page.goto(origin + '/');
+  await page.goto(origin + APP);
   await shot('empty');
   await page.clickButton('Try the sample story');
   await page.waitFor('document.body.textContent.includes("Sample story: the case is invented.")', 'sample loaded', 60000);

@@ -7,7 +7,7 @@
   "scripts": {
     "test": "vitest run",
     "dev": "vite --host 127.0.0.1",
-    "build": "tsc --noEmit && vite build && node scripts/precache.mjs",
+    "build": "tsc --noEmit && vite build && node scripts/precache.mjs && node scripts/build-site.mjs",
     "preview": "vite preview --host 127.0.0.1",
     "typecheck": "tsc --noEmit",
     "smoke:browser": "node scripts/browser-smoke.mjs"

@@ -14,8 +14,8 @@ Fields marked **[Franklyn]** need something only he can supply or confirm.
 - **Built with:** kiro, typescript, react, vite, pdf.js, tesseract.js, ajv, json-schema, fast-check, vitest, service-worker, pwa, vercel
 - **Public GitHub repo:** https://github.com/aizoya/kiroween-evidence-ghost (Apache-2.0, `/.kiro` at root)
 - **Working app URL:** https://ghost.aizoya.com (no sign-in, no credentials needed)
-- **Judges page:** https://ghost.aizoya.com/judges/ (live only after the judges-page branch is merged and deployed; check it loads before pasting)
-- **Demo video (public YouTube, under 3 min):** **[Franklyn]** link after upload. Script: `docs/submission/VIDEO_SCRIPT.md`.
+- **Judges page:** https://ghost.aizoya.com/judges/
+- **Demo video (public YouTube, 1:56):** https://www.youtube.com/watch?v=6qv0A_3ac48
 - **Instructions for judges (private field):**
   > No account needed. Open https://ghost.aizoya.com and press "Try the sample story". Then press "See the check", "Open the report" and "Open the appeal sheet". To try scanning, add any photo or PDF; text is read in your browser and nothing is uploaded. Switch to Ukrainian with the УК button and to the Register of Damage pack with the Rule pack menu. A 90-second guide is at https://ghost.aizoya.com/judges/.
 

@@ -4,6 +4,7 @@ A local-first, deterministic **evidence-readiness checker**. Drop in the documen
 
 - Live demo: https://ghost.aizoya.com
 - For judges: https://ghost.aizoya.com/judges/ (a 90-second guide)
+- Demo video (1:56): https://www.youtube.com/watch?v=6qv0A_3ac48
 - Repo: https://github.com/aizoya/kiroween-evidence-ghost
 - License: Apache-2.0
 

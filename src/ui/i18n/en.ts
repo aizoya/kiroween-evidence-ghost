@@ -3,6 +3,7 @@ export const en = {
   langToggleLabel: 'УК',
   homeLink: 'Back to the overview',
   homeLeaveConfirm: 'Leave the app? Your work here is not saved on this device, so it will be lost. Use Export file first to keep a copy.',
+  homeLeavePendingConfirm: 'Leave the app? A photo or scan you have not added yet will be lost. Add or remove it first to keep your place.',
   documentsPanel: {
     heading: 'Documents',
     dropHint: 'Drop a photo, PDF or TXT here, or tap to choose a file',

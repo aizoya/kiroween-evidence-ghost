@@ -197,6 +197,8 @@ function AppInner() {
   };
 
   const hasWork = claimFile.evidence.length > 0 || !isEmptyAppeal(appeal);
+  // Photos, scans and items in the Documents panel that are not in the claim file yet. They are never saved.
+  const [docsPending, setDocsPending] = useState(false);
   const sampleOn = hasSample(claimFile);
   // Work that was on screen when the sample started. It comes back when the sample is removed.
   const beforeSample = useRef<{ packId: string; claimFile: ClaimFile; appeal: AppealInfo } | null>(null);
@@ -253,7 +255,8 @@ function AppInner() {
             href="/"
             onClick={e => {
               const workIsSaved = saveOn && !saveBlocked && !hasSample(claimFile);
-              if (hasWork && !workIsSaved && !window.confirm(t.homeLeaveConfirm)) e.preventDefault();
+              const question = hasWork && !workIsSaved ? t.homeLeaveConfirm : docsPending ? t.homeLeavePendingConfirm : null;
+              if (question && !window.confirm(question)) e.preventDefault();
             }}
           >
             <span aria-hidden="true">←</span>
@@ -301,7 +304,13 @@ function AppInner() {
 
       {view === 'work' && (
         <main ref={workRef} tabIndex={-1} aria-label={t.nav.work} className={styles.layout} data-screen-only>
-          <DocumentsPanel key={resetKey} claimFile={claimFile} onChange={setClaimFile} rulePack={activePack} />
+          <DocumentsPanel
+            key={resetKey}
+            claimFile={claimFile}
+            onChange={setClaimFile}
+            rulePack={activePack}
+            onPendingWorkChange={setDocsPending}
+          />
           <GhostView result={result} rulePack={activePack} claim={claimFile} />
           <ReadinessPanel
             conditions={result?.readinessConditions ?? []}

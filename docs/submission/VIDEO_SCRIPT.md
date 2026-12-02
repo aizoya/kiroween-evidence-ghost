@@ -5,7 +5,7 @@ Version 2, Dec 1, after four external reviews. Changes from v1: opens on the gho
 ## How it is produced (no live recording needed)
 - **Screens:** captured from the live app (https://ghost.aizoya.com, build `2f9064f`) in a 500 px wide browser, using only the built-in sample and one invented document (`ownership-tax-receipt-INVENTED.jpg`, marked "SAMPLE - INVENTED DOCUMENT" on its face). No real claimant data.
 - **Kiro evidence:** rendered from the repository's own files (`.kiro/specs/engine/tasks.md`, `.kiro/steering/product.md`, `.agents/tasks/features/review.md`, commit `3ca3fc4`), each labelled with its path.
-- **Narration:** an AI avatar (HeyGen), in three clips of under a minute each, shown in a corner. The end card says the narration is an AI avatar.
+- **Narration:** an AI voice-over (ElevenLabs text to speech) over the app screens, one clip per scene. The end card says the narration is an AI voice.
 - **Assembly:** ffmpeg, 1920x1080, captions burned in.
 - Upload to YouTube as **Public** only after Franklyn's yes.
 
@@ -33,7 +33,7 @@ Version 2, Dec 1, after four external reviews. Changes from v1: opens on the gho
 | `.kiro/steering/product.md` excerpt. | "Steering keeps it on its rules: a cited public source for every rule, and never a claim that anyone qualifies." |
 | `review.md` finding F1, then commit `3ca3fc4`. | "Kiro's feature-pipeline workflow built the intake and interface. Its review loop flagged a hard-coded English label, and its code loop fixed it in both languages." |
 | Hooks and disclosure card. | "Two agent hooks are defined. We ran them by hand, and we don't claim they fire on their own. A few late commits were written by Claude, and the README lists each one." |
-| End card: ghost.aizoya.com, the repo, "Example rules, not official", "Narration: AI avatar (HeyGen)". | "Evidence Ghost. See what's missing before it matters." |
+| End card: ghost.aizoya.com, the repo, "Example rules, not official", "Narration: AI voice (ElevenLabs). Built with Kiro.". | "Evidence Ghost. See what's missing before it matters." |
 
 ## Rules this video must meet
 Under 3 minutes, public on YouTube, shows the project running. Do not show or describe the Kiro hooks as firing automatically. Show only invented numbers.

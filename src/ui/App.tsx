@@ -256,7 +256,7 @@ function AppInner() {
               if (hasWork && !workIsSaved && !window.confirm(t.homeLeaveConfirm)) e.preventDefault();
             }}
           >
-            <span aria-hidden="true">← </span>
+            <span aria-hidden="true">←</span>
             {t.homeLink}
           </a>
         </div>

@@ -1,6 +1,8 @@
 export const uk = {
   appTitle: 'Evidence Ghost',
   langToggleLabel: 'EN',
+  homeLink: 'Назад до огляду',
+  homeLeaveConfirm: 'Вийти з застосунку? Вашу роботу тут не збережено на цьому пристрої, тому її буде втрачено. Щоб зберегти копію, спершу натисніть «Експортувати файл».',
   documentsPanel: {
     heading: 'Документи',
     dropHint: 'Перетягніть фото, PDF або TXT сюди або торкніться, щоб вибрати файл',

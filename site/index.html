@@ -99,6 +99,12 @@ h2{font-size:clamp(26px,3.4vw,38px);line-height:1.15;margin:0 0 12px;letter-spac
 .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
 .card h3{margin:0 0 6px;font-size:17px;line-height:1.3}
 .card p{margin:0;color:var(--muted);font-size:15px}
+a.cardlink{display:flex;flex-direction:column;color:inherit;text-decoration:none;transition:border-color .15s,transform .15s}
+a.cardlink p{flex:1}
+a.cardlink .go{margin-top:14px;font-size:14px;font-weight:600;color:var(--ghost);text-decoration:underline;text-underline-offset:3px}
+a.cardlink:hover,a.cardlink:focus-visible{border-color:var(--ghost);transform:translateY(-2px)}
+a.cardlink:focus-visible{outline:2px solid var(--ghost);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .card .k{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--lantern);margin-bottom:8px;display:block}
 .card .ico{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(169,183,255,.12);color:var(--ghost);margin-bottom:14px}
 .card .ico svg{width:22px;height:22px}
@@ -164,7 +170,7 @@ footer a{color:var(--text)}
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *,*::before,*::after{animation:none!important;transition:none!important}
-  .btn:hover,.video .facade:hover img,.video .facade:hover .play{transform:none}
+  .btn:hover,.video .facade:hover img,.video .facade:hover .play,a.cardlink:hover,a.cardlink:focus-visible{transform:none}
 }
 </style>
 </head>
@@ -331,13 +337,13 @@ footer a{color:var(--text)}
 <section id="criteria" class="alt" aria-labelledby="criteria-title">
   <div class="wrap">
     <h2 id="criteria-title">Against the judging criteria</h2>
-    <p class="sub">Each card points to something you can open and check.</p>
+    <p class="sub">Each card opens something you can check for yourself.</p>
     <div class="grid g5">
-      <div class="card"><span class="k">Potential impact</span><p>One engine, editable JSON rule packs: FEMA Individual Assistance and Ukraine's Register of Damage A3.1 today. A new program is a new pack, not a new app.</p></div>
-      <div class="card"><span class="k">Technical implementation</span><p>Pure, deterministic engine; schema-validated packs; PDF text and OCR in the browser; offline service worker; property-based tests and tests on real FEMA PDFs.</p></div>
-      <div class="card"><span class="k">Design</span><p>Ghost outlines for gaps, a paper-white printable report, keyboard use, accessible labels and live announcements (not yet tried with a screen reader), reduced motion, and a phone-first layout.</p></div>
-      <div class="card"><span class="k">Innovation</span><p>Local-first evidence readiness with cited rules and an honest "Needs your eye" trust layer for anything read from a scan.</p></div>
-      <div class="card"><span class="k">Presentation</span><p>A guided sample story, this page, a short demo video and a README that separates what is verified from what is not.</p></div>
+      <a class="card cardlink" href="https://github.com/aizoya/kiroween-evidence-ghost/blob/main/docs/RULE_PACKS.md" target="_blank" rel="noopener"><span class="k">Potential impact</span><p>One engine, editable JSON rule packs: FEMA Individual Assistance and Ukraine's Register of Damage A3.1 today. A new program is a new pack, not a new app.</p><span class="go">Read the rule pack guide on GitHub <span aria-hidden="true">↗</span><span class="sr"> (opens in a new tab)</span></span></a>
+      <a class="card cardlink" href="https://github.com/aizoya/kiroween-evidence-ghost/blob/main/docs/VALIDATION.md" target="_blank" rel="noopener"><span class="k">Technical implementation</span><p>Pure, deterministic engine; schema-validated packs; PDF text and OCR in the browser; offline service worker; property-based tests and tests on real FEMA PDFs.</p><span class="go">See the scan test results on GitHub <span aria-hidden="true">↗</span><span class="sr"> (opens in a new tab)</span></span></a>
+      <a class="card cardlink" href="/app/"><span class="k">Design</span><p>Ghost outlines for gaps, a paper-white printable report, keyboard use, accessible labels and live announcements (not yet tried with a screen reader), reduced motion, and a phone-first layout.</p><span class="go">Open the app <span aria-hidden="true">→</span></span></a>
+      <a class="card cardlink" href="#ghost"><span class="k">Innovation</span><p>Local-first evidence readiness with cited rules and an honest "Needs your eye" trust layer for anything read from a scan.</p><span class="go">See the ghost layer <span aria-hidden="true">↑</span></span></a>
+      <a class="card cardlink" href="#video"><span class="k">Presentation</span><p>A guided sample story, this page, a short demo video and a README that separates what is verified from what is not.</p><span class="go">Watch the demo <span aria-hidden="true">↑</span></span></a>
     </div>
   </div>
 </section>

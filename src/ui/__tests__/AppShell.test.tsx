@@ -400,3 +400,32 @@ describe('accessibility', () => {
     document.querySelectorAll('[tabindex]').forEach(el => expect(Number(el.getAttribute('tabindex'))).toBeLessThanOrEqual(0));
   });
 });
+
+describe('way back to the overview page', () => {
+  it('links home in English and Ukrainian', async () => {
+    render(<App />);
+    expect(screen.getByRole('link', { name: en.homeLink })).toHaveAttribute('href', '/');
+    await userEvent.click(screen.getByRole('button', { name: en.langToggleLabel }));
+    expect(screen.getByRole('link', { name: uk.homeLink })).toHaveAttribute('href', '/');
+  });
+
+  it('leaves without asking when the work is saved on this device', async () => {
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    const { container } = render(<App />);
+    await addBill(container);
+    const link = screen.getByRole('link', { name: en.homeLink });
+    link.addEventListener('click', e => e.preventDefault(), { once: true }); // jsdom cannot navigate
+    fireEvent.click(link);
+    expect(confirm).not.toHaveBeenCalled();
+  });
+
+  it('asks first when unsaved work would be lost, and stays if the user says no', async () => {
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    const { container } = render(<App />);
+    await userEvent.click(screen.getByRole('checkbox', { name: en.fileBar.saveToggle }));
+    await addBill(container);
+    const stayed = !fireEvent.click(screen.getByRole('link', { name: en.homeLink }));
+    expect(confirm).toHaveBeenCalledWith(en.homeLeaveConfirm);
+    expect(stayed).toBe(true);
+  });
+});

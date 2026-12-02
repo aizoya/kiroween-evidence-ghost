@@ -176,11 +176,17 @@ interface Props {
   claimFile: ClaimFile;
   onChange: (cf: ClaimFile) => void;
   rulePack: RulePack;
+  /**
+   * Called with true while the panel holds work that is not in the claim file yet
+   * (queued photos, a running scan, a pending item or a scan waiting for review),
+   * and with false when it clears or the panel goes away.
+   */
+  onPendingWorkChange?: (pending: boolean) => void;
 }
 
 const isAbort = (error: unknown) => (error as { name?: string } | null)?.name === 'AbortError';
 
-export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
+export function DocumentsPanel({ claimFile, onChange, rulePack, onPendingWorkChange }: Props) {
   const { lang } = useLang();
   const t = i18n[lang].documentsPanel;
   const c = i18n[lang].capture;
@@ -218,6 +224,15 @@ export function DocumentsPanel({ claimFile, onChange, rulePack }: Props) {
 
   // Stop any scan that is still running when the panel goes away.
   useEffect(() => () => activeScan.current?.abort(), []);
+
+  // Tell the app when unadded work is on screen, so leaving can warn first.
+  const hasUnaddedWork = pages.length > 0 || pending !== null || scan !== null || review !== null;
+  const reportPending = useRef(onPendingWorkChange);
+  reportPending.current = onPendingWorkChange;
+  useEffect(() => {
+    reportPending.current?.(hasUnaddedWork);
+  }, [hasUnaddedWork]);
+  useEffect(() => () => reportPending.current?.(false), []);
 
   // After a pending item appears, move focus to its first control.
   const hasPending = pending !== null;

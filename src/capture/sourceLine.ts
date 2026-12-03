@@ -45,12 +45,24 @@ export interface ValueSources {
   subject: SourceLine | null;
 }
 
+export interface ValueSpans {
+  type: { start: number; end: number } | null;
+  date: { start: number; end: number } | null;
+  subject: { start: number; end: number } | null;
+}
+
+/** Where each value read from `text` is written. A value that is empty gets null. */
+export function valueSpans(text: string, read: { type: string; date: string; subject: string }): ValueSpans {
+  return {
+    type: read.type ? locateTypeKeyword(text, read.type) : null,
+    date: read.date ? locateDate(text, read.date) : null,
+    subject: read.subject ? locateValue(text, read.subject) : null,
+  };
+}
+
 /** The source line for each value read from `text`. A value that is empty gets null. */
 export function valueSources(text: string, read: { type: string; date: string; subject: string }): ValueSources {
   const at = (span: { start: number; end: number } | null) => (span ? lineAround(text, span.start, span.end) : null);
-  return {
-    type: read.type ? at(locateTypeKeyword(text, read.type)) : null,
-    date: read.date ? at(locateDate(text, read.date)) : null,
-    subject: read.subject ? at(locateValue(text, read.subject)) : null,
-  };
+  const spans = valueSpans(text, read);
+  return { type: at(spans.type), date: at(spans.date), subject: at(spans.subject) };
 }

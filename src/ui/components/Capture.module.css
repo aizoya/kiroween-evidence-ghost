@@ -357,3 +357,91 @@
     transition: none;
   }
 }
+/* Scan quality: one badge per page or photo, from tesseract's word scores */
+.quality {
+  margin: 0 0 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #5a6aa0;
+  border-radius: 6px;
+  color: #eceef8;
+  background: #151c38;
+}
+.qualityHeading {
+  margin: 0 0 0.5rem;
+  font-size: 0.95rem;
+  color: #eceef8;
+  background: #151c38;
+}
+.qualityList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+.qualityRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.6rem;
+  min-height: 44px;
+  color: #eceef8;
+  background: #151c38;
+}
+.qualityThumb {
+  width: 44px;
+  height: 44px;
+  object-fit: cover;
+  border-radius: 4px;
+  flex: 0 0 auto;
+}
+.qualityLabel {
+  font-weight: 600;
+  color: #eceef8;
+  background: #151c38;
+  overflow-wrap: anywhere;
+}
+.badgeClear,
+.badgeWeak,
+.badgeBlank {
+  display: inline-block;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.badgeClear {
+  color: #0f2a1c;
+  background: #8fe3b4;
+}
+.badgeWeak {
+  color: #2b2410;
+  background: #ffd479;
+}
+.badgeBlank {
+  color: #eceef8;
+  background: #3a4570;
+}
+.qualityScore {
+  font-size: 0.8rem;
+  color: #b9c0dc;
+  background: #151c38;
+}
+.qualityNote {
+  margin: 0.5rem 0 0;
+  font-size: 0.8rem;
+  color: #b9c0dc;
+  background: #151c38;
+}
+/* "Weak read" next to a value read from low-scoring words */
+.tagWeak {
+  display: inline-block;
+  margin-left: 0.5rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #ffffff;
+  background: #8a3b12;
+}

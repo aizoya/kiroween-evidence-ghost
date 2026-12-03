@@ -26,6 +26,11 @@ describe('OCR on the rasterized real FEMA page', () => {
       expect(text).toContain('release date');
       expect(result.pages).toHaveLength(1);
       expect(result.confidence).toBeGreaterThan(LOW_OCR_CONFIDENCE);
+      // Every word comes with its own score, for the scan quality badge and weak values first.
+      const words = result.pages[0].words ?? [];
+      expect(words.length).toBeGreaterThan(20);
+      expect(words.some(word => word.text.toLowerCase().includes('deadline'))).toBe(true);
+      expect(words.every(word => word.confidence >= 0 && word.confidence <= 100)).toBe(true);
     },
     TIMEOUT,
   );

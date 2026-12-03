@@ -2,7 +2,7 @@
  * Text from a file: the PDF text layer when there is one, otherwise OCR.
  * Dependencies are passed in so the same logic runs in the browser and in tests.
  */
-import type { OcrImage, OcrLang, OcrProgress, OcrResult } from '../ocr/ocr.js';
+import type { OcrImage, OcrLang, OcrProgress, OcrResult, OcrWord } from '../ocr/ocr.js';
 
 /** A PDF text layer shorter than this (after trimming) counts as empty. */
 export const MIN_TEXT_LAYER_CHARS = 20;
@@ -24,6 +24,10 @@ export interface ScanResult {
   pages: number;
   /** The text of each scanned page, in order. Empty when the text came from the text layer. */
   pageTexts: string[];
+  /** Mean word score 0..100 of each scanned page, in order. Empty for a text layer. */
+  pageConfidences: number[];
+  /** Every scanned word with its score, all pages in order. Empty for a text layer. */
+  words: OcrWord[];
 }
 
 export function isPdfFile(file: Pick<File, 'name' | 'type'>): boolean {
@@ -37,7 +41,7 @@ export async function extractWithOcrFallback(
 ): Promise<ScanResult> {
   const text = await deps.extractText(file);
   if (!isPdfFile(file) || text.trim().length >= MIN_TEXT_LAYER_CHARS) {
-    return { text, source: 'text-layer', confidence: null, pages: 0, pageTexts: [] };
+    return { text, source: 'text-layer', confidence: null, pages: 0, pageTexts: [], pageConfidences: [], words: [] };
   }
   const images = await deps.rasterize(file);
   const result = await deps.ocr(images, lang);
@@ -47,6 +51,8 @@ export async function extractWithOcrFallback(
     confidence: result.confidence,
     pages: result.pages.length,
     pageTexts: result.pages.map(p => p.text),
+    pageConfidences: result.pages.map(p => p.confidence),
+    words: result.pages.flatMap(p => p.words ?? []),
   };
 }
 

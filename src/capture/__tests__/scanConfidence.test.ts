@@ -34,6 +34,13 @@ describe('the score behind a value', () => {
     expect(valueConfidence([w('Date:24/02/2026', 55)], '24/02/2026')).toBe(55);
   });
 
+  it('matches whole words only, like the type and date are found', () => {
+    const page = [w('Release', 30), w('date:', 90), w('lease', 92), w('11/2/2026', 20), w('1/2/2026', 85)];
+    expect(valueConfidence(page, 'lease')).toBe(92);
+    expect(valueConfidence(page, '1/2/2026')).toBe(85);
+    expect(valueConfidence([w('entitled', 30)], 'title')).toBeNull();
+  });
+
   it('is null when the value is not among the scanned words, or there is nothing to look in', () => {
     expect(valueConfidence(words, 'March 3, 2026')).toBeNull();
     expect(valueConfidence(words, '   ')).toBeNull();

@@ -89,6 +89,19 @@ describe('scan quality badge', () => {
     expect(rows[1].querySelector('img')).not.toBeNull(); // the photo's own thumbnail
   });
 
+  it('a weak page is read out with the text box; a blank page says "No text found", not "retake"', async () => {
+    const ocr = result([{ confidence: 92 }, { confidence: 30 }]);
+    ocr.pages.push({ text: '', confidence: 0, words: [] });
+    await readPhotos(ocr, ['a.jpg', 'b.jpg', 'c.jpg']);
+    const rows = within(quality()).getAllByRole('listitem');
+    expect(rows[2]).toHaveAttribute('data-quality', 'blank');
+    expect(rows[2].textContent).toContain(en.capture.qualityBlank);
+    expect(rows[2].textContent).not.toContain(en.capture.qualityWeakPhoto);
+    const box = screen.getByLabelText(en.capture.reviewLabel);
+    expect(box.getAttribute('aria-describedby')).toBe(rows[1].id);
+    expect(box).toHaveAccessibleDescription(expect.stringContaining(en.capture.qualityWeakPhoto));
+  });
+
   it('says that a clear read can still be wrong', async () => {
     await readPhotos(result([{ confidence: 97 }]));
     expect(within(quality()).getByText(en.capture.qualityNote)).toBeInTheDocument();

@@ -76,6 +76,7 @@ export const uk = {
     qualityClear: 'Чітко прочитано',
     qualityWeakPhoto: 'Слабкий скан, зробіть фото ще раз',
     qualityWeakFile: 'Слабкий скан, спробуйте чіткішу копію',
+    qualityBlank: 'На цій сторінці текст не знайдено',
     qualityScore: 'оцінка читання {pct}%',
     originScan: 'Прочитано зі скану',
     originScanLow: 'Прочитано зі скану, низька впевненість',

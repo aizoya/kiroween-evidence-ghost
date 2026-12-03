@@ -403,7 +403,8 @@
   overflow-wrap: anywhere;
 }
 .badgeClear,
-.badgeWeak {
+.badgeWeak,
+.badgeBlank {
   display: inline-block;
   padding: 0.15rem 0.6rem;
   border-radius: 999px;
@@ -417,6 +418,10 @@
 .badgeWeak {
   color: #2b2410;
   background: #ffd479;
+}
+.badgeBlank {
+  color: #eceef8;
+  background: #3a4570;
 }
 .qualityScore {
   font-size: 0.8rem;

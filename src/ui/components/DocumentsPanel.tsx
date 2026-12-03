@@ -167,6 +167,8 @@ interface Review {
   dateChoices?: string[];
   /** Mean word score of each page, in order, for the scan quality badges. */
   pageScores: number[];
+  /** Pages that gave no text at all: no score to judge, so no "weak" badge. */
+  pageBlank?: boolean[];
   /** The tray page behind each score, when the pages were photos. */
   pageIds?: string[];
   /** Every scanned word with its score, to find which values were read from weak words. */
@@ -363,6 +365,7 @@ export function DocumentsPanel({ claimFile, onChange, rulePack, onPendingWorkCha
         incomplete: scanMayBeIncomplete(result.pages.map(p => p.text)),
         dateChoices,
         pageScores: result.pages.map(p => p.confidence),
+        pageBlank: result.pages.map(p => p.text.trim() === ''),
         pageIds: snapshot.map(p => p.id),
         words: result.pages.flatMap(p => p.words ?? []),
       });
@@ -450,6 +453,7 @@ export function DocumentsPanel({ claimFile, onChange, rulePack, onPendingWorkCha
           pageCount: result.pages > 0 ? result.pages : undefined,
           incomplete: scanMayBeIncomplete(result.pageTexts),
           pageScores: result.pageConfidences,
+          pageBlank: result.pageTexts.map(text => text.trim() === ''),
           words: result.words,
         });
       }
@@ -599,14 +603,16 @@ export function DocumentsPanel({ claimFile, onChange, rulePack, onPendingWorkCha
   /** One badge per scanned page or photo: "Clear read" or "Weak scan, retake the photo". */
   const qualityRows: QualityRow[] = review
     ? review.pageScores.map((score, i) => {
-        const weak = scanQuality(score) === 'weak';
+        const blank = review.pageBlank?.[i] ?? false;
+        const weak = !blank && scanQuality(score) === 'weak';
         const id = review.pageIds?.[i];
         return {
           key: id ?? `page-${i}`,
           label: fill(c.qualityPage, { n: i + 1 }),
-          badge: weak ? (review.fromPages ? c.qualityWeakPhoto : c.qualityWeakFile) : c.qualityClear,
+          badge: blank ? c.qualityBlank : weak ? (review.fromPages ? c.qualityWeakPhoto : c.qualityWeakFile) : c.qualityClear,
           weak,
-          score: fill(c.qualityScore, { pct: scorePercent(score) }),
+          blank,
+          score: blank ? '' : fill(c.qualityScore, { pct: scorePercent(score) }),
           thumb: id ? urls[id] : undefined,
         };
       })

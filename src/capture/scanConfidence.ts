@@ -41,11 +41,18 @@ export function valueConfidence(words: readonly OcrWord[], value: string): numbe
     line += word.text.toLowerCase();
     spans.push({ start, end: line.length, confidence: word.confidence });
   }
-  const at = line.indexOf(needle);
-  if (at === -1) return null;
-  const end = at + needle.length;
-  const touched = spans.filter(s => s.start < end && s.end > at);
-  return touched.length > 0 ? Math.min(...touched.map(s => s.confidence)) : null;
+  // Whole words only, as the type and date are found: "lease" must not take the score of
+  // "release", nor "1/2/2026" the score of "11/2/2026". Punctuation counts as a word edge.
+  const isWordChar = (ch: string | undefined) => ch !== undefined && /[\p{L}\p{N}]/u.test(ch);
+  for (let at = line.indexOf(needle); at !== -1; at = line.indexOf(needle, at + 1)) {
+    const end = at + needle.length;
+    const startsWord = !(isWordChar(line[at - 1]) && isWordChar(line[at]));
+    const endsWord = !(isWordChar(line[end - 1]) && isWordChar(line[end]));
+    if (!startsWord || !endsWord) continue;
+    const touched = spans.filter(s => s.start < end && s.end > at);
+    return touched.length > 0 ? Math.min(...touched.map(s => s.confidence)) : null;
+  }
+  return null;
 }
 
 /** True when a value was found among the scanned words and its score is below LOW_OCR_CONFIDENCE. */

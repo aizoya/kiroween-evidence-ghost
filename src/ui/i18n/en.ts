@@ -76,6 +76,7 @@ export const en = {
     qualityClear: 'Clear read',
     qualityWeakPhoto: 'Weak scan, retake the photo',
     qualityWeakFile: 'Weak scan, try a clearer copy',
+    qualityBlank: 'No text found on this page',
     qualityScore: 'read score {pct}%',
     originScan: 'Read from scan',
     originScanLow: 'Read from scan, low confidence',

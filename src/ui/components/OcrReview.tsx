@@ -25,6 +25,8 @@ export interface QualityRow {
   /** "Clear read" or "Weak scan, retake the photo". */
   badge: string;
   weak: boolean;
+  /** The page gave no text at all ("No text found"), so it has no score. */
+  blank?: boolean;
   /** "read score 92%". */
   score: string;
   /** Thumbnail of the photo, when there is one. */
@@ -48,6 +50,8 @@ interface Props {
 /** The scanned text, editable, shown before any rule runs. */
 export function OcrReview({ text, lowConfidence, incomplete = false, quality = [], labels, onChange, onUse, onDiscard }: Props) {
   const areaRef = useRef<HTMLTextAreaElement>(null);
+  // Focus lands on the text, past the badges, so a weak page is also read out with the text box.
+  const weakIds = quality.filter(row => row.weak).map(row => `quality-${row.key}`);
 
   // Move focus to the text so keyboard and screen reader users land on it.
   useEffect(() => {
@@ -72,14 +76,19 @@ export function OcrReview({ text, lowConfidence, incomplete = false, quality = [
           </h4>
           <ul className={styles.qualityList}>
             {quality.map(row => (
-              <li key={row.key} className={styles.qualityRow} data-quality={row.weak ? 'weak' : 'clear'}>
+              <li
+                key={row.key}
+                id={`quality-${row.key}`}
+                className={styles.qualityRow}
+                data-quality={row.blank ? 'blank' : row.weak ? 'weak' : 'clear'}
+              >
                 {row.thumb && <img src={row.thumb} alt="" className={styles.qualityThumb} />}
                 <span className={styles.qualityLabel}>{row.label}</span>
-                <span className={row.weak ? styles.badgeWeak : styles.badgeClear}>
-                  <span aria-hidden="true">{row.weak ? '◐ ' : '● '}</span>
+                <span className={row.blank ? styles.badgeBlank : row.weak ? styles.badgeWeak : styles.badgeClear}>
+                  <span aria-hidden="true">{row.blank ? '○ ' : row.weak ? '◐ ' : '● '}</span>
                   {row.badge}
                 </span>
-                <span className={styles.qualityScore}>{row.score}</span>
+                {row.score && <span className={styles.qualityScore}>{row.score}</span>}
               </li>
             ))}
           </ul>
@@ -103,6 +112,7 @@ export function OcrReview({ text, lowConfidence, incomplete = false, quality = [
       <textarea
         id="review-text"
         ref={areaRef}
+        aria-describedby={weakIds.length > 0 ? weakIds.join(' ') : undefined}
         className={styles.reviewText}
         value={text}
         rows={10}

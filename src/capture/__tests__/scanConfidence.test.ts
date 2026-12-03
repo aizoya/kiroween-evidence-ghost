@@ -39,6 +39,13 @@ describe('the score behind a value', () => {
     expect(valueConfidence(page, 'lease')).toBe(92);
     expect(valueConfidence(page, '1/2/2026')).toBe(85);
     expect(valueConfidence([w('entitled', 30)], 'title')).toBeNull();
+    expect(valueConfidence([w('1/2/20261', 30)], '1/2/2026')).toBeNull();
+  });
+
+  it('scores a keyword read from the start of a longer word by that word', () => {
+    expect(valueConfidence([w('8', 90), w('Tips', 91), w('for', 93), w('Appealing', 44)], 'Appeal')).toBe(44);
+    // A whole-word match still wins over the start of a longer word.
+    expect(valueConfidence([w('Appealing', 44), w('appeal', 88)], 'Appeal')).toBe(88);
   });
 
   it('is null when the value is not among the scanned words, or there is nothing to look in', () => {

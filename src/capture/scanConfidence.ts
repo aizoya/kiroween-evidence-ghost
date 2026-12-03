@@ -41,17 +41,26 @@ export function valueConfidence(words: readonly OcrWord[], value: string): numbe
     line += word.text.toLowerCase();
     spans.push({ start, end: line.length, confidence: word.confidence });
   }
-  // Whole words only, as the type and date are found: "lease" must not take the score of
+  // Whole words first, as the type and date are found: "lease" must not take the score of
   // "release", nor "1/2/2026" the score of "11/2/2026". Punctuation counts as a word edge.
+  // A keyword found as the start of a longer word ("Appeal" in "Appealing") is read from that
+  // word, so it takes that word's score when no whole-word match exists. Numbers never do.
   const isWordChar = (ch: string | undefined) => ch !== undefined && /[\p{L}\p{N}]/u.test(ch);
+  const isLetter = (ch: string | undefined) => ch !== undefined && /\p{L}/u.test(ch);
+  const scoreAt = (at: number, end: number) => {
+    const touched = spans.filter(s => s.start < end && s.end > at);
+    return touched.length > 0 ? Math.min(...touched.map(s => s.confidence)) : null;
+  };
+  let prefixHit: number | null = null;
   for (let at = line.indexOf(needle); at !== -1; at = line.indexOf(needle, at + 1)) {
     const end = at + needle.length;
     const startsWord = !(isWordChar(line[at - 1]) && isWordChar(line[at]));
     const endsWord = !(isWordChar(line[end - 1]) && isWordChar(line[end]));
-    if (!startsWord || !endsWord) continue;
-    const touched = spans.filter(s => s.start < end && s.end > at);
-    return touched.length > 0 ? Math.min(...touched.map(s => s.confidence)) : null;
+    if (!startsWord) continue;
+    if (endsWord) return scoreAt(at, end);
+    if (prefixHit === null && isLetter(line[end - 1]) && isLetter(line[end])) prefixHit = at;
   }
+  if (prefixHit !== null) return scoreAt(prefixHit, prefixHit + needle.length);
   return null;
 }
 

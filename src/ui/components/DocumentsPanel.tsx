@@ -194,7 +194,7 @@ interface Props {
   rulePack: RulePack;
   /**
    * Called with true while the panel holds work that is not in the claim file yet
-   * (queued photos, a running scan, a pending item or a scan waiting for review),
+   * (a file still being read, queued photos, a running scan, a pending item or a scan waiting for review),
    * and with false when it clears or the panel goes away.
    */
   onPendingWorkChange?: (pending: boolean) => void;
@@ -224,6 +224,9 @@ export function DocumentsPanel({ claimFile, onChange, rulePack, onPendingWorkCha
   const [langChoice, setLangChoice] = useState<OcrLang | null>(null);
   const [scan, setScan] = useState<ScanState | null>(null);
   const [review, setReview] = useState<Review | null>(null);
+  // Files still being checked or read (a PDF's text, a photo's date), before any scan starts or a
+  // pending item appears. Counted, so two drops at once both have to finish.
+  const [intakeRunning, setIntakeRunning] = useState(0);
 
   // The ref is the source of truth for the tray: every change goes through updatePages, so
   // several files added in one batch always see the current count (the 30-page limit).
@@ -242,7 +245,8 @@ export function DocumentsPanel({ claimFile, onChange, rulePack, onPendingWorkCha
   useEffect(() => () => activeScan.current?.abort(), []);
 
   // Tell the app when unadded work is on screen, so leaving can warn first.
-  const hasUnaddedWork = pages.length > 0 || pending !== null || scan !== null || review !== null;
+  const hasUnaddedWork =
+    pages.length > 0 || pending !== null || scan !== null || review !== null || intakeRunning > 0;
   const reportPending = useRef(onPendingWorkChange);
   reportPending.current = onPendingWorkChange;
   useEffect(() => {
@@ -472,6 +476,15 @@ export function DocumentsPanel({ claimFile, onChange, rulePack, onPendingWorkCha
 
   const intake = async (files: File[]) => {
     setMessages([]);
+    setIntakeRunning(n => n + 1);
+    try {
+      await intakeFiles(files);
+    } finally {
+      setIntakeRunning(n => n - 1);
+    }
+  };
+
+  const intakeFiles = async (files: File[]) => {
     let documentTaken = false;
     for (const file of files) {
       const verdict = await validateFile(file);

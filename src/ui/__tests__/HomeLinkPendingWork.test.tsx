@@ -91,4 +91,58 @@ describe('overview link with pending document work', () => {
     expect(clickHome()).toBe(false);
     expect(confirm).not.toHaveBeenCalled();
   });
+
+  // Handoff Dec 2: the first moments of a PDF or text file, before any scan or pending item.
+  const deferred = () => {
+    let resolve!: (text: string) => void;
+    let reject!: (error: Error) => void;
+    const promise = new Promise<string>((res, rej) => { resolve = res; reject = rej; });
+    return { promise, resolve, reject };
+  };
+  const waitForExtractCall = () => vi.waitFor(() => expect(extractText).toHaveBeenCalledTimes(1));
+
+  it('asks while a fictional PDF is still being read, before any scan or pending item', async () => {
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    const reading = deferred();
+    vi.mocked(extractText).mockReturnValue(reading.promise);
+    const { container } = render(<App />);
+    fireEvent.change(panelInput(container), {
+      target: { files: [new File(['%PDF-1.4 fictional'], 'fictional-deed.pdf', { type: 'application/pdf' })] },
+    });
+    await waitForExtractCall();
+    expect(screen.queryByRole('button', { name: en.documentsPanel.confirmButton })).toBeNull();
+    expect(clickHome()).toBe(true);
+    expect(confirm).toHaveBeenCalledWith(en.homeLeavePendingConfirm);
+    reading.resolve('deed showing ownership of this address');
+    await screen.findByRole('button', { name: en.documentsPanel.confirmButton });
+  });
+
+  it('asks while a fictional text file is still being read', async () => {
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    const reading = deferred();
+    vi.mocked(extractText).mockReturnValue(reading.promise);
+    const { container } = render(<App />);
+    fireEvent.change(panelInput(container), { target: { files: [new File(['x'], 'fictional-note.txt', { type: 'text/plain' })] } });
+    await waitForExtractCall();
+    expect(clickHome()).toBe(true);
+    expect(confirm).toHaveBeenCalledWith(en.homeLeavePendingConfirm);
+    reading.resolve('utility bill for primary residence at this address');
+    await screen.findByRole('button', { name: en.documentsPanel.confirmButton });
+  });
+
+  it('stops asking once a read fails and nothing is left in the panel', async () => {
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    const reading = deferred();
+    vi.mocked(extractText).mockReturnValue(reading.promise);
+    const { container } = render(<App />);
+    fireEvent.change(panelInput(container), { target: { files: [new File(['x'], 'fictional-note.txt', { type: 'text/plain' })] } });
+    await waitForExtractCall();
+    expect(clickHome()).toBe(true);
+    reading.reject(new Error('fictional read failure'));
+    await vi.waitFor(() => {
+      confirm.mockClear();
+      expect(clickHome()).toBe(false);
+      expect(confirm).not.toHaveBeenCalled();
+    });
+  });
 });

@@ -38,10 +38,18 @@ export interface OcrOptions {
   paths?: Partial<OcrPaths>;
 }
 
+/** One recognised word and tesseract's score for it (0..100). */
+export interface OcrWord {
+  text: string;
+  confidence: number;
+}
+
 export interface OcrPageResult {
   text: string;
   /** Mean word confidence 0..100 from tesseract. */
   confidence: number;
+  /** Every word on the page with its own score, in reading order. Missing or empty when tesseract gave no layout. */
+  words?: OcrWord[];
 }
 
 export interface OcrResult {
@@ -59,8 +67,19 @@ export class OcrAbortError extends Error {
   }
 }
 
+export interface WordLike {
+  text?: string;
+  confidence?: number;
+}
+export interface BlockLike {
+  paragraphs?: Array<{ lines?: Array<{ words?: WordLike[] }> }>;
+}
 interface WorkerLike {
-  recognize(image: unknown, options?: object, output?: object): Promise<{ data: { text: string; confidence: number } }>;
+  recognize(
+    image: unknown,
+    options?: object,
+    output?: object,
+  ): Promise<{ data: { text: string; confidence: number; blocks?: BlockLike[] | null } }>;
   terminate(): Promise<unknown>;
 }
 
@@ -87,6 +106,22 @@ function toWorkerInput(image: OcrImage): unknown {
 }
 
 const LSTM_ONLY = 1;
+
+/** The words of a page in reading order, from tesseract's block layout. */
+export function wordsFromBlocks(blocks: readonly BlockLike[] | null | undefined): OcrWord[] {
+  const words: OcrWord[] = [];
+  for (const block of blocks ?? []) {
+    for (const paragraph of block.paragraphs ?? []) {
+      for (const line of paragraph.lines ?? []) {
+        for (const word of line.words ?? []) {
+          const text = (word.text ?? '').trim();
+          if (text && typeof word.confidence === 'number') words.push({ text, confidence: word.confidence });
+        }
+      }
+    }
+  }
+  return words;
+}
 
 export async function runOcr(images: readonly OcrImageSource[], options: OcrOptions): Promise<OcrResult> {
   const { lang, onProgress, signal } = options;
@@ -149,10 +184,15 @@ export async function runOcr(images: readonly OcrImageSource[], options: OcrOpti
       const source = images[i];
       const image = typeof source === 'function' ? await Promise.race([source(), aborted]) : source;
       const result = await Promise.race([
-        worker.recognize(toWorkerInput(image), {}, { text: true }),
+        // blocks: the per-word scores, used for the scan quality badge and to put weak values first.
+        worker.recognize(toWorkerInput(image), {}, { text: true, blocks: true }),
         aborted,
       ]);
-      pages.push({ text: result.data.text.trim(), confidence: result.data.confidence });
+      pages.push({
+        text: result.data.text.trim(),
+        confidence: result.data.confidence,
+        words: wordsFromBlocks(result.data.blocks),
+      });
       pageProgress = 1;
       report('page done');
     }

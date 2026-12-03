@@ -23,9 +23,10 @@ import { scanMayBeIncomplete } from '../../capture/scanCompleteness.js';
 import { valueSources, type SourceLine, type ValueSources } from '../../capture/sourceLine.js';
 import { pageAddedFeedback, unlockFeedbackSound } from '../../capture/feedback.js';
 import { scanAccuracyLine } from '../../validation/scanAccuracy.js';
+import { scanQuality, scorePercent, valueConfidence, weakestFirst, isWeakValue } from '../../capture/scanConfidence.js';
 import type { CameraFailure } from '../../capture/camera.js';
 // Types only: tesseract.js and the page renderer are loaded on first use (see loadOcr, loadRaster).
-import type { OcrImageSource, OcrLang, OcrProgress, OcrResult } from '../../ocr/ocr.js';
+import type { OcrImageSource, OcrLang, OcrProgress, OcrResult, OcrWord } from '../../ocr/ocr.js';
 import { useLang } from '../context/LangContext.js';
 import { useObjectUrls } from '../hooks/useObjectUrls.js';
 import { fill } from '../i18n/fill.js';
@@ -34,7 +35,7 @@ import { uk } from '../i18n/uk.js';
 import { CameraCapture } from './CameraCapture.js';
 import { PageTray } from './PageTray.js';
 import { ScanProgress } from './ScanProgress.js';
-import { OcrReview } from './OcrReview.js';
+import { OcrReview, type QualityRow } from './OcrReview.js';
 import styles from './DocumentsPanel.module.css';
 import capture from './Capture.module.css';
 
@@ -85,6 +86,8 @@ interface PendingItem {
   fromOcr: boolean;
   /** Where in the scanned text each value was read, for OCR only (null: not located). */
   sources: ValueSources | null;
+  /** The lowest word score behind each scanned value (null: not a scan, or not found among the words). */
+  scores: FieldScores;
   /** Two readings gave these different dates; until the person chooses, the date stays empty. */
   dateChoices?: string[];
   /** Where the type and the date came from, shown next to each value. */
@@ -99,6 +102,10 @@ interface PendingItem {
   pageCount?: number;
   pageNames?: string[];
 }
+
+type Field = 'type' | 'date' | 'subject';
+type FieldScores = Record<Field, number | null>;
+const NO_SCORES: FieldScores = { type: null, date: null, subject: null };
 
 /** Where a value came from: read from a scan or a photo, read from a file's text, set by the person, or the photo's own data. */
 type ValueOrigin = 'scan' | 'file' | 'typed' | 'photo';
@@ -158,6 +165,12 @@ interface Review {
   incomplete: boolean;
   /** Two readings of the scan gave these different dates: the person chooses. */
   dateChoices?: string[];
+  /** Mean word score of each page, in order, for the scan quality badges. */
+  pageScores: number[];
+  /** The tray page behind each score, when the pages were photos. */
+  pageIds?: string[];
+  /** Every scanned word with its score, to find which values were read from weak words. */
+  words: OcrWord[];
 }
 
 interface PageInfo {
@@ -165,6 +178,7 @@ interface PageInfo {
   pageNames?: string[];
   incomplete?: boolean;
   dateChoices?: string[];
+  words?: OcrWord[];
 }
 
 interface ScanState {
@@ -348,6 +362,9 @@ export function DocumentsPanel({ claimFile, onChange, rulePack, onPendingWorkCha
         pageNames: snapshot.map(p => p.name),
         incomplete: scanMayBeIncomplete(result.pages.map(p => p.text)),
         dateChoices,
+        pageScores: result.pages.map(p => p.confidence),
+        pageIds: snapshot.map(p => p.id),
+        words: result.pages.flatMap(p => p.words ?? []),
       });
     } catch (error) {
       addMessage({ key: isAbort(error) ? 'scanCancelled' : 'scanFailed', kind: isAbort(error) ? 'info' : 'error' });
@@ -366,6 +383,20 @@ export function DocumentsPanel({ claimFile, onChange, rulePack, onPendingWorkCha
   ) => {
     const result = applyOcrQuality(classifyText(text, rulePack), ocrConfidence);
     const dateChoices = reconcileDateChoices(pageInfo.dateChoices, result.extractedDate);
+    const sources =
+      ocrConfidence !== null
+        ? valueSources(text, {
+            type: result.suggestedType,
+            date: dateChoices ? '' : result.extractedDate ?? '',
+            subject: result.extractedSubject ?? '',
+          })
+        : null;
+    // Score each value by the scanned words it was read from (the marked words of its source line).
+    const words = pageInfo.words ?? [];
+    const scoreOf = (line: SourceLine | null) => (line ? valueConfidence(words, line.match) : null);
+    const scores: FieldScores = sources
+      ? { type: scoreOf(sources.type), date: scoreOf(sources.date), subject: scoreOf(sources.subject) }
+      : NO_SCORES;
     setPending({
       sourceName,
       suggestedType: result.suggestedType,
@@ -381,14 +412,8 @@ export function DocumentsPanel({ claimFile, onChange, rulePack, onPendingWorkCha
       fromOcr: ocrConfidence !== null,
       typeOrigin: ocrConfidence !== null ? 'scan' : 'file',
       dateOrigin: ocrConfidence !== null ? 'scan' : 'file',
-      sources:
-        ocrConfidence !== null
-          ? valueSources(text, {
-              type: result.suggestedType,
-              date: dateChoices ? '' : result.extractedDate ?? '',
-              subject: result.extractedSubject ?? '',
-            })
-          : null,
+      sources,
+      scores,
       exifDate,
       dateFromPhoto: false,
       fromPages,
@@ -424,6 +449,8 @@ export function DocumentsPanel({ claimFile, onChange, rulePack, onPendingWorkCha
           fromPages: false,
           pageCount: result.pages > 0 ? result.pages : undefined,
           incomplete: scanMayBeIncomplete(result.pageTexts),
+          pageScores: result.pageConfidences,
+          words: result.words,
         });
       }
     } catch (error) {
@@ -533,14 +560,57 @@ export function DocumentsPanel({ claimFile, onChange, rulePack, onPendingWorkCha
   const originText = (o: ValueOrigin): string =>
     o === 'scan' ? (pending?.ocrLow ? c.originScanLow : c.originScan) : o === 'file' ? c.originFile : o === 'photo' ? c.originPhoto : c.originTyped;
 
-  const scanReason = () => (pending?.ocrLow ? c.eyeLowConfidence : c.eyeFromScan);
-  const eyeRows: Array<{ field: 'type' | 'date' | 'subject'; label: string; reason: string }> = [];
+  // A value read from weak words says so, with its score, and moves to the top of the card.
+  const scanReason = (field: Field) => {
+    const score = pending?.scores[field] ?? null;
+    if (isWeakValue(score)) return fill(c.eyeWeakRead, { pct: scorePercent(score as number) });
+    return pending?.ocrLow ? c.eyeLowConfidence : c.eyeFromScan;
+  };
+  const rawEyeRows: Array<{ field: Field; label: string; reason: string; score: number | null }> = [];
   if (pending) {
-    if (pending.typeUnverified) eyeRows.push({ field: 'type', label: t.typeLabel, reason: scanReason() });
-    if (pending.date === '') eyeRows.push({ field: 'date', label: t.dateLabel, reason: pending.dateChoices ? c.eyeTwoDates : c.eyeNotRead });
-    else if (pending.dateUnverified) eyeRows.push({ field: 'date', label: t.dateLabel, reason: pending.dateFromPhoto ? c.eyeFromPhotoData : scanReason() });
-    if (pending.subjectUnverified) eyeRows.push({ field: 'subject', label: t.subjectLabel, reason: pending.subject === '' ? c.eyeNotRead : scanReason() });
+    const s = pending.scores;
+    if (pending.typeUnverified) rawEyeRows.push({ field: 'type', label: t.typeLabel, reason: scanReason('type'), score: s.type });
+    if (pending.date === '')
+      rawEyeRows.push({ field: 'date', label: t.dateLabel, reason: pending.dateChoices ? c.eyeTwoDates : c.eyeNotRead, score: null });
+    else if (pending.dateUnverified)
+      rawEyeRows.push({
+        field: 'date',
+        label: t.dateLabel,
+        reason: pending.dateFromPhoto ? c.eyeFromPhotoData : scanReason('date'),
+        score: pending.dateFromPhoto ? null : s.date,
+      });
+    if (pending.subjectUnverified)
+      rawEyeRows.push({
+        field: 'subject',
+        label: t.subjectLabel,
+        reason: pending.subject === '' ? c.eyeNotRead : scanReason('subject'),
+        score: pending.subject === '' ? null : s.subject,
+      });
   }
+  const eyeRows = weakestFirst(rawEyeRows);
+  /** "Weak read" next to a value that was read from low-scoring words and is not checked yet. */
+  const weakTag = (field: Field, unchecked: boolean) =>
+    unchecked && isWeakValue(pending?.scores[field]) ? (
+      <span className={capture.tagWeak} data-weak-read={field}>
+        {c.weakReadTag}
+      </span>
+    ) : null;
+
+  /** One badge per scanned page or photo: "Clear read" or "Weak scan, retake the photo". */
+  const qualityRows: QualityRow[] = review
+    ? review.pageScores.map((score, i) => {
+        const weak = scanQuality(score) === 'weak';
+        const id = review.pageIds?.[i];
+        return {
+          key: id ?? `page-${i}`,
+          label: fill(c.qualityPage, { n: i + 1 }),
+          badge: weak ? (review.fromPages ? c.qualityWeakPhoto : c.qualityWeakFile) : c.qualityClear,
+          weak,
+          score: fill(c.qualityScore, { pct: scorePercent(score) }),
+          thumb: id ? urls[id] : undefined,
+        };
+      })
+    : [];
 
   /** Move to the control that fixes a field. The date opens the phone's own date picker where it can. */
   const focusField = (field: 'type' | 'date' | 'subject') => {
@@ -778,6 +848,7 @@ export function DocumentsPanel({ claimFile, onChange, rulePack, onPendingWorkCha
           text={review.text}
           lowConfidence={review.confidence < LOW_OCR_CONFIDENCE}
           incomplete={review.incomplete}
+          quality={qualityRows}
           labels={{
             incomplete: c.scanIncompleteNote,
             accuracy: scanAccuracyLine(c.scanAccuracy),
@@ -788,6 +859,8 @@ export function DocumentsPanel({ claimFile, onChange, rulePack, onPendingWorkCha
             empty: c.reviewEmpty,
             useText: c.useText,
             discard: c.discardText,
+            qualityHeading: c.qualityHeading,
+            qualityNote: c.qualityNote,
           }}
           onChange={text => setReview({ ...review, text })}
           onUse={() => {
@@ -796,6 +869,7 @@ export function DocumentsPanel({ claimFile, onChange, rulePack, onPendingWorkCha
               pageNames: review.pageNames,
               incomplete: review.incomplete,
               dateChoices: review.dateChoices,
+              words: review.words,
             });
             setReview(null);
           }}
@@ -859,7 +933,8 @@ export function DocumentsPanel({ claimFile, onChange, rulePack, onPendingWorkCha
           </select>
           {pending.typeUnverified && (
             <div>
-              <span className={capture.tag}>{c.unverified}</span>{' '}
+              <span className={capture.tag}>{c.unverified}</span>
+              {weakTag('type', pending.typeUnverified)}{' '}
               <button
                 type="button"
                 className={capture.button}
@@ -905,6 +980,7 @@ export function DocumentsPanel({ claimFile, onChange, rulePack, onPendingWorkCha
           {(pending.dateUnverified || pending.dateFromPhoto) && (
             <div>
               {pending.dateUnverified && <span className={capture.tag}>{c.unverified}</span>}
+              {!pending.dateFromPhoto && weakTag('date', pending.dateUnverified)}
               {pending.dateFromPhoto && <span className={capture.tag}>{c.photoDateTag}</span>}
               {pending.dateUnverified && (
                 <>
@@ -935,7 +1011,8 @@ export function DocumentsPanel({ claimFile, onChange, rulePack, onPendingWorkCha
               <span>{pending.subject || pending.sourceName}</span>
               {pending.subjectUnverified && (
                 <>
-                  <span className={capture.tag}>{c.unverified}</span>{' '}
+                  <span className={capture.tag}>{c.unverified}</span>
+                  {weakTag('subject', pending.subject !== '')}{' '}
                   <button
                     type="button"
                     id="pending-subject-check"

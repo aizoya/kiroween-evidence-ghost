@@ -20,10 +20,10 @@ import {
 import { applyOcrQuality, LOW_OCR_CONFIDENCE } from '../../capture/ocrQuality.js';
 import { ocrConfig } from '../../capture/ocrConfig.js';
 import { scanMayBeIncomplete } from '../../capture/scanCompleteness.js';
-import { valueSources, type SourceLine, type ValueSources } from '../../capture/sourceLine.js';
+import { valueSources, valueSpans, type SourceLine, type ValueSources } from '../../capture/sourceLine.js';
 import { pageAddedFeedback, unlockFeedbackSound } from '../../capture/feedback.js';
 import { scanAccuracyLine } from '../../validation/scanAccuracy.js';
-import { scanQuality, scorePercent, valueConfidence, weakestFirst, isWeakValue } from '../../capture/scanConfidence.js';
+import { scanQuality, scorePercent, valueConfidence, weakestFirst, isWeakValue, nonSpaceOffset } from '../../capture/scanConfidence.js';
 import type { CameraFailure } from '../../capture/camera.js';
 // Types only: tesseract.js and the page renderer are loaded on first use (see loadOcr, loadRaster).
 import type { OcrImageSource, OcrLang, OcrProgress, OcrResult, OcrWord } from '../../ocr/ocr.js';
@@ -386,20 +386,25 @@ export function DocumentsPanel({ claimFile, onChange, rulePack, onPendingWorkCha
   ) => {
     const result = applyOcrQuality(classifyText(text, rulePack), ocrConfidence);
     const dateChoices = reconcileDateChoices(pageInfo.dateChoices, result.extractedDate);
-    const sources =
-      ocrConfidence !== null
-        ? valueSources(text, {
-            type: result.suggestedType,
-            date: dateChoices ? '' : result.extractedDate ?? '',
-            subject: result.extractedSubject ?? '',
-          })
-        : null;
-    // Score each value by the scanned words it was read from (the marked words of its source line).
+    const read = {
+      type: result.suggestedType,
+      date: dateChoices ? '' : result.extractedDate ?? '',
+      subject: result.extractedSubject ?? '',
+    };
+    const sources = ocrConfidence !== null ? valueSources(text, read) : null;
+    // Score each value by the scanned words at the place it was read from (its marked words).
     const words = pageInfo.words ?? [];
-    const scoreOf = (line: SourceLine | null) => (line ? valueConfidence(words, line.match) : null);
-    const scores: FieldScores = sources
-      ? { type: scoreOf(sources.type), date: scoreOf(sources.date), subject: scoreOf(sources.subject) }
-      : NO_SCORES;
+    const spans = ocrConfidence !== null ? valueSpans(text, read) : null;
+    const scoreOf = (line: SourceLine | null, span: { start: number } | null) =>
+      line ? valueConfidence(words, line.match, span ? nonSpaceOffset(text, span.start) : undefined) : null;
+    const scores: FieldScores =
+      sources && spans
+        ? {
+            type: scoreOf(sources.type, spans.type),
+            date: scoreOf(sources.date, spans.date),
+            subject: scoreOf(sources.subject, spans.subject),
+          }
+        : NO_SCORES;
     setPending({
       sourceName,
       suggestedType: result.suggestedType,

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
-import { scanQuality, scorePercent, valueConfidence, isWeakValue, weakestFirst } from '../scanConfidence.js';
+import { scanQuality, scorePercent, valueConfidence, isWeakValue, weakestFirst, nonSpaceOffset } from '../scanConfidence.js';
 import { wordsFromBlocks } from '../../ocr/ocr.js';
 import { LOW_OCR_CONFIDENCE } from '../ocrQuality.js';
 
@@ -40,6 +40,20 @@ describe('the score behind a value', () => {
     expect(valueConfidence(page, '1/2/2026')).toBe(85);
     expect(valueConfidence([w('entitled', 30)], 'title')).toBeNull();
     expect(valueConfidence([w('1/2/20261', 30)], '1/2/2026')).toBeNull();
+  });
+
+  it('scores the occurrence the value was located at, not an earlier one', () => {
+    // "Subtitle: Property records\nTitle document": the type is located at the second line.
+    const page = [w('Subtitle:', 95), w('Property', 96), w('records', 97), w('Title', 30), w('document', 94)];
+    const text = 'Subtitle: Property records\nTitle document';
+    expect(valueConfidence(page, 'Title', nonSpaceOffset(text, text.indexOf('Title')))).toBe(30);
+    // The same word written twice: each place keeps its own score.
+    const twice = [w('Title', 95), w('page.', 90), w('Title', 30), w('deed', 92)];
+    const text2 = 'Title page.\n\nTitle   deed';
+    expect(valueConfidence(twice, 'Title', nonSpaceOffset(text2, text2.lastIndexOf('Title')))).toBe(30);
+    expect(valueConfidence(twice, 'Title', nonSpaceOffset(text2, 0))).toBe(95);
+    // Text the person edited no longer lines up: the words are searched instead.
+    expect(valueConfidence(twice, 'deed', 3)).toBe(92);
   });
 
   it('scores a keyword read from the start of a longer word by that word', () => {

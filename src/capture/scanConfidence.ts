@@ -24,12 +24,22 @@ export function scorePercent(confidence: number): number {
 
 const squash = (s: string) => s.replace(/\s+/g, ' ').trim().toLowerCase();
 
+/** How many non-space characters come before `index` in `text`: a position that survives the
+ * different spacing of the scanned text and the scanned words. */
+export function nonSpaceOffset(text: string, index: number): number {
+  return text.slice(0, index).replace(/\s+/g, '').length;
+}
+
 /**
  * The lowest word score among the scanned words that `value` was read from, or null when the
  * value is not found among the words (the person edited it, or it is empty). The lowest score is
  * used, not the mean: one blurred digit is enough to make a date wrong.
+ *
+ * `at` is where the value was located in the scanned text, as a nonSpaceOffset. When the words
+ * hold the value at that same place, that occurrence is scored, so a value written twice takes
+ * the score of the place it was read from. Otherwise the words are searched.
  */
-export function valueConfidence(words: readonly OcrWord[], value: string): number | null {
+export function valueConfidence(words: readonly OcrWord[], value: string, at?: number): number | null {
   const needle = squash(value);
   if (needle === '' || words.length === 0) return null;
   // Lay the words out on one line, remembering where each one starts and ends.
@@ -47,18 +57,28 @@ export function valueConfidence(words: readonly OcrWord[], value: string): numbe
   // word, so it takes that word's score when no whole-word match exists. Numbers never do.
   const isWordChar = (ch: string | undefined) => ch !== undefined && /[\p{L}\p{N}]/u.test(ch);
   const isLetter = (ch: string | undefined) => ch !== undefined && /\p{L}/u.test(ch);
-  const scoreAt = (at: number, end: number) => {
-    const touched = spans.filter(s => s.start < end && s.end > at);
+  const scoreAt = (from: number, end: number) => {
+    const touched = spans.filter(s => s.start < end && s.end > from);
     return touched.length > 0 ? Math.min(...touched.map(s => s.confidence)) : null;
   };
+  if (at !== undefined && at >= 0) {
+    // Walk the line to the character with `at` non-space characters before it.
+    let seen = 0;
+    let pos = 0;
+    while (pos < line.length && (seen < at || line[pos] === ' ')) {
+      if (line[pos] !== ' ') seen++;
+      pos++;
+    }
+    if (seen === at && line.startsWith(needle, pos)) return scoreAt(pos, pos + needle.length);
+  }
   let prefixHit: number | null = null;
-  for (let at = line.indexOf(needle); at !== -1; at = line.indexOf(needle, at + 1)) {
-    const end = at + needle.length;
-    const startsWord = !(isWordChar(line[at - 1]) && isWordChar(line[at]));
+  for (let hit = line.indexOf(needle); hit !== -1; hit = line.indexOf(needle, hit + 1)) {
+    const end = hit + needle.length;
+    const startsWord = !(isWordChar(line[hit - 1]) && isWordChar(line[hit]));
     const endsWord = !(isWordChar(line[end - 1]) && isWordChar(line[end]));
     if (!startsWord) continue;
-    if (endsWord) return scoreAt(at, end);
-    if (prefixHit === null && isLetter(line[end - 1]) && isLetter(line[end])) prefixHit = at;
+    if (endsWord) return scoreAt(hit, end);
+    if (prefixHit === null && isLetter(line[end - 1]) && isLetter(line[end])) prefixHit = hit;
   }
   if (prefixHit !== null) return scoreAt(prefixHit, prefixHit + needle.length);
   return null;
